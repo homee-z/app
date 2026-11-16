@@ -66,7 +66,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         const res = exceptionResponse as Record<string, unknown>;
 
         if (Array.isArray(res.message)) {
-          // Cas du ValidationPipe : plusieurs erreurs de validation à la fois
           message = 'Validation failed';
           errors = res.message as string[];
         } else if (typeof res.message === 'string') {
@@ -74,8 +73,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         }
       }
     } else {
-      // Erreur inattendue (bug, crash) : on ne renvoie jamais le détail au client,
-      // mais on log côté serveur pour pouvoir débugger
       console.error(exception);
     }
 

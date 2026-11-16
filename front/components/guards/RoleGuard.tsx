@@ -11,7 +11,6 @@ type RoleGuardProps = {
 export function RoleGuard({ roles, children, readOnly }: RoleGuardProps) {
     const { role } = useRole();
     const hasRole = roles.includes(role);
-    console.log(role, hasRole);
 
     if (!hasRole) return null;
 
