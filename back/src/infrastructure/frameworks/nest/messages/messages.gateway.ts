@@ -7,7 +7,7 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
 import { SendMessageUseCase } from '../../../../application/usecases/messages/send-message.usecase';
@@ -15,6 +15,10 @@ import {
   HOUSEHOLD_MEMBER_REPOSITORY,
   HouseholdMemberRepositoryInterface,
 } from '../../../../application/repositories/household-member.repository.interface';
+import {
+  IUserSessionRepository,
+  USER_SESSION_REPOSITORY,
+} from '../../../../application/repositories/user-session.repository.interface';
 import { requireActiveMember } from '../../../../application/usecases/households/household-access';
 
 interface AuthenticatedSocket extends Socket {
@@ -47,6 +51,9 @@ export class MessagesGateway
     private readonly sendMessage: SendMessageUseCase,
     @Inject(HOUSEHOLD_MEMBER_REPOSITORY)
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
+    @Optional()
+    @Inject(USER_SESSION_REPOSITORY)
+    private readonly sessionRepository?: IUserSessionRepository,
   ) {}
 
   public async handleConnection(client: AuthenticatedSocket): Promise<void> {
@@ -55,6 +62,17 @@ export class MessagesGateway
       if (!token) throw new Error('Token manquant');
 
       const payload = await this.jwtService.verifyAsync(token);
+      if (this.sessionRepository) {
+        if (!payload.sessionId) {
+          throw new Error('Session invalide');
+        }
+        const session = await this.sessionRepository.findById(
+          payload.sessionId,
+        );
+        if (!session || session.isRevoked || session.userId !== payload.sub) {
+          throw new Error('Session révoquée ou expirée');
+        }
+      }
       client.data.userId = payload.sub;
     } catch {
       client.emit('error', { message: 'Authentification requise' });

@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  Inject,
   BadRequestException,
   UnauthorizedException,
   ForbiddenException,
@@ -15,6 +16,10 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Request, Response } from 'express';
+import {
+  IUserRepository,
+  USER_REPOSITORY,
+} from '../../../../application/repositories/user.repository.interface';
 import { RegisterUserUseCase } from '../../../../application/usecases/register-user.usecase';
 import { LoginUserUseCase } from '../../../../application/usecases/login-user.usecase';
 import { RefreshTokenUseCase } from '../../../../application/usecases/refresh-token.usecase';
@@ -26,6 +31,7 @@ import { MagicLinkRequestDto } from '../dto/magic-link-request.dto';
 import { MagicLinkVerifyDto } from '../dto/magic-link-verify.dto';
 import { AuthGuard } from '../guards/auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
+import { AuthSessionService } from '../services/auth-session.service';
 import {
   AccountLockedException,
   InvalidCredentialsException,
@@ -43,7 +49,10 @@ export class AuthController {
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
     private readonly requestMagicLinkUseCase: RequestMagicLinkUseCase,
     private readonly verifyMagicLinkUseCase: VerifyMagicLinkUseCase,
+    @Inject(USER_REPOSITORY)
+    private readonly userRepository: IUserRepository,
     private readonly jwtService: JwtService,
+    private readonly authSessionService: AuthSessionService,
   ) {}
 
   @Post('register')
@@ -74,41 +83,33 @@ export class AuthController {
   public async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response,
+    @Req() request?: Request,
   ) {
     try {
       const user = await this.loginUserUseCase.execute(dto);
 
-      const payload = {
-        sub: user.userId,
-        email: user.email,
-        firstName: user.firstName,
-        role: user.role,
-        householdId: (user as any).householdId ?? null,
-      };
+      const { accessToken, refreshToken } =
+        await this.authSessionService.generateTokens(
+          {
+            id: user.userId,
+            email: user.email,
+            firstName: user.firstName,
+            role: user.role,
+            householdId: (user as any).householdId ?? null,
+          },
+          request,
+        );
 
-      const accessToken = await this.jwtService.signAsync(payload, {
-        expiresIn: '15m',
-      });
-
-      const refreshToken = await this.jwtService.signAsync(payload, {
-        expiresIn: '7d',
-      });
-
-      response.cookie('access_token', accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 15 * 60 * 1000,
-        path: '/',
-      });
-
-      response.cookie('refresh_token', refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        path: '/',
-      });
+      this.authSessionService.setTokenCookies(
+        response,
+        accessToken,
+        refreshToken,
+      );
+      await this.authSessionService.recordAuditLog(
+        user.userId,
+        'LOGIN_SUCCESS',
+        request,
+      );
 
       return {
         message: 'Connexion réussie',
@@ -125,7 +126,9 @@ export class AuthController {
         throw new UnauthorizedException('Identifiants incorrects');
       }
       if (error instanceof AccountLockedException) {
-        throw new ForbiddenException('Compte temporairement bloqué suite à un nombre trop élevé de tentatives.');
+        throw new ForbiddenException(
+          'Compte temporairement bloqué suite à un nombre trop élevé de tentatives.',
+        );
       }
       throw error;
     }
@@ -143,59 +146,106 @@ export class AuthController {
     }
 
     try {
-      const payload = await this.jwtService.verifyAsync(rawRefreshToken);
+      const payload = await this.jwtService.verifyAsync(rawRefreshToken, {
+        secret: this.authSessionService.getRefreshSecret(),
+      });
+      if (payload.type !== 'refresh' || !payload.sub) {
+        throw new UnauthorizedException(
+          'Session expirée, veuillez vous reconnecter',
+        );
+      }
+
+      const sessionRepo = this.authSessionService.sessionRepository;
+      if (sessionRepo) {
+        if (!payload.sessionId) {
+          throw new UnauthorizedException('Session invalide');
+        }
+        const session = await sessionRepo.findById(payload.sessionId);
+        if (!session || session.userId !== payload.sub) {
+          throw new UnauthorizedException('Session révoquée ou expirée');
+        }
+        if (session.isRevoked) {
+          await sessionRepo.revokeAllForUserExcept(payload.sub);
+          throw new UnauthorizedException('Session révoquée ou expirée');
+        }
+        await sessionRepo.revoke(session.id);
+      }
+
       const user = await this.refreshTokenUseCase.execute({ userId: payload.sub });
 
-      const newPayload = {
-        sub: user.userId,
-        email: user.email,
-        firstName: user.firstName,
-        role: user.role,
-        householdId: (user as any).householdId ?? null,
-      };
+      const { accessToken, refreshToken } =
+        await this.authSessionService.generateTokens(
+          {
+            id: user.userId,
+            email: user.email,
+            firstName: user.firstName,
+            role: user.role,
+            householdId: (user as any).householdId ?? null,
+          },
+          request,
+        );
 
-      const newAccessToken = await this.jwtService.signAsync(newPayload, {
-        expiresIn: '15m',
-      });
-
-      const newRefreshToken = await this.jwtService.signAsync(newPayload, {
-        expiresIn: '7d',
-      });
-
-      response.cookie('access_token', newAccessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 15 * 60 * 1000,
-        path: '/',
-      });
-
-      response.cookie('refresh_token', newRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        path: '/',
-      });
+      this.authSessionService.setTokenCookies(
+        response,
+        accessToken,
+        refreshToken,
+      );
 
       return { message: 'Session renouvelée avec succès' };
     } catch {
-      throw new UnauthorizedException('Session expirée, veuillez vous reconnecter');
+      throw new UnauthorizedException(
+        'Session expirée, veuillez vous reconnecter',
+      );
     }
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  public async logout(@Res({ passthrough: true }) response: Response) {
-    const cookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax' as const,
-      path: '/',
-    };
+  public async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    let sessionId: string | undefined;
+    let userId: string | undefined;
 
-    response.clearCookie('access_token', cookieOptions);
-    response.clearCookie('refresh_token', cookieOptions);
+    const rawRefreshToken = request?.cookies?.['refresh_token'];
+    if (rawRefreshToken) {
+      try {
+        const payload = await this.jwtService.verifyAsync(rawRefreshToken, {
+          secret: this.authSessionService.getRefreshSecret(),
+        });
+        sessionId = payload.sessionId;
+        userId = payload.sub;
+      } catch {
+        // Ignore les tokens expirés/invalides au logout
+      }
+    }
+
+    if (!sessionId) {
+      const authHeader = request?.headers?.authorization;
+      const bearerToken = authHeader?.startsWith('Bearer ')
+        ? authHeader.slice(7)
+        : undefined;
+      const rawAccessToken = request?.cookies?.['access_token'] ?? bearerToken;
+      if (rawAccessToken) {
+        try {
+          const payload = await this.jwtService.verifyAsync(rawAccessToken);
+          sessionId = payload.sessionId;
+          userId = payload.sub;
+        } catch {
+          // Ignore les tokens expirés/invalides au logout
+        }
+      }
+    }
+
+    if (sessionId && this.authSessionService.sessionRepository) {
+      await this.authSessionService.sessionRepository.revoke(sessionId);
+    }
+    if (userId) {
+      await this.authSessionService.recordAuditLog(userId, 'LOGOUT', request);
+    }
+
+    this.authSessionService.clearAuthCookies(response);
 
     return { message: 'Déconnexion réussie' };
   }
@@ -204,11 +254,17 @@ export class AuthController {
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   public async me(@CurrentUser() user: any) {
+    const dbUser = await this.userRepository.findById(user.sub);
+    if (!dbUser) {
+      throw new UnauthorizedException('Utilisateur introuvable');
+    }
     return {
       id: user.sub,
-      firstName: user.firstName,
-      role: user.role,
-      householdId: user.householdId ?? null,
+      email: dbUser.email.getValue(),
+      firstName: dbUser.firstName,
+      lastName: dbUser.lastName,
+      role: dbUser.role,
+      householdId: dbUser.householdId,
     };
   }
 
@@ -231,17 +287,17 @@ export class AuthController {
       });
 
       return {
-        message: 'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
+        message:
+          'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
       };
     } catch (error) {
       if (
         error instanceof UserNotFoundException ||
         error instanceof AccountLockedException
       ) {
-        // Protection contre l'énumération d'utilisateurs (OWASP) :
-        // On retourne la même réponse générique que l'utilisateur existe ou non.
         return {
-          message: 'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
+          message:
+            'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
         };
       }
       if (error instanceof InvalidEmailException) {
@@ -256,6 +312,7 @@ export class AuthController {
   public async verifyMagicLink(
     @Body() dto: MagicLinkVerifyDto,
     @Res({ passthrough: true }) response: Response,
+    @Req() request?: Request,
   ) {
     try {
       const payload = await this.jwtService.verifyAsync(dto.token);
@@ -268,37 +325,28 @@ export class AuthController {
         email: payload.email,
       });
 
-      const tokenPayload = {
-        sub: user.userId,
-        email: user.email,
-        firstName: user.firstName,
-        role: user.role,
-        householdId: (user as any).householdId ?? null,
-      };
+      const { accessToken, refreshToken } =
+        await this.authSessionService.generateTokens(
+          {
+            id: user.userId,
+            email: user.email,
+            firstName: user.firstName,
+            role: user.role,
+            householdId: (user as any).householdId ?? null,
+          },
+          request,
+        );
 
-      const accessToken = await this.jwtService.signAsync(tokenPayload, {
-        expiresIn: '15m',
-      });
-
-      const refreshToken = await this.jwtService.signAsync(tokenPayload, {
-        expiresIn: '7d',
-      });
-
-      response.cookie('access_token', accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 15 * 60 * 1000,
-        path: '/',
-      });
-
-      response.cookie('refresh_token', refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        path: '/',
-      });
+      this.authSessionService.setTokenCookies(
+        response,
+        accessToken,
+        refreshToken,
+      );
+      await this.authSessionService.recordAuditLog(
+        user.userId,
+        'LOGIN_SUCCESS',
+        request,
+      );
 
       return {
         message: 'Connexion réussie',

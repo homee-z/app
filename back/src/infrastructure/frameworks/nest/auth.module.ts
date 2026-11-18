@@ -1,14 +1,21 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
-import { InMemoryUserRepository } from '../../repositories/in-memory/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../repositories/in-memory/user.in-memory.repository';
 import { BcryptPasswordHasher } from '../../services/bcrypt-password-hasher';
 import { NodemailerMailSender } from '../../services/nodemailer-mail-sender';
+import { UserSessionOrmEntity } from '../../repositories/postgres/user-session.orm-entity';
+import { PostgresUserSessionRepository } from '../../repositories/postgres/user-session.postgres.repository';
+import { SecurityAuditLogOrmEntity } from '../../repositories/postgres/security-audit-log.orm-entity';
+import { PostgresSecurityAuditRepository } from '../../repositories/postgres/security-audit.postgres.repository';
 import {
   IUserRepository,
   USER_REPOSITORY,
 } from '../../../application/repositories/user.repository.interface';
+import { USER_SESSION_REPOSITORY } from '../../../application/repositories/user-session.repository.interface';
+import { SECURITY_AUDIT_REPOSITORY } from '../../../application/repositories/security-audit.repository.interface';
 import {
   IPasswordHasher,
   PASSWORD_HASHER,
@@ -22,13 +29,26 @@ import { LoginUserUseCase } from '../../../application/usecases/login-user.useca
 import { RefreshTokenUseCase } from '../../../application/usecases/refresh-token.usecase';
 import { RequestMagicLinkUseCase } from '../../../application/usecases/request-magic-link.usecase';
 import { VerifyMagicLinkUseCase } from '../../../application/usecases/verify-magic-link.usecase';
+import { ListUserSessionsUseCase } from '../../../application/usecases/sessions/list-user-sessions.usecase';
+import { RevokeUserSessionUseCase } from '../../../application/usecases/sessions/revoke-user-session.usecase';
+import { RevokeAllOtherSessionsUseCase } from '../../../application/usecases/sessions/revoke-all-other-sessions.usecase';
+import { ListSecurityAuditLogsUseCase } from '../../../application/usecases/audit/list-security-audit-logs.usecase';
+import { RecordSecurityAuditLogUseCase } from '../../../application/usecases/audit/record-security-audit-log.usecase';
+import { IUserSessionRepository } from '../../../application/repositories/user-session.repository.interface';
+import { ISecurityAuditRepository } from '../../../application/repositories/security-audit.repository.interface';
 import { AuthController } from './controllers/auth.controller';
+import { SessionsController } from './controllers/sessions.controller';
+import { AuthSessionService } from './services/auth-session.service';
 import { AuthGuard } from './guards/auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 
 @Module({
   imports: [
     UsersModule,
+    TypeOrmModule.forFeature([
+      UserSessionOrmEntity,
+      SecurityAuditLogOrmEntity,
+    ]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -37,6 +57,12 @@ import { RolesGuard } from './guards/roles.guard';
         if (!secret) {
           throw new Error('Variable d environnement JWT_SECRET manquante.');
         }
+        const refreshSecret = config.get<string>('JWT_REFRESH_SECRET');
+        if (!refreshSecret) {
+          throw new Error(
+            'Variable d environnement JWT_REFRESH_SECRET manquante.',
+          );
+        }
         return {
           secret,
           signOptions: { expiresIn: '15m' },
@@ -44,10 +70,11 @@ import { RolesGuard } from './guards/roles.guard';
       },
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, SessionsController],
   providers: [
     AuthGuard,
     RolesGuard,
+    AuthSessionService,
     InMemoryUserRepository,
     {
       provide: PASSWORD_HASHER,
@@ -56,6 +83,14 @@ import { RolesGuard } from './guards/roles.guard';
     {
       provide: MAIL_SENDER,
       useClass: NodemailerMailSender,
+    },
+    {
+      provide: USER_SESSION_REPOSITORY,
+      useClass: PostgresUserSessionRepository,
+    },
+    {
+      provide: SECURITY_AUDIT_REPOSITORY,
+      useClass: PostgresSecurityAuditRepository,
     },
     {
       provide: RegisterUserUseCase,
@@ -87,7 +122,44 @@ import { RolesGuard } from './guards/roles.guard';
         new VerifyMagicLinkUseCase(userRepo),
       inject: [USER_REPOSITORY],
     },
+    {
+      provide: ListUserSessionsUseCase,
+      useFactory: (sessionRepo: IUserSessionRepository) =>
+        new ListUserSessionsUseCase(sessionRepo),
+      inject: [USER_SESSION_REPOSITORY],
+    },
+    {
+      provide: RevokeUserSessionUseCase,
+      useFactory: (sessionRepo: IUserSessionRepository) =>
+        new RevokeUserSessionUseCase(sessionRepo),
+      inject: [USER_SESSION_REPOSITORY],
+    },
+    {
+      provide: RevokeAllOtherSessionsUseCase,
+      useFactory: (sessionRepo: IUserSessionRepository) =>
+        new RevokeAllOtherSessionsUseCase(sessionRepo),
+      inject: [USER_SESSION_REPOSITORY],
+    },
+    {
+      provide: ListSecurityAuditLogsUseCase,
+      useFactory: (auditRepo: ISecurityAuditRepository) =>
+        new ListSecurityAuditLogsUseCase(auditRepo),
+      inject: [SECURITY_AUDIT_REPOSITORY],
+    },
+    {
+      provide: RecordSecurityAuditLogUseCase,
+      useFactory: (auditRepo: ISecurityAuditRepository) =>
+        new RecordSecurityAuditLogUseCase(auditRepo),
+      inject: [SECURITY_AUDIT_REPOSITORY],
+    },
   ],
-  exports: [PASSWORD_HASHER, MAIL_SENDER, AuthGuard, RolesGuard, JwtModule],
+  exports: [
+    PASSWORD_HASHER,
+    MAIL_SENDER,
+    USER_SESSION_REPOSITORY,
+    AuthGuard,
+    RolesGuard,
+    JwtModule,
+  ],
 })
 export class AuthModule {}
