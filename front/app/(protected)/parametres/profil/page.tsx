@@ -89,6 +89,12 @@ export default function ProfilPage() {
               Profil
             </span>
             <Link
+              href="/parametres/securite"
+              className="pb-1.5 text-[13px] font-semibold text-[#8a8577] sm:text-[13.5px]"
+            >
+              Sécurité
+            </Link>
+            <Link
               href="/parametres/foyer"
               className="pb-1.5 text-[13px] font-semibold text-[#8a8577] sm:text-[13.5px]"
             >

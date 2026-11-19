@@ -163,6 +163,9 @@ function FoyerSettings() {
           <Link href="/parametres/profil" className="pb-1.5 text-[13px] font-semibold text-[#8a8577] lg:text-[13.5px]">
             Profil
           </Link>
+          <Link href="/parametres/securite" className="pb-1.5 text-[13px] font-semibold text-[#8a8577] lg:text-[13.5px]">
+            Sécurité
+          </Link>
           <span className="border-b-2 border-[#c1622a] pb-1.5 text-[13px] font-bold text-[#c1622a] lg:text-[13.5px]">
             Foyer
           </span>
