@@ -18,6 +18,8 @@ const clone = (u: User): User =>
     verificationToken: u.verificationToken,
     twoFactorEnabled: u.twoFactorEnabled,
     twoFactorSecret: u.twoFactorSecret,
+    magicLinkTokenHash: u.magicLinkTokenHash,
+    passwordResetTokenHash: u.passwordResetTokenHash,
     passwordChangedAt: new Date(u.passwordChangedAt),
     failedLoginAttempts: u.failedLoginAttempts,
     lockedUntil: u.lockedUntil ? new Date(u.lockedUntil) : null,

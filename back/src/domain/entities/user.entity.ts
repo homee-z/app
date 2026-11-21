@@ -1,7 +1,20 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import { Email } from '../value-objects/email.value-object';
 
 export const USER_ROLES = ['admin', 'member', 'guest'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
+
+function hashTokenId(tokenId: string): string {
+  return createHash('sha256').update(tokenId).digest('hex');
+}
+
+function matchesTokenHash(tokenId: string, storedHash: string | null): boolean {
+  if (!tokenId || !storedHash) return false;
+  const candidate = Buffer.from(hashTokenId(tokenId), 'utf8');
+  const expected = Buffer.from(storedHash, 'utf8');
+  if (candidate.length !== expected.length) return false;
+  return timingSafeEqual(candidate, expected);
+}
 
 export interface UserProps {
   id: string;
@@ -17,6 +30,8 @@ export interface UserProps {
   verificationToken?: string | null;
   twoFactorEnabled?: boolean;
   twoFactorSecret?: string | null;
+  magicLinkTokenHash?: string | null;
+  passwordResetTokenHash?: string | null;
   passwordChangedAt?: Date;
   failedLoginAttempts?: number;
   lockUntil?: Date | null;
@@ -38,6 +53,8 @@ export class User {
   public verificationToken: string | null;
   public twoFactorEnabled: boolean;
   public twoFactorSecret: string | null;
+  public magicLinkTokenHash: string | null;
+  public passwordResetTokenHash: string | null;
   public passwordChangedAt: Date;
   public failedLoginAttempts: number;
   public lockedUntil: Date | null;
@@ -77,6 +94,8 @@ export class User {
       this.verificationToken = null;
       this.twoFactorEnabled = false;
       this.twoFactorSecret = null;
+      this.magicLinkTokenHash = null;
+      this.passwordResetTokenHash = null;
     } else {
       const props = propsOrId;
       this.id = props.id;
@@ -94,6 +113,8 @@ export class User {
       this.verificationToken = props.verificationToken ?? null;
       this.twoFactorEnabled = props.twoFactorEnabled ?? false;
       this.twoFactorSecret = props.twoFactorSecret ?? null;
+      this.magicLinkTokenHash = props.magicLinkTokenHash ?? null;
+      this.passwordResetTokenHash = props.passwordResetTokenHash ?? null;
       this.passwordChangedAt = props.passwordChangedAt ?? new Date();
       this.failedLoginAttempts = props.failedLoginAttempts ?? 0;
       this.lockedUntil = props.lockedUntil ?? props.lockUntil ?? null;
@@ -148,6 +169,20 @@ export class User {
     this.updatedAt = new Date();
   }
 
+  public setVerificationToken(tokenId: string): void {
+    this.verificationToken = hashTokenId(tokenId);
+    this.isVerified = false;
+    this.updatedAt = new Date();
+  }
+
+  public consumeVerificationToken(tokenId: string): boolean {
+    if (!matchesTokenHash(tokenId, this.verificationToken)) {
+      return false;
+    }
+    this.verifyEmail();
+    return true;
+  }
+
   public verifyEmail(): void {
     this.isVerified = true;
     this.verificationToken = null;
@@ -164,5 +199,37 @@ export class User {
     this.twoFactorEnabled = false;
     this.twoFactorSecret = null;
     this.updatedAt = new Date();
+  }
+
+  public setMagicLinkToken(tokenId: string): void {
+    this.magicLinkTokenHash = hashTokenId(tokenId);
+    this.updatedAt = new Date();
+  }
+
+  public consumeMagicLinkToken(tokenId: string): boolean {
+    if (!matchesTokenHash(tokenId, this.magicLinkTokenHash)) {
+      return false;
+    }
+    this.magicLinkTokenHash = null;
+    this.updatedAt = new Date();
+    return true;
+  }
+
+  public setPasswordResetToken(tokenId: string): void {
+    this.passwordResetTokenHash = hashTokenId(tokenId);
+    this.updatedAt = new Date();
+  }
+
+  public hasValidPasswordResetToken(tokenId: string): boolean {
+    return matchesTokenHash(tokenId, this.passwordResetTokenHash);
+  }
+
+  public consumePasswordResetToken(tokenId: string): boolean {
+    if (!matchesTokenHash(tokenId, this.passwordResetTokenHash)) {
+      return false;
+    }
+    this.passwordResetTokenHash = null;
+    this.updatedAt = new Date();
+    return true;
   }
 }

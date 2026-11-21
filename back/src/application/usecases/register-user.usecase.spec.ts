@@ -54,7 +54,7 @@ describe('RegisterUserUseCase', () => {
     useCase = new RegisterUserUseCase(userRepository, passwordHasher);
   });
 
-  it('devrait inscrire un utilisateur avec succès quand le mot de passe respecte la politique CNIL', async () => {
+  it('devrait inscrire un utilisateur avec succès quand le mot de passe respecte la politique de sécurité', async () => {
     const result = await useCase.execute({
       email: 'karen@homeez.fr',
       password: 'StrongPassword123!',
@@ -69,7 +69,6 @@ describe('RegisterUserUseCase', () => {
     expect(result.role).toBe('member');
     expect(result.isVerified).toBe(false);
 
-    // Vérifie que l'utilisateur est bien stocké avec un mot de passe haché
     const savedUser = await userRepository.findByEmail(new Email('karen@homeez.fr'));
     expect(savedUser).not.toBeNull();
     expect(savedUser?.passwordHash).toBe('hashed_StrongPassword123!');

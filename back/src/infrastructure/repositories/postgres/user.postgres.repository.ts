@@ -52,6 +52,8 @@ export class UserPostgresRepository implements IUserRepository {
       verificationToken: orm.verificationToken ?? null,
       twoFactorEnabled: orm.twoFactorEnabled ?? false,
       twoFactorSecret: orm.twoFactorSecret ?? null,
+      magicLinkTokenHash: orm.magicLinkTokenHash ?? null,
+      passwordResetTokenHash: orm.passwordResetTokenHash ?? null,
       passwordChangedAt: orm.passwordChangedAt ?? new Date(),
       failedLoginAttempts: orm.failedLoginAttempts ?? 0,
       lockedUntil: orm.lockedUntil ?? null,
@@ -75,6 +77,8 @@ export class UserPostgresRepository implements IUserRepository {
     orm.verificationToken = user.verificationToken;
     orm.twoFactorEnabled = user.twoFactorEnabled;
     orm.twoFactorSecret = user.twoFactorSecret;
+    orm.magicLinkTokenHash = user.magicLinkTokenHash;
+    orm.passwordResetTokenHash = user.passwordResetTokenHash;
     orm.passwordChangedAt = user.passwordChangedAt;
     orm.failedLoginAttempts = user.failedLoginAttempts;
     orm.lockedUntil = user.lockedUntil;

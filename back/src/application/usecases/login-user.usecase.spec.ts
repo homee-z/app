@@ -5,6 +5,7 @@ import { User } from '../../domain/entities/user.entity';
 import { Email } from '../../domain/value-objects/email.value-object';
 import {
   AccountLockedException,
+  EmailNotVerifiedException,
   InvalidCredentialsException,
 } from '../exceptions/auth.exceptions';
 
@@ -105,7 +106,6 @@ describe('LoginUserUseCase', () => {
       }),
     ).rejects.toThrow(InvalidCredentialsException);
 
-    // Vérifie que la tentative échouée a été enregistrée
     const user = await userRepository.findById('usr-123');
     expect(user?.failedLoginAttempts).toBe(1);
   });
@@ -113,7 +113,6 @@ describe('LoginUserUseCase', () => {
   it('devrait verrouiller le compte après 5 tentatives échouées et bloquer la connexion', async () => {
     await createAndSaveUser();
 
-    // 4 échecs
     for (let i = 0; i < 4; i++) {
       await expect(
         useCase.execute({
@@ -123,7 +122,6 @@ describe('LoginUserUseCase', () => {
       ).rejects.toThrow(InvalidCredentialsException);
     }
 
-    // 5ème échec : verrouille le compte
     await expect(
       useCase.execute({
         email: 'karen@homeez.fr',
@@ -131,7 +129,6 @@ describe('LoginUserUseCase', () => {
       }),
     ).rejects.toThrow(InvalidCredentialsException);
 
-    // 6ème tentative : rejeté immédiatement avec AccountLockedException
     await expect(
       useCase.execute({
         email: 'karen@homeez.fr',
@@ -140,7 +137,7 @@ describe('LoginUserUseCase', () => {
     ).rejects.toThrow(AccountLockedException);
   });
 
-  it('devrait signaler qu un mot de passe a expiré (CNIL 60 jours)', async () => {
+  it('devrait signaler qu un mot de passe a expiré après 60 jours', async () => {
     const sixtyOneDaysAgo = new Date(Date.now() - 61 * 24 * 60 * 60 * 1000);
     await createAndSaveUser({ passwordChangedAt: sixtyOneDaysAgo });
 
@@ -150,5 +147,16 @@ describe('LoginUserUseCase', () => {
     });
 
     expect(result.isPasswordExpired).toBe(true);
+  });
+
+  it('devrait refuser la connexion si l email n est pas vérifié', async () => {
+    await createAndSaveUser({ isVerified: false });
+
+    await expect(
+      useCase.execute({
+        email: 'karen@homeez.fr',
+        password: 'ValidPassword123!',
+      }),
+    ).rejects.toThrow(EmailNotVerifiedException);
   });
 });
