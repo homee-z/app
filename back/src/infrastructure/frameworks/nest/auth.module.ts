@@ -14,8 +14,14 @@ import {
   IUserRepository,
   USER_REPOSITORY,
 } from '../../../application/repositories/user.repository.interface';
-import { USER_SESSION_REPOSITORY } from '../../../application/repositories/user-session.repository.interface';
-import { SECURITY_AUDIT_REPOSITORY } from '../../../application/repositories/security-audit.repository.interface';
+import {
+  IUserSessionRepository,
+  USER_SESSION_REPOSITORY,
+} from '../../../application/repositories/user-session.repository.interface';
+import {
+  ISecurityAuditRepository,
+  SECURITY_AUDIT_REPOSITORY,
+} from '../../../application/repositories/security-audit.repository.interface';
 import {
   IPasswordHasher,
   PASSWORD_HASHER,
@@ -25,17 +31,20 @@ import {
   MAIL_SENDER,
 } from '../../../application/services/mail-sender.interface';
 import { RegisterUserUseCase } from '../../../application/usecases/register-user.usecase';
+import { VerifyEmailUseCase } from '../../../application/usecases/verify-email.usecase';
+import { RequestEmailVerificationUseCase } from '../../../application/usecases/request-email-verification.usecase';
 import { LoginUserUseCase } from '../../../application/usecases/login-user.usecase';
 import { RefreshTokenUseCase } from '../../../application/usecases/refresh-token.usecase';
 import { RequestMagicLinkUseCase } from '../../../application/usecases/request-magic-link.usecase';
 import { VerifyMagicLinkUseCase } from '../../../application/usecases/verify-magic-link.usecase';
+import { RequestPasswordResetUseCase } from '../../../application/usecases/request-password-reset.usecase';
+import { ResetPasswordUseCase } from '../../../application/usecases/reset-password.usecase';
+import { ChangePasswordUseCase } from '../../../application/usecases/change-password.usecase';
 import { ListUserSessionsUseCase } from '../../../application/usecases/sessions/list-user-sessions.usecase';
 import { RevokeUserSessionUseCase } from '../../../application/usecases/sessions/revoke-user-session.usecase';
 import { RevokeAllOtherSessionsUseCase } from '../../../application/usecases/sessions/revoke-all-other-sessions.usecase';
 import { ListSecurityAuditLogsUseCase } from '../../../application/usecases/audit/list-security-audit-logs.usecase';
 import { RecordSecurityAuditLogUseCase } from '../../../application/usecases/audit/record-security-audit-log.usecase';
-import { IUserSessionRepository } from '../../../application/repositories/user-session.repository.interface';
-import { ISecurityAuditRepository } from '../../../application/repositories/security-audit.repository.interface';
 import { AuthController } from './controllers/auth.controller';
 import { SessionsController } from './controllers/sessions.controller';
 import { AuthSessionService } from './services/auth-session.service';
@@ -94,9 +103,24 @@ import { RolesGuard } from './guards/roles.guard';
     },
     {
       provide: RegisterUserUseCase,
-      useFactory: (userRepo: IUserRepository, hasher: IPasswordHasher) =>
-        new RegisterUserUseCase(userRepo, hasher),
-      inject: [USER_REPOSITORY, PASSWORD_HASHER],
+      useFactory: (
+        userRepo: IUserRepository,
+        hasher: IPasswordHasher,
+        mailSender: IMailSender,
+      ) => new RegisterUserUseCase(userRepo, hasher, mailSender),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, MAIL_SENDER],
+    },
+    {
+      provide: VerifyEmailUseCase,
+      useFactory: (userRepo: IUserRepository) =>
+        new VerifyEmailUseCase(userRepo),
+      inject: [USER_REPOSITORY],
+    },
+    {
+      provide: RequestEmailVerificationUseCase,
+      useFactory: (userRepo: IUserRepository, mailSender: IMailSender) =>
+        new RequestEmailVerificationUseCase(userRepo, mailSender),
+      inject: [USER_REPOSITORY, MAIL_SENDER],
     },
     {
       provide: LoginUserUseCase,
@@ -121,6 +145,30 @@ import { RolesGuard } from './guards/roles.guard';
       useFactory: (userRepo: IUserRepository) =>
         new VerifyMagicLinkUseCase(userRepo),
       inject: [USER_REPOSITORY],
+    },
+    {
+      provide: RequestPasswordResetUseCase,
+      useFactory: (userRepo: IUserRepository, mailSender: IMailSender) =>
+        new RequestPasswordResetUseCase(userRepo, mailSender),
+      inject: [USER_REPOSITORY, MAIL_SENDER],
+    },
+    {
+      provide: ResetPasswordUseCase,
+      useFactory: (
+        userRepo: IUserRepository,
+        hasher: IPasswordHasher,
+        mailSender: IMailSender,
+      ) => new ResetPasswordUseCase(userRepo, hasher, mailSender),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, MAIL_SENDER],
+    },
+    {
+      provide: ChangePasswordUseCase,
+      useFactory: (
+        userRepo: IUserRepository,
+        hasher: IPasswordHasher,
+        mailSender: IMailSender,
+      ) => new ChangePasswordUseCase(userRepo, hasher, mailSender),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, MAIL_SENDER],
     },
     {
       provide: ListUserSessionsUseCase,
@@ -157,6 +205,7 @@ import { RolesGuard } from './guards/roles.guard';
     PASSWORD_HASHER,
     MAIL_SENDER,
     USER_SESSION_REPOSITORY,
+    RequestEmailVerificationUseCase,
     AuthGuard,
     RolesGuard,
     JwtModule,

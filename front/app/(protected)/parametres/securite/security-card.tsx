@@ -280,3 +280,4 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
     </section>
   );
 }
+
