@@ -20,6 +20,7 @@ export interface LoginResponse {
 
 export interface RegisterResponse {
   message: string;
+  requiresEmailVerification?: boolean;
   user?: AuthUser;
 }
 
@@ -54,6 +55,11 @@ export interface RegisterDto {
   lastName: string;
   email: string;
   password: string;
+}
+
+export interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export async function login(
@@ -99,6 +105,68 @@ export async function register(
   });
 }
 
+export async function requestMagicLink(
+  email: string,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/magic-link/request", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function verifyMagicLink(
+  token: string,
+): Promise<AuthResponse> {
+  return request<AuthResponse>("/auth/magic-link/verify", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function verifyEmail(token: string): Promise<AuthResponse> {
+  return request<AuthResponse>("/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerification(
+  email: string,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/resend-verification", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function forgotPassword(
+  email: string,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(
+  token: string,
+  password: string,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}
+
+export async function changePassword(
+  dto: ChangePasswordDto,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(dto),
+  });
+}
+
 export async function getMe(): Promise<AuthUser> {
   return request<AuthUser>("/auth/me", {
     method: "GET",
@@ -141,6 +209,13 @@ export const authApi = {
   login,
   logout,
   register,
+  requestMagicLink,
+  verifyMagicLink,
+  verifyEmail,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
+  changePassword,
   getMe,
   refreshToken,
   getSessions,
