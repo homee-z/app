@@ -1,11 +1,13 @@
+import { ForbiddenError } from '../../domain/errors/forbidden.error';
 import { User } from '../../domain/entities/user.entity';
 import { Email } from '../../domain/value-objects/email.value-object';
-import { ForbiddenError } from '../../domain/errors/forbidden.error';
-import { UserInMemoryRepository } from '../../infrastructure/repositories/in-memory/user.in-memory.repository';
+import { InMemoryUserRepository } from '../../infrastructure/repositories/in-memory/user.in-memory.repository';
 import { IPasswordHasher } from '../services/password-hasher.interface';
+import { ITwoFactorService } from '../services/two-factor-service.interface';
 import { IMailSender, SendMailOptions } from '../services/mail-sender.interface';
 import {
   AccountLockedException,
+  InvalidTwoFactorCodeException,
   PasswordReuseException,
   UserNotFoundException,
   WeakPasswordException,
@@ -21,6 +23,18 @@ class MockPasswordHasher implements IPasswordHasher {
   }
 }
 
+class MockTwoFactorService implements ITwoFactorService {
+  generateSecret(): string {
+    return 'SECRET';
+  }
+  async generateQrCodeDataUrl(): Promise<string> {
+    return 'data:image/png;base64,mock';
+  }
+  verifyToken(token: string, secret: string): boolean {
+    return secret === 'SECRET_TOTP' && token === '123456';
+  }
+}
+
 class MockMailSender implements IMailSender {
   public sent: SendMailOptions[] = [];
   async sendMail(options: SendMailOptions): Promise<void> {
@@ -29,21 +43,27 @@ class MockMailSender implements IMailSender {
 }
 
 describe('ChangePasswordUseCase', () => {
-  let userRepo: UserInMemoryRepository;
+  let userRepo: InMemoryUserRepository;
+  let hasher: MockPasswordHasher;
+  let twoFactorService: MockTwoFactorService;
   let mailSender: MockMailSender;
   let useCase: ChangePasswordUseCase;
 
   beforeEach(() => {
-    userRepo = new UserInMemoryRepository();
+    userRepo = new InMemoryUserRepository();
+    hasher = new MockPasswordHasher();
+    twoFactorService = new MockTwoFactorService();
     mailSender = new MockMailSender();
     useCase = new ChangePasswordUseCase(
       userRepo,
-      new MockPasswordHasher(),
+      hasher,
+      twoFactorService,
       mailSender,
     );
   });
 
-  it('modifie le mot de passe quand le mot de passe actuel et la politique sont valides', async () => {
+  it('modifie le mot de passe, réinitialise les échecs et envoie un email d alerte', async () => {
+    const oldDate = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
     const user = new User({
       id: 'user-1',
       email: new Email('karen@homeez.fr'),
@@ -51,6 +71,7 @@ describe('ChangePasswordUseCase', () => {
       firstName: 'Karen',
       lastName: 'ESGI',
       isVerified: true,
+      passwordChangedAt: oldDate,
       failedLoginAttempts: 2,
     });
     await userRepo.save(user);
@@ -64,6 +85,9 @@ describe('ChangePasswordUseCase', () => {
     const updated = await userRepo.findById('user-1');
     expect(updated?.passwordHash).toBe('hashed:NewP@ssw0rd456!');
     expect(updated?.failedLoginAttempts).toBe(0);
+    expect(updated?.passwordChangedAt.getTime()).toBeGreaterThan(
+      oldDate.getTime(),
+    );
     expect(mailSender.sent).toHaveLength(1);
     expect(mailSender.sent[0].to).toBe('karen@homeez.fr');
   });
@@ -96,6 +120,46 @@ describe('ChangePasswordUseCase', () => {
         newPassword: 'NewP@ssw0rd456!',
       }),
     ).rejects.toThrow(AccountLockedException);
+  });
+
+  it('exige un code 2FA valide quand la 2FA est activée', async () => {
+    const user = new User({
+      id: 'user-1',
+      email: new Email('karen@homeez.fr'),
+      passwordHash: 'hashed:OldP@ssw0rd123!',
+      firstName: 'Karen',
+      lastName: 'ESGI',
+      isVerified: true,
+    });
+    user.enableTwoFactor('SECRET_TOTP');
+    await userRepo.save(user);
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        currentPassword: 'OldP@ssw0rd123!',
+        newPassword: 'NewP@ssw0rd456!',
+      }),
+    ).rejects.toThrow(InvalidTwoFactorCodeException);
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        currentPassword: 'OldP@ssw0rd123!',
+        newPassword: 'NewP@ssw0rd456!',
+        twoFactorCode: '000000',
+      }),
+    ).rejects.toThrow(InvalidTwoFactorCodeException);
+
+    await useCase.execute({
+      userId: 'user-1',
+      currentPassword: 'OldP@ssw0rd123!',
+      newPassword: 'NewP@ssw0rd456!',
+      twoFactorCode: '123456',
+    });
+
+    const updated = await userRepo.findById('user-1');
+    expect(updated?.passwordHash).toBe('hashed:NewP@ssw0rd456!');
   });
 
   it('refuse un nouveau mot de passe faible ou identique à l actuel', async () => {
@@ -134,6 +198,38 @@ describe('ChangePasswordUseCase', () => {
         newPassword: 'NewP@ssw0rd456!',
       }),
     ).rejects.toThrow(UserNotFoundException);
+  });
+
+  it('permet de définir un mot de passe initial sur un compte Google sans mot de passe', async () => {
+    const googleUser = new User({
+      id: 'user-google',
+      email: new Email('google@gmail.com'),
+      passwordHash: 'hashed:RandomGoogleSecret123!',
+      firstName: 'Google',
+      lastName: 'User',
+      isVerified: true,
+      googleId: 'google-sub-1',
+      hasPassword: false,
+    });
+    await userRepo.save(googleUser);
+
+    await useCase.execute({
+      userId: 'user-google',
+      newPassword: 'ChosenP@ssw0rd789!',
+      isInitialSetup: true,
+    });
+
+    const updated = await userRepo.findById('user-google');
+    expect(updated?.hasPassword).toBe(true);
+    expect(updated?.passwordHash).toBe('hashed:ChosenP@ssw0rd789!');
+
+    await expect(
+      useCase.execute({
+        userId: 'user-google',
+        newPassword: 'AnotherP@ssw0rd789!',
+        isInitialSetup: true,
+      }),
+    ).rejects.toThrow(ForbiddenError);
   });
 });
 

@@ -2,24 +2,29 @@ import { escapeHtml } from '../../domain/utils/html-escape';
 import { ForbiddenError } from '../../domain/errors/forbidden.error';
 import { IUserRepository } from '../repositories/user.repository.interface';
 import { IPasswordHasher } from '../services/password-hasher.interface';
+import { ITwoFactorService } from '../services/two-factor-service.interface';
 import { IMailSender } from '../services/mail-sender.interface';
 import { validatePasswordPolicy } from '../utils/password-policy';
 import {
   AccountLockedException,
+  InvalidTwoFactorCodeException,
   PasswordReuseException,
   UserNotFoundException,
 } from '../exceptions/auth.exceptions';
 
 export interface ChangePasswordCommand {
   userId: string;
-  currentPassword: string;
+  currentPassword?: string;
   newPassword: string;
+  twoFactorCode?: string;
+  isInitialSetup?: boolean;
 }
 
 export class ChangePasswordUseCase {
   constructor(
     private readonly userRepository: IUserRepository,
     private readonly passwordHasher: IPasswordHasher,
+    private readonly twoFactorService?: ITwoFactorService,
     private readonly mailSender?: IMailSender,
   ) {}
 
@@ -38,14 +43,39 @@ export class ChangePasswordUseCase {
       );
     }
 
-    const isCurrentPasswordValid = await this.passwordHasher.compare(
-      command.currentPassword,
-      user.passwordHash,
-    );
-    if (!isCurrentPasswordValid) {
-      user.recordFailedLogin();
-      await this.userRepository.update(user);
-      throw new ForbiddenError('Mot de passe actuel incorrect.');
+    if (command.isInitialSetup) {
+      if (user.hasPassword) {
+        throw new ForbiddenError(
+          'Un mot de passe est déjà défini sur ce compte. Utilisez la modification de mot de passe.',
+        );
+      }
+    } else {
+      const isCurrentPasswordValid = command.currentPassword
+        ? await this.passwordHasher.compare(
+            command.currentPassword,
+            user.passwordHash,
+          )
+        : false;
+      if (!isCurrentPasswordValid) {
+        user.recordFailedLogin();
+        await this.userRepository.update(user);
+        throw new ForbiddenError('Mot de passe actuel incorrect.');
+      }
+    }
+
+    if (user.twoFactorEnabled) {
+      const secret = user.getTwoFactorSecret();
+      const code = command.twoFactorCode?.trim();
+      const isCodeValid =
+        Boolean(code) &&
+        Boolean(secret) &&
+        Boolean(this.twoFactorService?.verifyToken(code!, secret!));
+
+      if (!isCodeValid) {
+        user.recordFailedLogin();
+        await this.userRepository.update(user);
+        throw new InvalidTwoFactorCodeException();
+      }
     }
 
     validatePasswordPolicy(command.newPassword);

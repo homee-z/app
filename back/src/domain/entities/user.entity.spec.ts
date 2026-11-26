@@ -30,16 +30,14 @@ describe('User Entity (Domain Business Rules)', () => {
     expect(user.isLocked()).toBe(false);
   });
 
-  it('devrait verrouiller le compte après 5 tentatives de connexion échouées (Règle CNIL)', () => {
+  it('devrait verrouiller le compte après 5 tentatives de connexion échouées (règle de sécurité)', () => {
     const user = createValidUser();
 
-    // 4 échecs consécutifs : toujours déverrouillé
     for (let i = 0; i < 4; i++) {
       user.recordFailedLogin();
       expect(user.isLocked()).toBe(false);
     }
 
-    // 5ème échec : le compte se verrouille
     user.recordFailedLogin();
     expect(user.failedLoginAttempts).toBe(5);
     expect(user.isLocked()).toBe(true);
@@ -59,7 +57,7 @@ describe('User Entity (Domain Business Rules)', () => {
     expect(user.lockUntil).toBeNull();
   });
 
-  it('devrait détecter un mot de passe expiré après 60 jours (Règle CNIL)', () => {
+  it('devrait détecter un mot de passe expiré après 60 jours (règle de sécurité)', () => {
     const sixtyOneDaysAgo = new Date(Date.now() - 61 * 24 * 60 * 60 * 1000);
     const user = createValidUser({ passwordChangedAt: sixtyOneDaysAgo });
 
@@ -86,7 +84,8 @@ describe('User Entity (Domain Business Rules)', () => {
 
     user.enableTwoFactor('secret_totp_key');
     expect(user.twoFactorEnabled).toBe(true);
-    expect(user.twoFactorSecret).toBe('secret_totp_key');
+    expect(user.twoFactorSecret).toMatch(/^enc:v1:/);
+    expect(user.getTwoFactorSecret()).toBe('secret_totp_key');
 
     user.disableTwoFactor();
     expect(user.twoFactorEnabled).toBe(false);
