@@ -6,18 +6,21 @@ import { useRouter } from 'next/navigation';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { GoogleButton } from '@/components/auth/GoogleButton';
 import { EmailVerificationSentStep } from '@/components/auth/EmailVerificationSentStep';
+import { TwoFactorPromptStep } from '@/components/auth/TwoFactorPromptStep';
 import {
   PasswordCriteria,
   isPasswordValid,
 } from '@/components/auth/PasswordCriteria';
-import { authApi } from '@/lib/api/auth.api';
+import { authApi, GenerateTwoFactorResponse } from '@/lib/api/auth.api';
 import { ApiError } from '@/lib/errors';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const register = authApi.register;
 
-  const [step, setStep] = useState<'form' | 'email-sent'>('form');
+  const [step, setStep] = useState<'form' | 'email-sent' | '2fa-prompt'>('form');
   const [resendStatus, setResendStatus] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
   const [firstName, setFirstName] = useState('');
@@ -27,6 +30,11 @@ export default function RegisterPage() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [qrData, setQrData] = useState<GenerateTwoFactorResponse | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [activatingLoading, setActivatingLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -47,7 +55,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const res = await authApi.register({
+      const res = await register({
         firstName,
         lastName: lastName || firstName,
         email,
@@ -59,7 +67,13 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push('/dashboard');
+      try {
+        const qr = await authApi.generateTwoFactor();
+        setQrData(qr);
+        setStep('2fa-prompt');
+      } catch {
+        router.push('/dashboard');
+      }
     } catch (err: unknown) {
       if (err instanceof ApiError || err instanceof Error) {
         setError(err.message);
@@ -69,6 +83,31 @@ export default function RegisterPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleEnable2fa = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!qrData || twoFactorCode.length !== 6) return;
+
+    setError(null);
+    setActivatingLoading(true);
+
+    try {
+      await authApi.enableTwoFactor(twoFactorCode);
+      router.push('/dashboard');
+    } catch (err: unknown) {
+      if (err instanceof ApiError || err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Code à 6 chiffres incorrect ou expiré');
+      }
+    } finally {
+      setActivatingLoading(false);
+    }
+  };
+
+  const handleSkip2fa = () => {
+    router.push('/dashboard');
   };
 
   const handleResendVerification = async () => {
@@ -86,9 +125,17 @@ export default function RegisterPage() {
     }
   };
 
+  const copySecret = () => {
+    if (qrData?.secret) {
+      navigator.clipboard.writeText(qrData.secret);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   return (
     <AuthLayout
-      pitchTitle="Votre foyer mérite mieux qu'un tableau sur le frigo. Créez-le."
+      pitchTitle="Rejoignez votre foyer, ou créez-le."
       pitchSubtitle="Corvées, courses, recettes et chat : tout au même endroit."
     >
       {step === 'form' && (
@@ -192,6 +239,14 @@ export default function RegisterPage() {
             </Button>
           </form>
 
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-px bg-[#e6e2da]" />
+            <span className="text-[13px] text-[#6b6459] font-normal">ou</span>
+            <div className="flex-1 h-px bg-[#e6e2da]" />
+          </div>
+
+          <GoogleButton label="S'inscrire avec Google" />
+
           <p className="mt-8 text-center text-[14.5px] text-[#6b6459]">
             Déjà un compte ?{' '}
             <Link
@@ -210,6 +265,20 @@ export default function RegisterPage() {
           resendStatus={resendStatus}
           resendLoading={resendLoading}
           onResend={handleResendVerification}
+        />
+      )}
+
+      {step === '2fa-prompt' && qrData && (
+        <TwoFactorPromptStep
+          qrData={qrData}
+          twoFactorCode={twoFactorCode}
+          onCodeChange={setTwoFactorCode}
+          onSubmit={handleEnable2fa}
+          onSkip={handleSkip2fa}
+          onCopySecret={copySecret}
+          copied={copied}
+          error={error}
+          loading={activatingLoading}
         />
       )}
     </AuthLayout>

@@ -3,26 +3,61 @@
 import { useEffect, useState } from 'react';
 import {
   authApi,
+  GenerateTwoFactorResponse,
   UserSessionView,
   SecurityAuditLogView,
 } from '@/lib/api/auth.api';
 import { frenchError } from '@/lib/errors';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
 const cardTitle = 'font-display font-extrabold text-[15px] text-[#20241b] sm:text-base';
+const label = 'mb-1.5 block text-[13px] font-semibold text-[#20241b]';
 
 const ACTION_LABELS: Record<string, string> = {
   LOGIN_SUCCESS: 'Connexion réussie',
   LOGIN_FAILED: 'Tentative de connexion échouée',
   LOGOUT: 'Déconnexion',
+  '2FA_ENABLED': 'Double authentification activée',
+  '2FA_DISABLED': 'Double authentification désactivée',
   PASSWORD_RESET_REQUESTED: 'Demande de réinitialisation de mot de passe',
   PASSWORD_RESET_COMPLETED: 'Mot de passe réinitialisé avec succès',
   PASSWORD_CHANGED: 'Mot de passe modifié',
+  GOOGLE_LINKED: 'Compte Google associé',
+  GOOGLE_UNLINKED: 'Compte Google dissocié',
   SESSION_REVOKED: 'Appareil déconnecté à distance',
   ALL_OTHER_SESSIONS_REVOKED: 'Toutes les autres sessions déconnectées',
 };
 
-export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }) {
+interface SecurityCardProps {
+  refreshTrigger?: number;
+  hasPassword?: boolean;
+  onTwoFactorStatusChange?: (enabled: boolean) => void;
+  onHasPasswordChange?: (hasPassword: boolean) => void;
+}
+
+export function SecurityCard({
+  refreshTrigger = 0,
+  hasPassword = true,
+  onTwoFactorStatusChange,
+  onHasPasswordChange,
+}: SecurityCardProps) {
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [googleLinked, setGoogleLinked] = useState(false);
+  const [linkingGoogle, setLinkingGoogle] = useState(false);
+  const [isUnlinkingGoogle, setIsUnlinkingGoogle] = useState(false);
+  const [unlinkPassword, setUnlinkPassword] = useState('');
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [googleSuccess, setGoogleSuccess] = useState<string | null>(null);
+  const [loading2fa, setLoading2fa] = useState(false);
+  const [qrData, setQrData] = useState<GenerateTwoFactorResponse | null>(null);
+  const [activationCode, setActivationCode] = useState('');
+  const [deactivationCode, setDeactivationCode] = useState('');
+  const [isActivating, setIsActivating] = useState(false);
+  const [isDeactivating, setIsDeactivating] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const [sessions, setSessions] = useState<UserSessionView[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [revokingId, setRevokingId] = useState<string | null>(null);
@@ -52,6 +87,37 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
   };
 
   useEffect(() => {
+    authApi
+      .getMe()
+      .then((me) => {
+        const enabled = !!me.twoFactorEnabled;
+        const passwordSet = me.hasPassword !== false;
+        setTwoFactorEnabled(enabled);
+        setGoogleLinked(!!me.googleLinked);
+        onTwoFactorStatusChange?.(enabled);
+        onHasPasswordChange?.(passwordSet);
+
+        if (typeof window !== 'undefined') {
+          const params = new URLSearchParams(window.location.search);
+          const googleStatus = params.get('google');
+          if (googleStatus === 'linked') {
+            setGoogleSuccess('Compte Google associé avec succès.');
+            window.history.replaceState({}, '', '/parametres/securite');
+          } else if (googleStatus === 'already_linked') {
+            setGoogleError(
+              'Ce compte Google est déjà associé à un autre utilisateur.',
+            );
+            window.history.replaceState({}, '', '/parametres/securite');
+          } else if (googleStatus === 'error') {
+            setGoogleError("Impossible d'associer ce compte Google.");
+            window.history.replaceState({}, '', '/parametres/securite');
+          }
+        }
+      })
+      .catch(() => {});
+  }, [onTwoFactorStatusChange, onHasPasswordChange]);
+
+  useEffect(() => {
     let active = true;
 
     authApi
@@ -78,6 +144,99 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
       active = false;
     };
   }, [refreshTrigger]);
+
+  const handleLinkGoogle = async () => {
+    setGoogleError(null);
+    setGoogleSuccess(null);
+    setLinkingGoogle(true);
+    try {
+      await authApi.startGoogleLink();
+      const apiUrl = (
+        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
+      ).replace(/\/+$/, '');
+      window.location.assign(
+        new URL(`${apiUrl}/auth/google`, window.location.origin).toString(),
+      );
+    } catch (e) {
+      setGoogleError(frenchError(e));
+      setLinkingGoogle(false);
+    }
+  };
+
+  const handleConfirmUnlinkGoogle = async () => {
+    if (!unlinkPassword) return;
+    setGoogleError(null);
+    setGoogleSuccess(null);
+    setLinkingGoogle(true);
+    try {
+      await authApi.unlinkGoogle(unlinkPassword);
+      setGoogleLinked(false);
+      setIsUnlinkingGoogle(false);
+      setUnlinkPassword('');
+      setGoogleSuccess('Compte Google dissocié avec succès.');
+      refreshLogs();
+    } catch (e) {
+      setGoogleError(frenchError(e));
+    } finally {
+      setLinkingGoogle(false);
+    }
+  };
+
+  const handleStartActivation = async () => {
+    setError(null);
+    setSuccess(null);
+    setLoading2fa(true);
+    try {
+      const data = await authApi.generateTwoFactor();
+      setQrData(data);
+      setIsActivating(true);
+    } catch (e) {
+      setError(frenchError(e));
+    } finally {
+      setLoading2fa(false);
+    }
+  };
+
+  const handleConfirmActivation = async () => {
+    if (!qrData || activationCode.length !== 6) return;
+    setError(null);
+    setSuccess(null);
+    setLoading2fa(true);
+    try {
+      await authApi.enableTwoFactor(activationCode);
+      setTwoFactorEnabled(true);
+      onTwoFactorStatusChange?.(true);
+      setIsActivating(false);
+      setQrData(null);
+      setActivationCode('');
+      setSuccess('Double authentification activée avec succès.');
+      refreshLogs();
+    } catch (e) {
+      setError(frenchError(e));
+    } finally {
+      setLoading2fa(false);
+    }
+  };
+
+  const handleConfirmDeactivation = async () => {
+    if (deactivationCode.length !== 6) return;
+    setError(null);
+    setSuccess(null);
+    setLoading2fa(true);
+    try {
+      await authApi.disableTwoFactor(deactivationCode);
+      setTwoFactorEnabled(false);
+      onTwoFactorStatusChange?.(false);
+      setIsDeactivating(false);
+      setDeactivationCode('');
+      setSuccess('Double authentification désactivée.');
+      refreshLogs();
+    } catch (e) {
+      setError(frenchError(e));
+    } finally {
+      setLoading2fa(false);
+    }
+  };
 
   const handleRevokeSession = async (sessionId: string) => {
     setError(null);
@@ -110,6 +269,14 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
       setError(frenchError(e));
     } finally {
       setLoadingSessions(false);
+    }
+  };
+
+  const copySecret = () => {
+    if (qrData?.secret) {
+      navigator.clipboard.writeText(qrData.secret);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -166,16 +333,310 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
 
   return (
     <section className="flex flex-col gap-6">
-      {error && (
-        <div role="alert" className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]">
-          {error}
+      <div className={`${card} space-y-5`}>
+        <div className="flex items-center justify-between border-b border-[#ece8e0] pb-3">
+          <div>
+            <h2 className={cardTitle}>Connexion via Google</h2>
+            <p className="mt-0.5 text-[13px] text-[#8a8577]">
+              Associez votre compte Google pour vous connecter plus rapidement.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+              googleLinked
+                ? 'bg-[#eaf4ea] text-[#2e7d32]'
+                : 'bg-[#f4f1ea] text-[#6b6459]'
+            }`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${
+                googleLinked ? 'bg-[#2e7d32]' : 'bg-[#6b6459]'
+              }`}
+            />
+            {googleLinked ? 'Associé' : 'Non associé'}
+          </span>
         </div>
-      )}
-      {success && (
-        <div role="status" className="rounded-xl bg-white p-3 text-sm text-[#20241b]">
-          {success}
+
+        {googleError && (
+          <div role="alert" className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]">
+            {googleError}
+          </div>
+        )}
+        {googleSuccess && (
+          <div role="status" className="rounded-xl bg-white p-3 text-sm text-[#20241b]">
+            {googleSuccess}
+          </div>
+        )}
+
+        {googleLinked ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-[13px] text-[#6b6459]">
+                {hasPassword
+                  ? 'Votre compte est relié à Google. Vous pouvez vous connecter par e-mail ou via « Continuer avec Google ».'
+                  : 'Votre compte est relié à Google. Pour pouvoir dissocier Google, définissez d’abord un mot de passe ci-dessus.'}
+              </span>
+              {hasPassword && !isUnlinkingGoogle && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setGoogleError(null);
+                    setIsUnlinkingGoogle(true);
+                  }}
+                >
+                  Dissocier
+                </Button>
+              )}
+            </div>
+
+            {hasPassword && isUnlinkingGoogle && (
+              <div className="rounded-xl border border-[#e6e2da] bg-[#faf9f6] p-4 flex flex-col gap-3 max-w-sm">
+                <label htmlFor="googleUnlinkPassword" className={label}>
+                  Confirmez avec votre mot de passe actuel
+                </label>
+                <Input
+                  id="googleUnlinkPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="••••••••••••"
+                  value={unlinkPassword}
+                  onChange={(e) => setUnlinkPassword(e.target.value)}
+                />
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={handleConfirmUnlinkGoogle}
+                    loading={linkingGoogle}
+                    disabled={!unlinkPassword}
+                  >
+                    Confirmer
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setIsUnlinkingGoogle(false);
+                      setUnlinkPassword('');
+                    }}
+                  >
+                    Annuler
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-[13px] text-[#6b6459]">
+              Aucun compte Google n&apos;est encore associé à ce compte.
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleLinkGoogle}
+              loading={linkingGoogle}
+            >
+              <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3h3.88c2.27-2.09 3.665-5.17 3.665-9.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.09C3.29 21.43 7.37 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.32c-.25-.72-.38-1.49-.38-2.32s.13-1.6.38-2.32V6.59H1.26C.46 8.18 0 9.99 0 12s.46 3.82 1.26 5.41l4.02-3.09z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.29 2.57 1.26 6.59l4.02 3.09c.95-2.83 3.6-4.93 6.72-4.93z"
+                />
+              </svg>
+              Associer avec Google
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className={`${card} space-y-5`}>
+        <div className="flex items-center justify-between border-b border-[#ece8e0] pb-3">
+          <div>
+            <h2 className={cardTitle}>Double Authentification (2FA)</h2>
+            <p className="mt-0.5 text-[13px] text-[#8a8577]">
+              Sécurisez votre compte avec une application TOTP (Google Authenticator, Authy).
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+              twoFactorEnabled
+                ? 'bg-[#eaf4ea] text-[#2e7d32]'
+                : 'bg-[#f4f1ea] text-[#6b6459]'
+            }`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${
+                twoFactorEnabled ? 'bg-[#2e7d32]' : 'bg-[#6b6459]'
+              }`}
+            />
+            {twoFactorEnabled ? 'Activé' : 'Désactivé'}
+          </span>
         </div>
-      )}
+
+        {error && (
+          <div role="alert" className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div role="status" className="rounded-xl bg-white p-3 text-sm text-[#20241b]">
+            {success}
+          </div>
+        )}
+
+        {!twoFactorEnabled && !isActivating && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-[13px] text-[#6b6459]">
+              Votre compte est protégé par un seul facteur (mot de passe).
+            </span>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleStartActivation}
+              loading={loading2fa}
+            >
+              Activer le 2FA
+            </Button>
+          </div>
+        )}
+
+        {isActivating && qrData && (
+          <div className="rounded-xl border border-[#e6e2da] bg-[#faf9f6] p-4 flex flex-col gap-5 sm:p-6">
+            <div className="flex flex-col gap-3">
+              <span className="text-sm font-bold text-[#20241b]">
+                1. Scannez le QR Code avec votre application d&apos;authentification
+              </span>
+              <div className="flex flex-col sm:flex-row items-center gap-5">
+                <div className="p-3 bg-white border border-[#e6e2da] rounded-xl shadow-xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={qrData.qrCodeUrl} alt="QR Code 2FA" className="size-44" />
+                </div>
+                <div className="flex flex-col gap-2 max-w-sm text-center sm:text-left">
+                  <span className="text-xs font-semibold text-[#8a8577]">
+                    Ou saisissez la clé manuellement :
+                  </span>
+                  <code className="p-2 rounded-lg bg-white border border-[#e6e2da] text-xs font-mono break-all text-[#20241b]">
+                    {qrData.secret}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={copySecret}
+                    className="text-xs font-bold text-[#c1622a] hover:underline cursor-pointer"
+                  >
+                    {copied ? 'Clé copiée !' : 'Copier la clé'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 max-w-xs">
+              <label htmlFor="twoFactorActivationCode" className={label}>
+                2. Entrez le code à 6 chiffres généré
+              </label>
+              <Input
+                id="twoFactorActivationCode"
+                type="text"
+                maxLength={6}
+                placeholder="123456"
+                value={activationCode}
+                onChange={(e) =>
+                  setActivationCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                }
+                className="text-center font-mono tracking-widest text-lg"
+              />
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  onClick={handleConfirmActivation}
+                  loading={loading2fa}
+                  disabled={activationCode.length !== 6}
+                >
+                  Confirmer
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setIsActivating(false);
+                    setQrData(null);
+                    setActivationCode('');
+                  }}
+                >
+                  Annuler
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {twoFactorEnabled && !isDeactivating && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-[13px] text-[#6b6459]">
+              Votre compte est protégé par la double authentification TOTP.
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsDeactivating(true)}
+            >
+              Désactiver le 2FA
+            </Button>
+          </div>
+        )}
+
+        {isDeactivating && (
+          <div className="rounded-xl border border-[#e6e2da] bg-[#faf9f6] p-4 flex flex-col gap-3 max-w-sm">
+            <label htmlFor="twoFactorDeactivationCode" className={label}>
+              Entrez votre code à 6 chiffres pour confirmer la désactivation :
+            </label>
+            <Input
+              id="twoFactorDeactivationCode"
+              type="text"
+              maxLength={6}
+              placeholder="123456"
+              value={deactivationCode}
+              onChange={(e) =>
+                setDeactivationCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+              }
+              className="text-center font-mono tracking-widest text-lg"
+            />
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="danger"
+                onClick={handleConfirmDeactivation}
+                loading={loading2fa}
+                disabled={deactivationCode.length !== 6}
+              >
+                Désactiver
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setIsDeactivating(false);
+                  setDeactivationCode('');
+                }}
+              >
+                Annuler
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
 
       <div className={`${card} space-y-4`}>
         <div className="flex items-center justify-between border-b border-[#ece8e0] pb-3">
@@ -283,4 +744,3 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
     </section>
   );
 }
-

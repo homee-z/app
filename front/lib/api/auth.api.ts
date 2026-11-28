@@ -6,6 +6,9 @@ export interface AuthUser extends User {
   email?: string;
   role?: string;
   householdId?: string | null;
+  twoFactorEnabled?: boolean;
+  googleLinked?: boolean;
+  hasPassword?: boolean;
 }
 
 export interface AuthResponse {
@@ -16,6 +19,8 @@ export interface AuthResponse {
 export interface LoginResponse {
   message: string;
   user?: AuthUser;
+  requiresTwoFactor?: boolean;
+  tempToken?: string;
 }
 
 export interface RegisterResponse {
@@ -26,6 +31,11 @@ export interface RegisterResponse {
 
 export interface MessageResponse {
   message: string;
+}
+
+export interface GenerateTwoFactorResponse {
+  secret: string;
+  qrCodeUrl: string;
 }
 
 export interface UserSessionView {
@@ -55,11 +65,6 @@ export interface RegisterDto {
   lastName: string;
   email: string;
   password: string;
-}
-
-export interface ChangePasswordDto {
-  currentPassword: string;
-  newPassword: string;
 }
 
 export async function login(
@@ -102,6 +107,38 @@ export async function register(
   return request<RegisterResponse>("/auth/register", {
     method: "POST",
     body: JSON.stringify(body),
+  });
+}
+
+export async function authenticateTwoFactor(
+  tempToken: string,
+  code: string,
+): Promise<AuthResponse> {
+  return request<AuthResponse>("/auth/2fa/authenticate", {
+    method: "POST",
+    body: JSON.stringify({ ...(tempToken ? { tempToken } : {}), code }),
+  });
+}
+
+export async function generateTwoFactor(): Promise<GenerateTwoFactorResponse> {
+  return request<GenerateTwoFactorResponse>("/auth/2fa/generate", {
+    method: "POST",
+  });
+}
+
+export async function enableTwoFactor(code: string): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/2fa/enable", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+}
+
+export async function disableTwoFactor(
+  code: string,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/2fa/disable", {
+    method: "POST",
+    body: JSON.stringify({ code }),
   });
 }
 
@@ -148,6 +185,21 @@ export async function forgotPassword(
   });
 }
 
+export interface ResetPasswordResponse {
+  message: string;
+}
+
+export interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
+  twoFactorCode?: string;
+}
+
+export interface SetPasswordDto {
+  newPassword: string;
+  twoFactorCode?: string;
+}
+
 export async function resetPassword(
   token: string,
   password: string,
@@ -162,6 +214,15 @@ export async function changePassword(
   dto: ChangePasswordDto,
 ): Promise<MessageResponse> {
   return request<MessageResponse>("/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(dto),
+  });
+}
+
+export async function setPassword(
+  dto: SetPasswordDto,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/set-password", {
     method: "POST",
     body: JSON.stringify(dto),
   });
@@ -205,10 +266,29 @@ export async function getSecurityLogs(): Promise<SecurityAuditLogView[]> {
   });
 }
 
+export async function startGoogleLink(): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/google/link-intent", {
+    method: "POST",
+  });
+}
+
+export async function unlinkGoogle(
+  currentPassword: string,
+): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/google/unlink", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword }),
+  });
+}
+
 export const authApi = {
   login,
   logout,
   register,
+  authenticateTwoFactor,
+  generateTwoFactor,
+  enableTwoFactor,
+  disableTwoFactor,
   requestMagicLink,
   verifyMagicLink,
   verifyEmail,
@@ -216,10 +296,13 @@ export const authApi = {
   forgotPassword,
   resetPassword,
   changePassword,
+  setPassword,
   getMe,
   refreshToken,
   getSessions,
   revokeSession,
   revokeAllOtherSessions,
   getSecurityLogs,
+  startGoogleLink,
+  unlinkGoogle,
 };
