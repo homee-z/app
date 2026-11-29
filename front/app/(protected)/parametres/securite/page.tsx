@@ -4,8 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ChangePasswordCard } from './change-password-card';
 import { SecurityCard } from './security-card';
+import { DeleteAccountCard } from './delete-account-card';
 
 export default function SecuritePage() {
+  const [error, setError] = useState<string | null>(null);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [hasPassword, setHasPassword] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -36,6 +38,15 @@ export default function SecuritePage() {
           </nav>
         </header>
 
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]"
+          >
+            {error}
+          </div>
+        )}
+
         <ChangePasswordCard
           twoFactorEnabled={twoFactorEnabled}
           hasPassword={hasPassword}
@@ -51,6 +62,8 @@ export default function SecuritePage() {
           onTwoFactorStatusChange={setTwoFactorEnabled}
           onHasPasswordChange={setHasPassword}
         />
+
+        <DeleteAccountCard onError={setError} />
       </main>
     </div>
   );

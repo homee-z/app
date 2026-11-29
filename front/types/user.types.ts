@@ -45,4 +45,5 @@ export type UpdateProfileInput = {
     firstName?: string;
     lastName?: string;
     email?: string;
+    currentPassword?: string;
 };
