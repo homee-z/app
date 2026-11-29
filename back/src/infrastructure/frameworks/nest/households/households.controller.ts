@@ -12,6 +12,7 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthGuard } from '../guards/auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { CreateHouseholdUsecase } from '../../../../application/usecases/households/create-household.usecase';
@@ -62,6 +63,7 @@ export class HouseholdsController {
   }
 
   @Post('join')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   join(@CurrentUser() user: AuthUser, @Body() dto: JoinHouseholdDto) {
     return this.joinHousehold.execute(user.sub, dto);
   }

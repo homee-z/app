@@ -34,8 +34,6 @@ export default async function ProtectedLayout({
 
   const defaultHousehold = household.find((household) =>(household.isDefault === true && household.status === 'active'));
 
-  console.log(defaultHousehold);
-
   if (!defaultHousehold) {
     redirect("/foyer");
   }

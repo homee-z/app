@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { headers } from "next/headers";
 import Script from "next/script";
 import CookieBanner from "./_components/cookie-banner";
 import "./globals.css";
@@ -29,8 +30,13 @@ export const metadata: Metadata = {
     "Application de gestion de foyer : corvées, courses, calendrier, budget.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html
@@ -43,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {plausibleDomain && (
           <Script
             defer
+            nonce={nonce}
             data-domain={plausibleDomain}
             src="https://plausible.io/js/script.js"
             strategy="afterInteractive"
