@@ -14,27 +14,6 @@ type ConfirmDialogProps = {
     onCancel: () => void;
 };
 
-function TrashIcon() {
-    return (
-        <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        >
-        <path d="M3 6h18" />
-        <path d="M8 6V4h8v2" />
-        <path d="M6 6l1 14h10l1-14" />
-        <path d="M10 11v6M14 11v6" />
-        </svg>
-    );
-}
-
 export function ConfirmDialog({
     open,
     title,
@@ -51,8 +30,6 @@ export function ConfirmDialog({
         if (!loading) onCancel();
     };
 
-    const shownIcon = icon ?? (danger ? <TrashIcon /> : null);
-
     return (
         <Modal
         open={open}
@@ -60,31 +37,31 @@ export function ConfirmDialog({
         title={title}
         align="center"
         icon={
-            shownIcon && (
+            icon ? (
             <span
-                className={`flex size-10 items-center justify-center rounded-full ${
-                danger ? "bg-[#f6e3e3] text-[#b23a3a]" : "bg-[#f7e7dc] text-[#c1622a]"
+                className={`flex size-[52px] items-center justify-center rounded-[26px] ${
+                danger ? "bg-[#f7e6e6] text-[#b23a3a]" : "bg-[#f7e7dc] text-[#c1622a]"
                 }`}
             >
-                {shownIcon}
+                {icon}
             </span>
-            )
+            ) : null
         }
         >
-            <p className="text-[13.5px] text-[#6b6459]">{message}</p>
-            <div className="flex w-full gap-2.5">
-                <Button className="flex-1" variant="outline" onClick={handleCancel} disabled={loading}>
-                Annuler
-                </Button>
-                <Button
-                className="flex-1"
-                variant={danger ? "danger" : "primary"}
-                onClick={onConfirm}
-                loading={loading}
-                >
-                {confirmLabel}
-                </Button>
-            </div>
+        <p className="text-[13.5px] font-normal leading-[20.93px] text-[#6b6459]">{message}</p>
+        <div className="flex w-full gap-2.5">
+            <Button className="flex-1" variant="outline" onClick={handleCancel} disabled={loading}>
+            Annuler
+            </Button>
+            <Button
+            className="flex-1"
+            variant={danger ? "danger" : "primary"}
+            onClick={onConfirm}
+            loading={loading}
+            >
+            {confirmLabel}
+            </Button>
+        </div>
         </Modal>
     );
 }

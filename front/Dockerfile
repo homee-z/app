@@ -11,6 +11,7 @@ CMD ["npm", "run", "dev"]
 FROM base AS builder
 RUN npm ci
 COPY . .
+COPY next.config.mjs ./next.config.mjs
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

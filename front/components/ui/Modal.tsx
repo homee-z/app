@@ -36,12 +36,12 @@ export function Modal({ open, onClose, title, icon, align = "left", children }: 
             aria-modal="true"
             aria-labelledby={titleId}
             onClick={(e) => e.stopPropagation()}
-            className={`flex w-full max-w-105 flex-col gap-4 rounded-[20px] bg-white p-6 shadow-xl ${
+            className={`flex w-full max-w-[400px] flex-col gap-4 rounded-[24px] bg-white p-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] ${
             centered ? "items-center text-center" : ""
             }`}
         >
             {icon}
-            <h2 id={titleId} className="font-display text-[17px] font-extrabold text-[#20241b]">
+            <h2 id={titleId} className="font-display text-[19px] font-extrabold leading-normal text-[#20241b]">
             {title}
             </h2>
             {children}
