@@ -1,12 +1,14 @@
 import { JwtService } from '@nestjs/jwt';
 import { Response } from 'express';
 import { AuthController } from './auth.controller';
+import { AuthSessionService } from '../services/auth-session.service';
 import { RegisterUserUseCase } from '../../../../application/usecases/register-user.usecase';
 import { LoginUserUseCase } from '../../../../application/usecases/login-user.usecase';
 import { RefreshTokenUseCase } from '../../../../application/usecases/refresh-token.usecase';
 import { RequestMagicLinkUseCase } from '../../../../application/usecases/request-magic-link.usecase';
 import { VerifyMagicLinkUseCase } from '../../../../application/usecases/verify-magic-link.usecase';
-import { InMemoryUserRepository } from '../../../repositories/in-memory/in-memory-user.repository';
+import { InMemoryUserRepository } from '../../../repositories/in-memory/user.in-memory.repository';
+import { InMemoryUserSessionRepository } from '../../../repositories/in-memory/user-session.in-memory.repository';
 import { BcryptPasswordHasher } from '../../../services/bcrypt-password-hasher';
 import { IMailSender, SendMailOptions } from '../../../../application/services/mail-sender.interface';
 
@@ -20,12 +22,15 @@ class MockMailSender implements IMailSender {
 describe('AuthController - Flux Magic Link', () => {
   let controller: AuthController;
   let userRepo: InMemoryUserRepository;
+  let sessionRepo: InMemoryUserSessionRepository;
   let hasher: BcryptPasswordHasher;
   let mailSender: MockMailSender;
   let jwtService: JwtService;
 
   beforeEach(() => {
+    process.env.JWT_REFRESH_SECRET = 'test_refresh_secret_key_123456789';
     userRepo = new InMemoryUserRepository();
+    sessionRepo = new InMemoryUserSessionRepository();
     hasher = new BcryptPasswordHasher();
     mailSender = new MockMailSender();
     jwtService = new JwtService({ secret: 'test_jwt_secret_key_123456789' });
@@ -35,6 +40,7 @@ describe('AuthController - Flux Magic Link', () => {
     const refreshUseCase = new RefreshTokenUseCase(userRepo);
     const requestMagicLinkUseCase = new RequestMagicLinkUseCase(userRepo, mailSender);
     const verifyMagicLinkUseCase = new VerifyMagicLinkUseCase(userRepo);
+    const authSessionService = new AuthSessionService(jwtService, sessionRepo);
 
     controller = new AuthController(
       registerUseCase,
@@ -42,12 +48,13 @@ describe('AuthController - Flux Magic Link', () => {
       refreshUseCase,
       requestMagicLinkUseCase,
       verifyMagicLinkUseCase,
+      userRepo,
       jwtService,
+      authSessionService,
     );
   });
 
   it('devrait envoyer un magic link par email puis valider la connexion', async () => {
-    // 1. Créer un utilisateur
     await controller.register({
       firstName: 'Karen',
       lastName: 'ESGI',
@@ -55,7 +62,6 @@ describe('AuthController - Flux Magic Link', () => {
       password: 'StrongP@ssw0rd123!',
     });
 
-    // 2. Demander un Magic Link
     const requestResult = await controller.requestMagicLink({
       email: 'karen@homeez.fr',
     });
@@ -64,12 +70,10 @@ describe('AuthController - Flux Magic Link', () => {
     expect(mailSender.sentMails).toHaveLength(1);
     expect(mailSender.sentMails[0].to).toBe('karen@homeez.fr');
 
-    // On extrait le token du mail généré
     const match = mailSender.sentMails[0].html.match(/token=([a-zA-Z0-9._-]+)/);
     expect(match).not.toBeNull();
     const token = match![1];
 
-    // 3. Valider le token (simulation de la réponse HTTP avec cookies)
     const cookiesSet: Record<string, { val: string; options: any }> = {};
     const mockResponse = {
       cookie: (name: string, val: string, options: any) => {
@@ -86,7 +90,6 @@ describe('AuthController - Flux Magic Link', () => {
     expect(verifyResult.user.firstName).toBe('Karen');
     expect(verifyResult.user.email).toBe('karen@homeez.fr');
 
-    // Vérifier que les cookies sont bien posés
     expect(cookiesSet['access_token']).toBeDefined();
     expect(cookiesSet['access_token'].options.httpOnly).toBe(true);
     expect(cookiesSet['access_token'].options.path).toBe('/');
@@ -97,4 +100,3 @@ describe('AuthController - Flux Magic Link', () => {
     expect(cookiesSet['refresh_token'].options.path).toBe('/');
   });
 });
-
