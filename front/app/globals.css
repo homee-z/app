@@ -25,6 +25,26 @@
   --font-display: var(--font-jakarta), system-ui, sans-serif;
   --font-heading: var(--font-jakarta-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-orange-50: #fbeee6;
+  --color-orange-500: #c1622a;
+  --color-orange-600: #93481a;
+  --color-orange-700: #6e3610;
+  --color-ink-900: #20241b;
+  --color-ink-400: #6b6459;
+  --color-ink-300: #8a8577;
+  --color-sand-50: #faf9f6;
+  --color-sand-300: #e6e2da;
+  --color-red-500: #b23a3a;
+  --color-green-500: #2f6f4e;
+  --color-amber-500: #a86b12;
+  --color-amber-50: #fbf1de;
+  --color-red-600: #962f2f;
+  --color-red-50: #f7e6e6; 
+
+  --breakpoint-ds-sm: 390px;
+  --breakpoint-ds-md: 768px;   /* à confirmer dans Figma */
+  --breakpoint-ds-lg: 1440px;
 }
 
 /* Dark mode désactivé temporairement, pour tester les pages en thème clair.

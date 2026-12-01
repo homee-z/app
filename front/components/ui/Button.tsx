@@ -1,21 +1,36 @@
-import type { ButtonHTMLAttributes } from "react";
+// components/ui/Button.tsx
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Spinner } from "@/components/ui/Spinner";
 
-type Variant = "primary" | "outline" | "danger";
+type Variant = "primary" | "secondary" | "danger" | "danger-secondary" | "danger-ghost";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: Variant;
+    icon?: ReactNode;
     loading?: boolean;
+    loadingLabel?: string;
 };
 
-const STYLES: Record<Variant, string> = {
-    primary: "rounded-[10px] border-transparent bg-[#c1622a] text-white hover:bg-[#93481a]",
-    outline: "rounded-[12px] border-[#e6e2da] bg-white text-[#25291f] hover:bg-[#faf9f6]",
-    danger: "rounded-[12px] border-transparent bg-[#b23a3a] text-white hover:bg-[#962f2f]",
+const VARIANTS: Record<Variant, string> = {
+    primary: "border-transparent bg-orange-500 text-white hover:bg-orange-600",
+    secondary: "border-sand-300 bg-white text-ink-900 hover:bg-sand-50",
+    danger: "border-transparent bg-red-500 text-white hover:bg-red-600",
+    "danger-secondary": "border-red-500 bg-white text-red-500 hover:bg-red-50",
+    "danger-ghost": "border-transparent bg-transparent text-red-500 hover:bg-red-50",
 };
+
+const SIZE = [
+    "h-12 px-6 text-[15px]",
+    "ds-sm:h-auto ds-sm:px-[18px] ds-sm:py-[11px] ds-sm:text-[14px]",
+    "ds-md:px-[22px] ds-md:py-3",
+    "ds-lg:px-7 ds-lg:py-[15px] ds-lg:text-[15.5px]",
+].join(" ");
 
 export function Button({
     variant = "primary",
+    icon,
     loading = false,
+    loadingLabel,
     type = "button",
     disabled,
     children,
@@ -27,10 +42,13 @@ export function Button({
         type={type}
         disabled={disabled || loading}
         aria-busy={loading}
-        className={`inline-flex items-center justify-center border px-3 py-3 text-[13px] font-bold transition-colors disabled:opacity-50 ${STYLES[variant]} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-xl border font-bold transition-colors ${VARIANTS[variant]} ${SIZE} ${
+            loading ? "cursor-wait opacity-80" : "cursor-pointer disabled:cursor-not-allowed"
+        } ${className}`}
         {...rest}
         >
-        {loading ? "…" : children}
+        {loading ? <Spinner tone={variant === "secondary" ? "brand" : "current"} /> : icon}
+        {loading ? (loadingLabel ?? children) : children}
         </button>
     );
 }
