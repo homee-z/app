@@ -6,6 +6,8 @@ import { ChangePasswordCard } from './change-password-card';
 import { SecurityCard } from './security-card';
 
 export default function SecuritePage() {
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [hasPassword, setHasPassword] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   return (
@@ -35,10 +37,20 @@ export default function SecuritePage() {
         </header>
 
         <ChangePasswordCard
-          onPasswordChanged={() => setRefreshTrigger((n) => n + 1)}
+          twoFactorEnabled={twoFactorEnabled}
+          hasPassword={hasPassword}
+          onPasswordChanged={() => {
+            setHasPassword(true);
+            setRefreshTrigger((n) => n + 1);
+          }}
         />
 
-        <SecurityCard refreshTrigger={refreshTrigger} />
+        <SecurityCard
+          refreshTrigger={refreshTrigger}
+          hasPassword={hasPassword}
+          onTwoFactorStatusChange={setTwoFactorEnabled}
+          onHasPasswordChange={setHasPassword}
+        />
       </main>
     </div>
   );

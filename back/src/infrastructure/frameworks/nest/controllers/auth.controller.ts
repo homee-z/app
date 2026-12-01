@@ -33,6 +33,9 @@ import { VerifyMagicLinkUseCase } from '../../../../application/usecases/verify-
 import { RequestPasswordResetUseCase } from '../../../../application/usecases/request-password-reset.usecase';
 import { ResetPasswordUseCase } from '../../../../application/usecases/reset-password.usecase';
 import { ChangePasswordUseCase } from '../../../../application/usecases/change-password.usecase';
+import { LoginWithGoogleUseCase } from '../../../../application/usecases/login-with-google.usecase';
+import { LinkGoogleAccountUseCase } from '../../../../application/usecases/link-google-account.usecase';
+import { UnlinkGoogleAccountUseCase } from '../../../../application/usecases/unlink-google-account.usecase';
 import { RegisterDto } from '../dto/register.dto';
 import { VerifyEmailDto } from '../dto/verify-email.dto';
 import { ResendVerificationDto } from '../dto/resend-verification.dto';
@@ -42,7 +45,10 @@ import { MagicLinkVerifyDto } from '../dto/magic-link-verify.dto';
 import { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import { ResetPasswordDto } from '../dto/reset-password.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
+import { SetPasswordDto } from '../dto/set-password.dto';
+import { UnlinkGoogleDto } from '../dto/unlink-google.dto';
 import { AuthGuard } from '../guards/auth.guard';
+import { GoogleAuthGuard } from '../guards/google-auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { AuthSessionService } from '../services/auth-session.service';
 import {
@@ -50,11 +56,14 @@ import {
   EmailNotVerifiedException,
   InvalidCredentialsException,
   InvalidOrExpiredTokenException,
+  InvalidTwoFactorCodeException,
   UserAlreadyExistsException,
   UserNotFoundException,
   WeakPasswordException,
   PasswordReuseException,
+  GoogleAccountAlreadyLinkedException,
 } from '../../../../application/exceptions/auth.exceptions';
+import { DomainError } from '../../../../domain/errors/domain.error';
 import { ForbiddenError } from '../../../../domain/errors/forbidden.error';
 import { InvalidEmailException } from '../../../../domain/value-objects/email.value-object';
 
@@ -68,6 +77,7 @@ export class AuthController {
     private readonly verifyMagicLinkUseCase: VerifyMagicLinkUseCase,
     private readonly requestPasswordResetUseCase: RequestPasswordResetUseCase,
     private readonly resetPasswordUseCase: ResetPasswordUseCase,
+    private readonly loginWithGoogleUseCase: LoginWithGoogleUseCase,
     @Inject(USER_REPOSITORY)
     private readonly userRepository: IUserRepository,
     private readonly jwtService: JwtService,
@@ -78,6 +88,10 @@ export class AuthController {
     private readonly requestEmailVerificationUseCase?: RequestEmailVerificationUseCase,
     @Optional()
     private readonly changePasswordUseCase?: ChangePasswordUseCase,
+    @Optional()
+    private readonly linkGoogleAccountUseCase?: LinkGoogleAccountUseCase,
+    @Optional()
+    private readonly unlinkGoogleAccountUseCase?: UnlinkGoogleAccountUseCase,
   ) {}
 
   @Post('register')
@@ -137,23 +151,16 @@ export class AuthController {
     if (!this.verifyEmailUseCase) {
       throw new BadRequestException('Vérification email indisponible');
     }
-
-    let payload: any;
     try {
-      payload = await this.jwtService.verifyAsync(dto.token);
-    } catch {
-      throw new UnauthorizedException('Lien de confirmation invalide ou expiré');
-    }
+      const payload = await this.jwtService.verifyAsync(dto.token);
+      if (
+        payload.type !== 'email_verification' ||
+        !payload.email ||
+        !payload.jti
+      ) {
+        throw new UnauthorizedException('Lien de confirmation invalide ou expiré');
+      }
 
-    if (
-      payload.type !== 'email_verification' ||
-      !payload.email ||
-      !payload.jti
-    ) {
-      throw new UnauthorizedException('Lien de confirmation invalide ou expiré');
-    }
-
-    try {
       const user = await this.verifyEmailUseCase.execute({
         email: payload.email,
         tokenId: payload.jti,
@@ -183,7 +190,7 @@ export class AuthController {
       );
 
       return {
-        message: 'Adresse email vérifiée, connexion réussie',
+        message: 'Adresse email confirmée avec succès',
         user: {
           id: user.userId,
           firstName: user.firstName,
@@ -205,18 +212,17 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   public async resendVerification(@Body() dto: ResendVerificationDto) {
     if (!this.requestEmailVerificationUseCase) {
-      throw new BadRequestException('Renvoi indisponible');
+      return {
+        message:
+          'Si cette adresse est associée à un compte non vérifié, un email de confirmation a été envoyé.',
+      };
     }
 
     try {
       const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
       const tokenId = randomUUID();
       const verificationToken = await this.jwtService.signAsync(
-        {
-          email: dto.email,
-          type: 'email_verification',
-          jti: tokenId,
-        },
+        { email: dto.email, type: 'email_verification', jti: tokenId },
         { expiresIn: '24h' },
       );
       const verificationUrl = `${frontendUrl}/auth/verify-email?token=${verificationToken}`;
@@ -254,6 +260,18 @@ export class AuthController {
   ) {
     try {
       const user = await this.loginUserUseCase.execute(dto);
+
+      if (user.requiresTwoFactor) {
+        const tempToken = await this.jwtService.signAsync(
+          { sub: user.userId, email: user.email, type: '2fa_pending' },
+          { expiresIn: '5m' },
+        );
+        return {
+          requiresTwoFactor: true,
+          tempToken,
+          message: 'Code d authentification à deux facteurs requis',
+        };
+      }
 
       if (user.isPasswordExpired) {
         throw new ForbiddenException(
@@ -300,8 +318,7 @@ export class AuthController {
       }
       if (
         error instanceof AccountLockedException ||
-        error instanceof EmailNotVerifiedException ||
-        error instanceof ForbiddenException
+        error instanceof EmailNotVerifiedException
       ) {
         throw new ForbiddenException(error.message);
       }
@@ -325,9 +342,7 @@ export class AuthController {
         secret: this.authSessionService.getRefreshSecret(),
       });
       if (payload.type !== 'refresh' || !payload.sub) {
-        throw new UnauthorizedException(
-          'Session expirée, veuillez vous reconnecter',
-        );
+        throw new UnauthorizedException('Session expirée, veuillez vous reconnecter');
       }
 
       const sessionRepo = this.authSessionService.sessionRepository;
@@ -368,9 +383,7 @@ export class AuthController {
 
       return { message: 'Session renouvelée avec succès' };
     } catch {
-      throw new UnauthorizedException(
-        'Session expirée, veuillez vous reconnecter',
-      );
+      throw new UnauthorizedException('Session expirée, veuillez vous reconnecter');
     }
   }
 
@@ -389,33 +402,30 @@ export class AuthController {
         const payload = await this.jwtService.verifyAsync(rawRefreshToken, {
           secret: this.authSessionService.getRefreshSecret(),
         });
-        sessionId = payload.sessionId;
-        userId = payload.sub;
-      } catch {
-        // Ignore les tokens expirés/invalides au logout
-      }
+        sessionId = payload?.sessionId;
+        userId = payload?.sub;
+      } catch {}
     }
 
-    if (!sessionId) {
+    if (!sessionId || !userId) {
       const authHeader = request?.headers?.authorization;
-      const bearerToken = authHeader?.startsWith('Bearer ')
-        ? authHeader.slice(7)
-        : undefined;
-      const rawAccessToken = request?.cookies?.['access_token'] ?? bearerToken;
+      const [type, bearer] = authHeader?.split(' ') ?? [];
+      const rawAccessToken =
+        request?.cookies?.['access_token'] ||
+        (type === 'Bearer' ? bearer : undefined);
       if (rawAccessToken) {
         try {
           const payload = await this.jwtService.verifyAsync(rawAccessToken);
-          sessionId = payload.sessionId;
-          userId = payload.sub;
-        } catch {
-          // Ignore les tokens expirés/invalides au logout
-        }
+          sessionId = sessionId ?? payload?.sessionId;
+          userId = userId ?? payload?.sub;
+        } catch {}
       }
     }
 
     if (sessionId && this.authSessionService.sessionRepository) {
       await this.authSessionService.sessionRepository.revoke(sessionId);
     }
+
     if (userId) {
       await this.authSessionService.recordAuditLog(userId, 'LOGOUT', request);
     }
@@ -440,6 +450,9 @@ export class AuthController {
       lastName: dbUser.lastName,
       role: dbUser.role,
       householdId: dbUser.householdId,
+      twoFactorEnabled: dbUser.twoFactorEnabled,
+      googleLinked: Boolean(dbUser.googleId),
+      hasPassword: dbUser.hasPassword,
     };
   }
 
@@ -465,8 +478,7 @@ export class AuthController {
       });
 
       return {
-        message:
-          'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
+        message: 'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
       };
     } catch (error) {
       if (
@@ -475,8 +487,7 @@ export class AuthController {
         error instanceof EmailNotVerifiedException
       ) {
         return {
-          message:
-            'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
+          message: 'Si cette adresse est associée à un compte, un lien de connexion a été envoyé.',
         };
       }
       if (error instanceof InvalidEmailException) {
@@ -575,8 +586,7 @@ export class AuthController {
       );
 
       return {
-        message:
-          'Si cette adresse est associée à un compte, un lien de réinitialisation a été envoyé.',
+        message: 'Si cette adresse est associée à un compte, un lien de réinitialisation a été envoyé.',
       };
     } catch (error) {
       if (
@@ -584,8 +594,7 @@ export class AuthController {
         error instanceof AccountLockedException
       ) {
         return {
-          message:
-            'Si cette adresse est associée à un compte, un lien de réinitialisation a été envoyé.',
+          message: 'Si cette adresse est associée à un compte, un lien de réinitialisation a été envoyé.',
         };
       }
       if (error instanceof InvalidEmailException) {
@@ -606,9 +615,7 @@ export class AuthController {
       const payload = await this.jwtService.verifyAsync(dto.token);
 
       if (payload.type !== 'password_reset' || !payload.email || !payload.jti) {
-        throw new UnauthorizedException(
-          'Lien de réinitialisation invalide ou expiré',
-        );
+        throw new UnauthorizedException('Lien de réinitialisation invalide ou expiré');
       }
 
       const { userId } = await this.resetPasswordUseCase.execute({
@@ -633,9 +640,7 @@ export class AuthController {
       };
     } catch (error) {
       if (error instanceof InvalidOrExpiredTokenException) {
-        throw new UnauthorizedException(
-          'Lien de réinitialisation invalide ou expiré',
-        );
+        throw new UnauthorizedException('Lien de réinitialisation invalide ou expiré');
       }
       if (
         error instanceof WeakPasswordException ||
@@ -643,29 +648,26 @@ export class AuthController {
       ) {
         throw new BadRequestException(error.message);
       }
-      if (
-        error instanceof NotFoundException ||
-        error instanceof UserNotFoundException
-      ) {
+      if (error instanceof NotFoundException || error instanceof UserNotFoundException) {
         throw new NotFoundException('Utilisateur introuvable');
       }
       if (error instanceof BadRequestException) {
         throw error;
       }
-      throw new UnauthorizedException(
-        'Lien de réinitialisation invalide ou expiré',
-      );
+      throw new UnauthorizedException('Lien de réinitialisation invalide ou expiré');
     }
   }
 
-  @Post('change-password')
-  @UseGuards(AuthGuard)
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
-  @HttpCode(HttpStatus.OK)
-  public async changePassword(
-    @CurrentUser() user: { sub: string; sessionId?: string },
-    @Body() dto: ChangePasswordDto,
-    @Req() request?: Request,
+  private async executePasswordUpdate(
+    user: { sub: string; sessionId?: string },
+    command: {
+      currentPassword?: string;
+      newPassword: string;
+      twoFactorCode?: string;
+      isInitialSetup?: boolean;
+    },
+    successMessage: string,
+    request?: Request,
   ) {
     if (!this.changePasswordUseCase) {
       throw new BadRequestException('Modification de mot de passe indisponible');
@@ -674,8 +676,7 @@ export class AuthController {
     try {
       await this.changePasswordUseCase.execute({
         userId: user.sub,
-        currentPassword: dto.currentPassword,
-        newPassword: dto.newPassword,
+        ...command,
       });
 
       if (this.authSessionService.sessionRepository) {
@@ -690,10 +691,7 @@ export class AuthController {
         request,
       );
 
-      return {
-        message:
-          'Mot de passe modifié avec succès. Vos autres appareils ont été déconnectés.',
-      };
+      return { message: successMessage };
     } catch (error) {
       if (
         error instanceof ForbiddenError ||
@@ -702,6 +700,7 @@ export class AuthController {
         throw new ForbiddenException(error.message);
       }
       if (
+        error instanceof InvalidTwoFactorCodeException ||
         error instanceof WeakPasswordException ||
         error instanceof PasswordReuseException
       ) {
@@ -711,6 +710,211 @@ export class AuthController {
         throw new NotFoundException('Utilisateur introuvable');
       }
       throw error;
+    }
+  }
+
+  @Post('change-password')
+  @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  public async changePassword(
+    @CurrentUser() user: { sub: string; sessionId?: string },
+    @Body() dto: ChangePasswordDto,
+    @Req() request?: Request,
+  ) {
+    return this.executePasswordUpdate(
+      user,
+      {
+        currentPassword: dto.currentPassword,
+        newPassword: dto.newPassword,
+        twoFactorCode: dto.twoFactorCode,
+      },
+      'Mot de passe modifié avec succès. Vos autres appareils ont été déconnectés.',
+      request,
+    );
+  }
+
+  @Post('set-password')
+  @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  public async setPassword(
+    @CurrentUser() user: { sub: string; sessionId?: string },
+    @Body() dto: SetPasswordDto,
+    @Req() request?: Request,
+  ) {
+    return this.executePasswordUpdate(
+      user,
+      {
+        newPassword: dto.newPassword,
+        twoFactorCode: dto.twoFactorCode,
+        isInitialSetup: true,
+      },
+      'Mot de passe défini avec succès. Vous pouvez désormais aussi vous connecter avec votre adresse e-mail.',
+      request,
+    );
+  }
+
+  @Post('google/link-intent')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  public async startGoogleLink(
+    @CurrentUser() user: { sub: string },
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const linkToken = await this.jwtService.signAsync(
+      { sub: user.sub, jti: randomUUID(), type: 'google_link' },
+      { expiresIn: '5m' },
+    );
+    this.authSessionService.setGoogleLinkCookie(response, linkToken);
+    return { message: 'Redirection Google prête' };
+  }
+
+  @Post('google/unlink')
+  @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  public async unlinkGoogle(
+    @CurrentUser() user: { sub: string },
+    @Body() dto: UnlinkGoogleDto,
+    @Req() request?: Request,
+  ) {
+    if (!this.unlinkGoogleAccountUseCase) {
+      throw new BadRequestException('Dissociation Google indisponible');
+    }
+
+    try {
+      await this.unlinkGoogleAccountUseCase.execute({
+        userId: user.sub,
+        currentPassword: dto.currentPassword,
+      });
+
+      await this.authSessionService.recordAuditLog(
+        user.sub,
+        'GOOGLE_UNLINKED',
+        request,
+      );
+
+      return { message: 'Compte Google dissocié avec succès.' };
+    } catch (error) {
+      if (
+        error instanceof ForbiddenError ||
+        error instanceof AccountLockedException
+      ) {
+        throw new ForbiddenException(error.message);
+      }
+      if (error instanceof UserNotFoundException) {
+        throw new NotFoundException('Utilisateur introuvable');
+      }
+      if (error instanceof DomainError) {
+        throw new BadRequestException(error.message);
+      }
+      throw error;
+    }
+  }
+
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  public async googleAuth() {}
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  public async googleAuthRedirect(
+    @Req() request: Request,
+    @Res() response: Response,
+  ) {
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const googleUser = (request as any).user;
+    const linkCookie = request.cookies?.['google_link'];
+
+    if (linkCookie) {
+      this.authSessionService.clearGoogleLinkCookie(response);
+      try {
+        const linkPayload = await this.jwtService.verifyAsync(linkCookie);
+        if (
+          linkPayload.type !== 'google_link' ||
+          !linkPayload.sub ||
+          !googleUser?.googleId ||
+          !this.linkGoogleAccountUseCase
+        ) {
+          return response.redirect(
+            `${frontendUrl}/parametres/securite?google=error`,
+          );
+        }
+
+        await this.linkGoogleAccountUseCase.execute({
+          userId: linkPayload.sub,
+          googleId: googleUser.googleId,
+          avatarUrl: googleUser.avatarUrl,
+        });
+        await this.authSessionService.recordAuditLog(
+          linkPayload.sub,
+          'GOOGLE_LINKED',
+          request,
+        );
+        return response.redirect(
+          `${frontendUrl}/parametres/securite?google=linked`,
+        );
+      } catch (error) {
+        if (error instanceof GoogleAccountAlreadyLinkedException) {
+          return response.redirect(
+            `${frontendUrl}/parametres/securite?google=already_linked`,
+          );
+        }
+        return response.redirect(
+          `${frontendUrl}/parametres/securite?google=error`,
+        );
+      }
+    }
+
+    try {
+      if (!googleUser || !googleUser.email) {
+        return response.redirect(`${frontendUrl}/login?error=oauth_failed`);
+      }
+
+      const user = await this.loginWithGoogleUseCase.execute({
+        googleId: googleUser.googleId,
+        email: googleUser.email,
+        firstName: googleUser.firstName,
+        lastName: googleUser.lastName,
+        avatarUrl: googleUser.avatarUrl,
+      });
+
+      if (user.requiresTwoFactor) {
+        const tempToken = await this.jwtService.signAsync(
+          { sub: user.userId, email: user.email, type: '2fa_pending' },
+          { expiresIn: '5m' },
+        );
+        this.authSessionService.setTwoFactorPendingCookie(response, tempToken);
+        return response.redirect(`${frontendUrl}/login?twoFactor=1`);
+      }
+
+      const { accessToken, refreshToken } =
+        await this.authSessionService.generateTokens(
+          {
+            id: user.userId,
+            email: user.email,
+            firstName: user.firstName,
+            role: user.role,
+            householdId: null,
+          },
+          request,
+        );
+
+      this.authSessionService.setTokenCookies(
+        response,
+        accessToken,
+        refreshToken,
+      );
+      await this.authSessionService.recordAuditLog(
+        user.userId,
+        'LOGIN_SUCCESS',
+        request,
+      );
+
+      return response.redirect(`${frontendUrl}/dashboard`);
+    } catch {
+      return response.redirect(`${frontendUrl}/login?error=oauth_failed`);
     }
   }
 }

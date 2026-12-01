@@ -3,7 +3,6 @@ import { User } from '../../../domain/entities/user.entity';
 import { Email } from '../../../domain/value-objects/email.value-object';
 import { UserRepositoryInterface } from '../../../application/repositories/user.repository.interface';
 
-// Copie défensive : comme avec Postgres, modifier un User sans save/update ne change pas le stock.
 const clone = (u: User): User =>
   new User({
     id: u.id,
@@ -18,8 +17,11 @@ const clone = (u: User): User =>
     verificationToken: u.verificationToken,
     twoFactorEnabled: u.twoFactorEnabled,
     twoFactorSecret: u.twoFactorSecret,
+    twoFactorPendingSecret: u.twoFactorPendingSecret,
     magicLinkTokenHash: u.magicLinkTokenHash,
     passwordResetTokenHash: u.passwordResetTokenHash,
+    googleId: u.googleId,
+    hasPassword: u.hasPassword,
     passwordChangedAt: new Date(u.passwordChangedAt),
     failedLoginAttempts: u.failedLoginAttempts,
     lockedUntil: u.lockedUntil ? new Date(u.lockedUntil) : null,
@@ -40,6 +42,11 @@ export class UserInMemoryRepository implements UserRepositoryInterface {
     const value =
       typeof email === 'string' ? email.trim().toLowerCase() : email.value;
     const found = this.users.find((u) => u.email.value === value);
+    return found ? clone(found) : null;
+  }
+
+  async findByGoogleId(googleId: string): Promise<User | null> {
+    const found = this.users.find((u) => u.googleId === googleId);
     return found ? clone(found) : null;
   }
 
