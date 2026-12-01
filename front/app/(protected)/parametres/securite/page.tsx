@@ -1,9 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { ChangePasswordCard } from './change-password-card';
 import { SecurityCard } from './security-card';
 
 export default function SecuritePage() {
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   return (
     <div className="min-h-screen bg-[#faf9f6]">
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 sm:gap-7 sm:px-6 sm:pb-20 sm:pt-12">
@@ -30,7 +34,11 @@ export default function SecuritePage() {
           </nav>
         </header>
 
-        <SecurityCard />
+        <ChangePasswordCard
+          onPasswordChanged={() => setRefreshTrigger((n) => n + 1)}
+        />
+
+        <SecurityCard refreshTrigger={refreshTrigger} />
       </main>
     </div>
   );

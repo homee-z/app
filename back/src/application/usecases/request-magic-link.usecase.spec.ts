@@ -68,10 +68,12 @@ describe('RequestMagicLinkUseCase', () => {
     const result = await useCase.execute({
       email: 'karen@homeez.fr',
       magicLinkUrl: 'http://localhost:3000/auth/verify?token=fake_token',
+      tokenId: 'token-1',
     });
 
     expect(result.userId).toBe('usr-1');
     expect(result.email).toBe('karen@homeez.fr');
+    expect(user.magicLinkTokenHash).toBeTruthy();
     expect(mailSender.sentMails).toHaveLength(1);
     expect(mailSender.sentMails[0].to).toBe('karen@homeez.fr');
     expect(mailSender.sentMails[0].html).toContain('http://localhost:3000/auth/verify?token=fake_token');
@@ -82,6 +84,7 @@ describe('RequestMagicLinkUseCase', () => {
       useCase.execute({
         email: 'inconnu@homeez.fr',
         magicLinkUrl: 'http://localhost:3000/auth/verify?token=fake_token',
+        tokenId: 'token-1',
       }),
     ).rejects.toThrow(UserNotFoundException);
 
@@ -108,6 +111,7 @@ describe('RequestMagicLinkUseCase', () => {
       useCase.execute({
         email: 'locked@homeez.fr',
         magicLinkUrl: 'http://localhost:3000/auth/verify?token=fake_token',
+        tokenId: 'token-1',
       }),
     ).rejects.toThrow(AccountLockedException);
 

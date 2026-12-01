@@ -15,6 +15,9 @@ const ACTION_LABELS: Record<string, string> = {
   LOGIN_SUCCESS: 'Connexion réussie',
   LOGIN_FAILED: 'Tentative de connexion échouée',
   LOGOUT: 'Déconnexion',
+  PASSWORD_RESET_REQUESTED: 'Demande de réinitialisation de mot de passe',
+  PASSWORD_RESET_COMPLETED: 'Mot de passe réinitialisé avec succès',
+  PASSWORD_CHANGED: 'Mot de passe modifié',
   SESSION_REVOKED: 'Appareil déconnecté à distance',
   ALL_OTHER_SESSIONS_REVOKED: 'Toutes les autres sessions déconnectées',
 };
@@ -280,3 +283,4 @@ export function SecurityCard({ refreshTrigger = 0 }: { refreshTrigger?: number }
     </section>
   );
 }
+
