@@ -21,6 +21,9 @@ export const renameHousehold = (id: string, name: string) =>
 // Admin uniquement. Supprime le foyer et toutes ses adhésions.
 export const deleteHousehold = (id: string) => request<null>(base(id), { method: 'DELETE' });
 
+export const setDefaultHousehold = (id: string) =>
+  request<null>(`${base(id)}/default`, { method: 'PUT' });
+
 export const listMembers = (id: string) => request<HouseholdMember[]>(`${base(id)}/members`);
 
 export const approveMember = (id: string, userId: string) =>
