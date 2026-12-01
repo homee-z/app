@@ -9,5 +9,8 @@ export const updateProfile = (input: UpdateProfileInput) =>
     body: JSON.stringify(input),
   });
 
-export const deleteAccount = () =>
-  request<unknown>('/users/me', { method: 'DELETE' });
+export const deleteAccount = (currentPassword: string) =>
+  request<unknown>('/users/me', {
+    method: 'DELETE',
+    body: JSON.stringify({ currentPassword }),
+  });
