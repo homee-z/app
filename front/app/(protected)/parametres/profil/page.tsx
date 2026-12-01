@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  deleteAccount,
   getProfile,
   updateProfile,
 } from '@/lib/api/users.api';
@@ -24,11 +23,11 @@ export default function ProfilPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const fill = (p: UserProfile) => {
     setProfile(p);
@@ -50,28 +49,33 @@ export default function ProfilPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const isEmailChanged =
+    Boolean(profile) &&
+    email.trim().toLowerCase() !== profile!.email.toLowerCase();
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
     setSaving(true);
     try {
-      fill(await updateProfile({ firstName, lastName, email }));
-      setSuccess('Profil mis à jour.');
+      const updated = await updateProfile({
+        firstName,
+        lastName,
+        email,
+        ...(isEmailChanged ? { currentPassword } : {}),
+      });
+      fill(updated);
+      setCurrentPassword('');
+      setSuccess(
+        isEmailChanged && !updated.isVerified
+          ? 'Profil mis à jour. Un email de confirmation a été envoyé à votre nouvelle adresse.'
+          : 'Profil mis à jour.',
+      );
     } catch (err) {
       handleError(err);
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    setError(null);
-    try {
-      await deleteAccount();
-      router.push('/login');
-    } catch (err) {
-      handleError(err);
     }
   };
 
@@ -88,6 +92,12 @@ export default function ProfilPage() {
             <span className="border-b-2 border-[#c1622a] pb-1.5 text-[13px] font-bold text-[#c1622a] sm:text-[13.5px]">
               Profil
             </span>
+            <Link
+              href="/parametres/securite"
+              className="pb-1.5 text-[13px] font-semibold text-[#8a8577] sm:text-[13.5px]"
+            >
+              Sécurité
+            </Link>
             <Link
               href="/parametres/foyer"
               className="pb-1.5 text-[13px] font-semibold text-[#8a8577] sm:text-[13.5px]"
@@ -163,6 +173,22 @@ export default function ProfilPage() {
             <input id="email" type="email" className={field} required
               value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
+          {isEmailChanged && (
+            <div>
+              <label htmlFor="currentPassword" className={label}>
+                Mot de passe actuel (requis pour modifier votre email)
+              </label>
+              <input
+                id="currentPassword"
+                type="password"
+                className={field}
+                required
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+            </div>
+          )}
           <button
             type="submit"
             disabled={saving}
@@ -174,42 +200,6 @@ export default function ProfilPage() {
 
         {profile && <HouseholdsCard userId={profile.id} />}
 
-        {/* TODO: brancher avec l'auth (Karen) */}
-        <section className={`${card} space-y-3.5`}>
-          <h2 className={cardTitle}>Sécurité</h2>
-          {['Mot de passe actuel', 'Nouveau mot de passe', 'Confirmer le mot de passe'].map((p) => (
-            <input
-              key={p}
-              type="password"
-              disabled
-              placeholder={p}
-              aria-label={p}
-              className="w-full rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-sm placeholder:text-[#9a958d] disabled:cursor-not-allowed"
-            />
-          ))}
-          <button
-            type="button"
-            disabled
-            title="Bientôt disponible"
-            className="w-full rounded-xl bg-[#c1622a] py-3 text-sm font-bold text-white disabled:cursor-not-allowed"
-          >
-            Mettre à jour
-          </button>
-          <hr className="border-[#ece8e0]" />
-          <div className="flex items-center justify-between">
-            <span className="text-[13.5px] font-bold text-[#20241b]">Authentification 2FA</span>
-            <button
-              type="button"
-              disabled
-              title="Bientôt disponible"
-              className="rounded-[10px] border border-[#e6e2da] bg-white px-3.5 py-[9px] text-[12.5px] font-bold text-[#25291f] disabled:cursor-not-allowed"
-            >
-              Configurer
-            </button>
-          </div>
-        </section>
-
-        {/* TODO: brancher PATCH /users/me/notifications */}
         <section className={`${card} space-y-3.5`}>
           <h2 className={cardTitle}>Notifications</h2>
           {[
@@ -228,34 +218,6 @@ export default function ProfilPage() {
               </span>
             </div>
           ))}
-        </section>
-
-        <section className="flex flex-col gap-3 rounded-[18px] border border-[#f0d9d9] bg-white p-5 sm:gap-4 sm:rounded-[20px] sm:p-7">
-          <div>
-            <h2 className="font-display font-extrabold text-[14.5px] text-[#b23a3a] sm:text-[15.5px]">
-              Supprimer mon compte
-            </h2>
-            <p className="mt-1 text-[12.5px] text-[#8a8577] sm:text-[13px]">
-              Cette action est définitive et supprime toutes vos données.
-            </p>
-          </div>
-          {!confirmDelete ? (
-            <button type="button" onClick={() => setConfirmDelete(true)}
-              className="w-full rounded-xl border border-[#b23a3a] bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-[#b23a3a] sm:w-fit">
-              Supprimer le compte
-            </button>
-          ) : (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <button type="button" onClick={handleDelete}
-                className="rounded-xl bg-[#b23a3a] px-[18px] py-[11px] text-[13.5px] font-bold text-white">
-                Oui, supprimer définitivement
-              </button>
-              <button type="button" onClick={() => setConfirmDelete(false)}
-                className="rounded-xl border border-[#e6e2da] px-[18px] py-[11px] text-[13.5px] font-bold text-[#25291f]">
-                Annuler
-              </button>
-            </div>
-          )}
         </section>
       </main>
     </div>

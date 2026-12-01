@@ -3,6 +3,7 @@ import { IUserRepository } from '../repositories/user.repository.interface';
 import { IPasswordHasher } from '../services/password-hasher.interface';
 import {
   AccountLockedException,
+  EmailNotVerifiedException,
   InvalidCredentialsException,
 } from '../exceptions/auth.exceptions';
 
@@ -61,6 +62,10 @@ export class LoginUserUseCase {
       user.recordFailedLogin();
       await this.userRepository.update(user);
       throw new InvalidCredentialsException();
+    }
+
+    if (!user.isVerified) {
+      throw new EmailNotVerifiedException();
     }
 
     user.recordSuccessfulLogin();

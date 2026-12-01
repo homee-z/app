@@ -48,7 +48,30 @@ export class UserOrmEntity {
   @Column({ name: 'two_factor_secret', type: 'varchar', nullable: true })
   twoFactorSecret: string | null;
 
-  @Column({ name: 'password_changed_at', type: 'timestamptz' })
+  @Column({
+    name: 'two_factor_pending_secret',
+    type: 'varchar',
+    nullable: true,
+  })
+  twoFactorPendingSecret: string | null;
+
+  @Column({ name: 'magic_link_token_hash', type: 'varchar', nullable: true })
+  magicLinkTokenHash: string | null;
+
+  @Column({ name: 'password_reset_token_hash', type: 'varchar', nullable: true })
+  passwordResetTokenHash: string | null;
+
+  @Column({ name: 'google_id', type: 'varchar', nullable: true, unique: true })
+  googleId: string | null;
+
+  @Column({ name: 'has_password', default: true })
+  hasPassword: boolean;
+
+  @Column({
+    name: 'password_changed_at',
+    type: 'timestamptz',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
   passwordChangedAt: Date;
 
   @Column({ name: 'failed_login_attempts', default: 0 })

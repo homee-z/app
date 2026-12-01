@@ -24,6 +24,11 @@ export class UserPostgresRepository implements IUserRepository {
     return orm ? this.toDomain(orm) : null;
   }
 
+  public async findByGoogleId(googleId: string): Promise<User | null> {
+    const orm = await this.repo.findOneBy({ googleId });
+    return orm ? this.toDomain(orm) : null;
+  }
+
   public async save(user: User): Promise<void> {
     await this.repo.save(this.toOrm(user));
   }
@@ -52,6 +57,11 @@ export class UserPostgresRepository implements IUserRepository {
       verificationToken: orm.verificationToken ?? null,
       twoFactorEnabled: orm.twoFactorEnabled ?? false,
       twoFactorSecret: orm.twoFactorSecret ?? null,
+      twoFactorPendingSecret: orm.twoFactorPendingSecret ?? null,
+      magicLinkTokenHash: orm.magicLinkTokenHash ?? null,
+      passwordResetTokenHash: orm.passwordResetTokenHash ?? null,
+      googleId: orm.googleId ?? null,
+      hasPassword: orm.hasPassword ?? true,
       passwordChangedAt: orm.passwordChangedAt ?? new Date(),
       failedLoginAttempts: orm.failedLoginAttempts ?? 0,
       lockedUntil: orm.lockedUntil ?? null,
@@ -75,6 +85,11 @@ export class UserPostgresRepository implements IUserRepository {
     orm.verificationToken = user.verificationToken;
     orm.twoFactorEnabled = user.twoFactorEnabled;
     orm.twoFactorSecret = user.twoFactorSecret;
+    orm.twoFactorPendingSecret = user.twoFactorPendingSecret;
+    orm.magicLinkTokenHash = user.magicLinkTokenHash;
+    orm.passwordResetTokenHash = user.passwordResetTokenHash;
+    orm.googleId = user.googleId;
+    orm.hasPassword = user.hasPassword;
     orm.passwordChangedAt = user.passwordChangedAt;
     orm.failedLoginAttempts = user.failedLoginAttempts;
     orm.lockedUntil = user.lockedUntil;
