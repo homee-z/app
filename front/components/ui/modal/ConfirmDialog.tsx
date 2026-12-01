@@ -1,5 +1,5 @@
 "use client";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/modal/Modal";
 import { Button } from "@/components/ui/Button";
 
 type ConfirmDialogProps = {
@@ -7,6 +7,7 @@ type ConfirmDialogProps = {
     title: string;
     message: string;
     confirmLabel?: string;
+    loadingLabel?: string;
     danger?: boolean;
     loading?: boolean;
     icon?: React.ReactNode;
@@ -19,6 +20,7 @@ export function ConfirmDialog({
     title,
     message,
     confirmLabel = "Confirmer",
+    loadingLabel,
     danger = false,
     loading = false,
     icon,
@@ -39,8 +41,8 @@ export function ConfirmDialog({
         icon={
             icon ? (
             <span
-                className={`flex size-[52px] items-center justify-center rounded-[26px] ${
-                danger ? "bg-[#f7e6e6] text-[#b23a3a]" : "bg-[#f7e7dc] text-[#c1622a]"
+                className={`flex size-13 items-center justify-center rounded-[26px] ${
+                danger ? "bg-red-50 text-red-500" : "bg-orange-50 text-orange-500"
                 }`}
             >
                 {icon}
@@ -48,9 +50,9 @@ export function ConfirmDialog({
             ) : null
         }
         >
-        <p className="text-[13.5px] font-normal leading-[20.93px] text-[#6b6459]">{message}</p>
+        <p className="text-[13.5px] font-normal leading-[20.93px] text-ink-400">{message}</p>
         <div className="flex w-full gap-2.5">
-            <Button className="flex-1" variant="outline" onClick={handleCancel} disabled={loading}>
+            <Button className="flex-1" variant="secondary" onClick={handleCancel} disabled={loading}>
             Annuler
             </Button>
             <Button
@@ -58,6 +60,7 @@ export function ConfirmDialog({
             variant={danger ? "danger" : "primary"}
             onClick={onConfirm}
             loading={loading}
+            loadingLabel={loadingLabel}
             >
             {confirmLabel}
             </Button>

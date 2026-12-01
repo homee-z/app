@@ -1,6 +1,6 @@
 // components/ui/Button.tsx
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Spinner } from "@/components/ui/Spinner";
+import { Spinner } from "@/components/ui/loading/Spinner";
 
 type Variant = "primary" | "secondary" | "danger" | "danger-secondary" | "danger-ghost";
 
