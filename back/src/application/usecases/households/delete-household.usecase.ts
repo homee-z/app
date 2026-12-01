@@ -6,8 +6,6 @@ import {
   requireHousehold,
 } from './household-access';
 
-// Supprime le foyer, même s'il reste d'autres membres : leurs adhésions partent en cascade.
-// Les membres dont c'était le foyer par défaut récupèrent leur plus ancien foyer actif.
 export class DeleteHouseholdUsecase {
   constructor(
     private readonly households: HouseholdRepositoryInterface,

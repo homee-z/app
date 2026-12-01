@@ -101,7 +101,6 @@ function FoyerSettings() {
     })();
   }, [load]);
 
-  // Échap ferme la modale (écouteur global : le fond de la modale n'a pas le focus clavier).
   useEffect(() => {
     if (!inviteOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -211,7 +210,6 @@ function FoyerSettings() {
         </p>
       )}
 
-      {/* Nom */}
       <section className={`${card} flex flex-col gap-3`}>
         <h2 className={title}>Nom du foyer</h2>
         <form
@@ -240,7 +238,6 @@ function FoyerSettings() {
         </form>
       </section>
 
-      {/* Code d'invitation */}
       <section id="code" className={`${card} flex flex-col gap-3 lg:gap-3.5`}>
         <h2 className={title}>Code d&apos;invitation</h2>
         <p className="hidden text-[13.5px] text-[#8a8577] lg:block">
@@ -261,7 +258,6 @@ function FoyerSettings() {
         </div>
       </section>
 
-      {/* Membres */}
       <section className={`${card} flex flex-col gap-3.5 lg:gap-4`}>
         <div className="flex items-center justify-between">
           <h2 className={title}>Membres · {active.length}</h2>
@@ -363,7 +359,6 @@ function FoyerSettings() {
         </ul>
       </section>
 
-      {/* Danger */}
       <section className="flex flex-col gap-2.5 rounded-[18px] border border-[#f0d9d9] bg-white p-5 lg:gap-4 lg:rounded-[20px] lg:p-7">
         <h2 className="font-display text-[14.5px] font-extrabold text-[#b23a3a] lg:text-[15.5px]">Supprimer le foyer</h2>
         <p className="text-[12.5px] text-[#8a8577] lg:text-[13px]">

@@ -167,6 +167,12 @@ export function HouseholdsCard({ userId }: { userId: string }) {
           </div>
         );
       })}
+
+      {!!items?.length && (
+        <Link href="/foyer?ajouter=1" className="inline-block text-[13px] font-bold text-[#c1622a] underline">
+          Créer ou rejoindre un autre foyer
+        </Link>
+      )}
     </section>
   );
 }

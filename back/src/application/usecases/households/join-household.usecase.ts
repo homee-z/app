@@ -11,7 +11,6 @@ export interface JoinHouseholdInput {
   code: string;
 }
 
-// Crée une demande en attente, qu'un admin devra valider.
 export class JoinHouseholdUsecase {
   constructor(
     private readonly households: HouseholdRepositoryInterface,
@@ -22,7 +21,6 @@ export class JoinHouseholdUsecase {
     userId: string,
     input: JoinHouseholdInput,
   ): Promise<HouseholdView> {
-    // Code mal formé : InvalidHouseholdCodeException (400).
     const code = new HouseholdCode(input.code);
     const household = await this.households.findByCode(code);
     if (!household) throw new NotFoundError('Household not found');

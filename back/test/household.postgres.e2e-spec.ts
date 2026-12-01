@@ -9,15 +9,8 @@ import { HouseholdMemberOrmEntity } from '../src/infrastructure/repositories/pos
 import { HouseholdPostgresRepository } from '../src/infrastructure/repositories/postgres/household.postgres.repository';
 import { HouseholdMemberPostgresRepository } from '../src/infrastructure/repositories/postgres/household-member.postgres.repository';
 
-// Test d'intégration sur une vraie base Postgres.
-// ATTENTION : le schéma est supprimé puis recréé (dropSchema). Ne jamais pointer
-// TEST_DATABASE_URL vers la base de dev ou de prod, utiliser une base jetable, par ex. :
-//   docker run -d --rm --name homeez-test-pg -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:16-alpine
-//   TEST_DATABASE_URL=postgres://postgres:test@localhost:55432/postgres npm run test:e2e -- household
 const url = process.env.TEST_DATABASE_URL;
 
-// @nestjs/typeorm est publié en ESM (avec import.meta), que Jest ne sait pas charger ici.
-// On n'utilise pas l'injection Nest dans ce test : le décorateur peut être neutre.
 jest.mock('@nestjs/typeorm', () => ({
   InjectRepository: () => () => undefined,
 }));
@@ -83,7 +76,6 @@ describeDb('Household Postgres repositories (intégration)', () => {
 
   it("rollback : le foyer n'est pas créé si l'insertion de l'admin échoue", async () => {
     const h = newHousehold();
-    // Utilisateur inexistant : la clé étrangère fait échouer la 2e insertion.
     const admin = HouseholdMember.createAdmin(randomUUID(), randomUUID(), h.id);
 
     await expect(households.createWithAdmin(h, admin)).rejects.toThrow();
@@ -187,7 +179,6 @@ describeDb('Household Postgres repositories (intégration)', () => {
     expect(await households.findById(h.id)).toBeNull();
     expect(await members.findByHousehold(h.id)).toHaveLength(0);
     expect(await members.findByUser(memberId)).toHaveLength(0);
-    // Les utilisateurs et les autres foyers restent
     expect(
       await dataSource.getRepository(UserOrmEntity).countBy({ id: memberId }),
     ).toBe(1);
@@ -212,7 +203,6 @@ describeDb('Household Postgres repositories (intégration)', () => {
     expect((await members.findOne(h1.id, userId))?.isDefault).toBe(false);
     expect((await members.findOne(h2.id, userId))?.isDefault).toBe(true);
 
-    // Écrire un 2e flag sans passer par setDefault : refusé par la base.
     const first = (await members.findOne(h1.id, userId))!;
     first.isDefault = true;
     await expect(members.save(first)).rejects.toThrow();

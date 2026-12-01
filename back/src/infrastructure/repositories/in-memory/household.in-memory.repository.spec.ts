@@ -27,7 +27,6 @@ describe('HouseholdInMemoryRepository', () => {
   });
 
   it("createWithAdmin n'enregistre rien si l'écriture de l'admin échoue", async () => {
-    // L'adhésion (u1, h1) existe déjà : la 2e écriture viole la contrainte unique.
     await members.save(HouseholdMember.requestToJoin('m0', 'u1', 'h1'));
 
     await expect(
