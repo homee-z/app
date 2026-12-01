@@ -34,7 +34,7 @@ function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean
         {/* Formes décoratives translucides */}
         <div className="pointer-events-none absolute -left-20 -top-[100px] size-[340px] rounded-[263px_246px_102px_238px] bg-white/[0.08]" />
         <div className="pointer-events-none absolute -bottom-[140px] -right-[100px] size-[380px] rounded-[114px_266px_95px_285px] bg-white/[0.06]" />
-        <span className="font-display relative text-[26px] font-extrabold text-white">homeez</span>
+        <span className="font-display relative text-[26px] font-extrabold text-white">Homee&apos;z</span>
         <div className="relative space-y-3">
           <p className="font-display text-[30px] font-bold leading-[39px] text-white">
             Organisez votre foyer,
@@ -162,7 +162,7 @@ function FoyerContent() {
               Bienvenue ! Créez ou rejoignez un foyer
             </h1>
             <p className="text-[14px] text-[#6b6459] lg:text-[15px]">
-              Un foyer regroupe les membres de votre famille sur homeez.
+              Un foyer regroupe les membres de votre famille sur Homee&apos;z.
             </p>
           </div>
           {error && <p className="text-[13px] text-[#b23a3a]">{error}</p>}

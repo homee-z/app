@@ -218,14 +218,14 @@ export default function RegisterPage() {
               <span className="text-[13.5px] text-[#25291f] leading-snug">
                 J&apos;accepte les{' '}
                 <Link
-                  href="/mentions-legales"
+                  href="/cgu"
                   className="font-bold text-[#a9501f] hover:underline"
                 >
                   conditions d&apos;utilisation
                 </Link>{' '}
                 et la{' '}
                 <Link
-                  href="/mentions-legales"
+                  href="/politique-confidentialite"
                   className="font-bold text-[#a9501f] hover:underline"
                 >
                   politique de confidentialité
