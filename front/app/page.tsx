@@ -163,7 +163,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="mx-auto mt-16 flex w-full max-w-[1200px] flex-col gap-6 border-t border-[#ECE8E0] px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="mx-auto mt-16 flex w-full max-w-[1200px] flex-col gap-6 border-t border-line-soft px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex max-w-[260px] flex-col gap-2.5">
           <Link href="/" className="font-heading text-lg font-extrabold text-ink">
             home<span className="text-brand">ez</span>

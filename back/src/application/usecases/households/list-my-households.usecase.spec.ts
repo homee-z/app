@@ -47,7 +47,6 @@ describe('ListMyHouseholdsUsecase', () => {
     await t.addMember('h3', 'u1', 'member', 'pending');
     const list = new ListMyHouseholdsUsecase(t.households, t.members);
 
-    // Adhésions sans flag (créées avant is_default) : repli sur la plus ancienne
     const byId = async () =>
       Object.fromEntries(
         (await list.execute('u1')).map((v) => [v.id, v.isDefault]),

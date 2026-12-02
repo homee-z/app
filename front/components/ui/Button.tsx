@@ -25,7 +25,7 @@ export function Button({
     secondary:
       'bg-surface hover:bg-neutral-50 border-[1.5px] border-border text-text-main',
     danger:
-      'bg-[#b23a3a] hover:bg-[#962f2f] active:bg-[#7a2424] text-white font-bold text-[16px] shadow-sm hover:shadow',
+      'bg-danger hover:bg-danger-dark active:bg-danger-darker text-white font-bold text-[16px] shadow-sm hover:shadow',
   };
 
   return (

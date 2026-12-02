@@ -52,13 +52,13 @@ function EmailVerifyContent() {
   return (
     <AuthLayout>
       <div className="flex flex-col items-center text-center gap-4">
-        <h1 className="font-extrabold text-[26px] sm:text-[28px] text-[#20241b] leading-tight">
+        <h1 className="font-extrabold text-[26px] sm:text-[28px] text-ink leading-tight">
           {status === 'loading' && 'Confirmation en cours...'}
           {status === 'success' && 'Adresse email confirmée !'}
           {status === 'error' && 'Lien invalide ou expiré'}
         </h1>
 
-        <p className="text-[15px] text-[#6b6459] leading-relaxed">
+        <p className="text-[15px] text-ink-soft leading-relaxed">
           {status === 'loading' &&
             'Nous activons votre compte Homee-z, veuillez patienter.'}
           {status === 'success' &&
@@ -69,7 +69,7 @@ function EmailVerifyContent() {
         {status === 'error' && (
           <Link
             href="/login"
-            className="w-full bg-[#c1622a] hover:bg-[#a9501f] text-white font-bold text-[15px] py-3.5 px-6 rounded-xl transition-all shadow-sm text-center"
+            className="w-full bg-brand hover:bg-brand-dark text-white font-bold text-[15px] py-3.5 px-6 rounded-xl transition-all shadow-sm text-center"
           >
             Retour à la connexion
           </Link>
@@ -83,7 +83,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#faf9f6] text-[#8a8577]">
+        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
           Chargement...
         </div>
       }

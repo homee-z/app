@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
 const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display font-extrabold text-[15px] text-[#20241b] sm:text-base';
-const label = 'mb-1.5 block text-[13px] font-semibold text-[#20241b]';
+const cardTitle = 'font-display font-extrabold text-[15px] text-ink sm:text-base';
+const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
 
 const ACTION_LABELS: Record<string, string> = {
   LOGIN_SUCCESS: 'Connexion réussie',
@@ -298,13 +298,13 @@ export function SecurityCard({
     const isMobile = /mobile|iphone|android|ipad/i.test(ua);
     if (isMobile) {
       return (
-        <svg className="size-5 text-[#8a8577]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="size-5 text-ink-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
         </svg>
       );
     }
     return (
-      <svg className="size-5 text-[#8a8577]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="size-5 text-ink-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
       </svg>
     );
@@ -334,23 +334,23 @@ export function SecurityCard({
   return (
     <section className="flex flex-col gap-6">
       <div className={`${card} space-y-5`}>
-        <div className="flex items-center justify-between border-b border-[#ece8e0] pb-3">
+        <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
             <h2 className={cardTitle}>Connexion via Google</h2>
-            <p className="mt-0.5 text-[13px] text-[#8a8577]">
+            <p className="mt-0.5 text-[13px] text-ink-faint">
               Associez votre compte Google pour vous connecter plus rapidement.
             </p>
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
               googleLinked
-                ? 'bg-[#eaf4ea] text-[#2e7d32]'
-                : 'bg-[#f4f1ea] text-[#6b6459]'
+                ? 'bg-success-soft text-success'
+                : 'bg-surface-alt text-ink-soft'
             }`}
           >
             <span
               className={`size-1.5 rounded-full ${
-                googleLinked ? 'bg-[#2e7d32]' : 'bg-[#6b6459]'
+                googleLinked ? 'bg-success' : 'bg-ink-soft'
               }`}
             />
             {googleLinked ? 'Associé' : 'Non associé'}
@@ -358,12 +358,12 @@ export function SecurityCard({
         </div>
 
         {googleError && (
-          <div role="alert" className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]">
+          <div role="alert" className="rounded-xl border border-danger-line bg-white p-3 text-sm text-danger">
             {googleError}
           </div>
         )}
         {googleSuccess && (
-          <div role="status" className="rounded-xl bg-white p-3 text-sm text-[#20241b]">
+          <div role="status" className="rounded-xl bg-white p-3 text-sm text-ink">
             {googleSuccess}
           </div>
         )}
@@ -371,7 +371,7 @@ export function SecurityCard({
         {googleLinked ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-[13px] text-[#6b6459]">
+              <span className="text-[13px] text-ink-soft">
                 {hasPassword
                   ? 'Votre compte est relié à Google. Vous pouvez vous connecter par e-mail ou via « Continuer avec Google ».'
                   : 'Votre compte est relié à Google. Pour pouvoir dissocier Google, définissez d’abord un mot de passe ci-dessus.'}
@@ -391,7 +391,7 @@ export function SecurityCard({
             </div>
 
             {hasPassword && isUnlinkingGoogle && (
-              <div className="rounded-xl border border-[#e6e2da] bg-[#faf9f6] p-4 flex flex-col gap-3 max-w-sm">
+              <div className="rounded-xl border border-line bg-surface p-4 flex flex-col gap-3 max-w-sm">
                 <label htmlFor="googleUnlinkPassword" className={label}>
                   Confirmez avec votre mot de passe actuel
                 </label>
@@ -429,7 +429,7 @@ export function SecurityCard({
           </div>
         ) : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-[13px] text-[#6b6459]">
+            <span className="text-[13px] text-ink-soft">
               Aucun compte Google n&apos;est encore associé à ce compte.
             </span>
             <Button
@@ -463,23 +463,23 @@ export function SecurityCard({
       </div>
 
       <div className={`${card} space-y-5`}>
-        <div className="flex items-center justify-between border-b border-[#ece8e0] pb-3">
+        <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
             <h2 className={cardTitle}>Double Authentification (2FA)</h2>
-            <p className="mt-0.5 text-[13px] text-[#8a8577]">
+            <p className="mt-0.5 text-[13px] text-ink-faint">
               Sécurisez votre compte avec une application TOTP (Google Authenticator, Authy).
             </p>
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
               twoFactorEnabled
-                ? 'bg-[#eaf4ea] text-[#2e7d32]'
-                : 'bg-[#f4f1ea] text-[#6b6459]'
+                ? 'bg-success-soft text-success'
+                : 'bg-surface-alt text-ink-soft'
             }`}
           >
             <span
               className={`size-1.5 rounded-full ${
-                twoFactorEnabled ? 'bg-[#2e7d32]' : 'bg-[#6b6459]'
+                twoFactorEnabled ? 'bg-success' : 'bg-ink-soft'
               }`}
             />
             {twoFactorEnabled ? 'Activé' : 'Désactivé'}
@@ -487,19 +487,19 @@ export function SecurityCard({
         </div>
 
         {error && (
-          <div role="alert" className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]">
+          <div role="alert" className="rounded-xl border border-danger-line bg-white p-3 text-sm text-danger">
             {error}
           </div>
         )}
         {success && (
-          <div role="status" className="rounded-xl bg-white p-3 text-sm text-[#20241b]">
+          <div role="status" className="rounded-xl bg-white p-3 text-sm text-ink">
             {success}
           </div>
         )}
 
         {!twoFactorEnabled && !isActivating && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-[13px] text-[#6b6459]">
+            <span className="text-[13px] text-ink-soft">
               Votre compte est protégé par un seul facteur (mot de passe).
             </span>
             <Button
@@ -514,27 +514,27 @@ export function SecurityCard({
         )}
 
         {isActivating && qrData && (
-          <div className="rounded-xl border border-[#e6e2da] bg-[#faf9f6] p-4 flex flex-col gap-5 sm:p-6">
+          <div className="rounded-xl border border-line bg-surface p-4 flex flex-col gap-5 sm:p-6">
             <div className="flex flex-col gap-3">
-              <span className="text-sm font-bold text-[#20241b]">
+              <span className="text-sm font-bold text-ink">
                 1. Scannez le QR Code avec votre application d&apos;authentification
               </span>
               <div className="flex flex-col sm:flex-row items-center gap-5">
-                <div className="p-3 bg-white border border-[#e6e2da] rounded-xl shadow-xs">
+                <div className="p-3 bg-white border border-line rounded-xl shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={qrData.qrCodeUrl} alt="QR Code 2FA" className="size-44" />
                 </div>
                 <div className="flex flex-col gap-2 max-w-sm text-center sm:text-left">
-                  <span className="text-xs font-semibold text-[#8a8577]">
+                  <span className="text-xs font-semibold text-ink-faint">
                     Ou saisissez la clé manuellement :
                   </span>
-                  <code className="p-2 rounded-lg bg-white border border-[#e6e2da] text-xs font-mono break-all text-[#20241b]">
+                  <code className="p-2 rounded-lg bg-white border border-line text-xs font-mono break-all text-ink">
                     {qrData.secret}
                   </code>
                   <button
                     type="button"
                     onClick={copySecret}
-                    className="text-xs font-bold text-[#c1622a] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-brand hover:underline cursor-pointer"
                   >
                     {copied ? 'Clé copiée !' : 'Copier la clé'}
                   </button>
@@ -584,7 +584,7 @@ export function SecurityCard({
 
         {twoFactorEnabled && !isDeactivating && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-[13px] text-[#6b6459]">
+            <span className="text-[13px] text-ink-soft">
               Votre compte est protégé par la double authentification TOTP.
             </span>
             <Button
@@ -598,7 +598,7 @@ export function SecurityCard({
         )}
 
         {isDeactivating && (
-          <div className="rounded-xl border border-[#e6e2da] bg-[#faf9f6] p-4 flex flex-col gap-3 max-w-sm">
+          <div className="rounded-xl border border-line bg-surface p-4 flex flex-col gap-3 max-w-sm">
             <label htmlFor="twoFactorDeactivationCode" className={label}>
               Entrez votre code à 6 chiffres pour confirmer la désactivation :
             </label>
@@ -639,10 +639,10 @@ export function SecurityCard({
       </div>
 
       <div className={`${card} space-y-4`}>
-        <div className="flex items-center justify-between border-b border-[#ece8e0] pb-3">
+        <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
             <h2 className={cardTitle}>Mes Appareils Connectés</h2>
-            <p className="mt-0.5 text-[13px] text-[#8a8577]">
+            <p className="mt-0.5 text-[13px] text-ink-faint">
               Sessions actives sur votre compte Homee-z.
             </p>
           </div>
@@ -651,7 +651,7 @@ export function SecurityCard({
               type="button"
               onClick={handleRevokeAllOther}
               disabled={loadingSessions}
-              className="text-[12.5px] font-bold text-[#b23a3a] hover:underline cursor-pointer disabled:opacity-60"
+              className="text-[12.5px] font-bold text-danger hover:underline cursor-pointer disabled:opacity-60"
             >
               Déconnecter les autres appareils
             </button>
@@ -659,32 +659,32 @@ export function SecurityCard({
         </div>
 
         {loadingSessions && sessions.length === 0 ? (
-          <p className="text-[13px] text-[#8a8577]">Chargement des sessions…</p>
+          <p className="text-[13px] text-ink-faint">Chargement des sessions…</p>
         ) : sessions.length === 0 ? (
-          <p className="text-[13px] text-[#8a8577]">Aucune session enregistrée.</p>
+          <p className="text-[13px] text-ink-faint">Aucune session enregistrée.</p>
         ) : (
-          <div className="flex flex-col divide-y divide-[#f0ece4]">
+          <div className="flex flex-col divide-y divide-line-faint">
             {sessions.map((sess) => (
               <div
                 key={sess.id}
                 className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="p-2.5 rounded-xl bg-[#faf9f6] border border-[#e6e2da]">
+                  <div className="p-2.5 rounded-xl bg-surface border border-line">
                     {getDeviceIcon(sess.userAgent)}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-[#20241b]">
+                      <span className="font-semibold text-sm text-ink">
                         {formatUserAgent(sess.userAgent)}
                       </span>
                       {sess.isCurrent && (
-                        <span className="bg-[#faefea] text-[#c1622a] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-brand-wash text-brand text-[11px] font-bold px-2 py-0.5 rounded-full">
                           Cet appareil
                         </span>
                       )}
                     </div>
-                    <span className="text-xs text-[#8a8577]">
+                    <span className="text-xs text-ink-faint">
                       {sess.ipAddress} • Actif le {formatDate(sess.lastActiveAt)}
                     </span>
                   </div>
@@ -695,7 +695,7 @@ export function SecurityCard({
                     type="button"
                     onClick={() => handleRevokeSession(sess.id)}
                     disabled={revokingId === sess.id}
-                    className="text-xs font-bold text-[#b23a3a] border border-[#f0d9d9] hover:bg-red-50 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-bold text-danger border border-danger-line hover:bg-red-50 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {revokingId === sess.id ? 'Déconnexion…' : 'Déconnecter'}
                   </button>
@@ -707,33 +707,33 @@ export function SecurityCard({
       </div>
 
       <div className={`${card} space-y-4`}>
-        <div className="border-b border-[#ece8e0] pb-3">
+        <div className="border-b border-line-soft pb-3">
           <h2 className={cardTitle}>Journal d&apos;Activité & Sécurité</h2>
-          <p className="mt-0.5 text-[13px] text-[#8a8577]">
+          <p className="mt-0.5 text-[13px] text-ink-faint">
             Historique des derniers événements de sécurité sur votre compte.
           </p>
         </div>
 
         {loadingLogs && logs.length === 0 ? (
-          <p className="text-[13px] text-[#8a8577]">Chargement de l&apos;historique…</p>
+          <p className="text-[13px] text-ink-faint">Chargement de l&apos;historique…</p>
         ) : logs.length === 0 ? (
-          <p className="text-[13px] text-[#8a8577]">Aucun événement récent.</p>
+          <p className="text-[13px] text-ink-faint">Aucun événement récent.</p>
         ) : (
-          <div className="flex flex-col divide-y divide-[#f0ece4]">
+          <div className="flex flex-col divide-y divide-line-faint">
             {logs.map((log) => (
               <div
                 key={log.id}
                 className="flex items-center justify-between py-2.5 first:pt-1 last:pb-1"
               >
                 <div className="flex flex-col">
-                  <span className="text-[13.5px] font-medium text-[#20241b]">
+                  <span className="text-[13.5px] font-medium text-ink">
                     {ACTION_LABELS[log.action] || log.action}
                   </span>
-                  <span className="text-xs text-[#8a8577]">
+                  <span className="text-xs text-ink-faint">
                     IP : {log.ipAddress} • {formatUserAgent(log.userAgent)}
                   </span>
                 </div>
-                <span className="text-xs text-[#8a8577] shrink-0">
+                <span className="text-xs text-ink-faint shrink-0">
                   {formatDate(log.createdAt)}
                 </span>
               </div>

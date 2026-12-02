@@ -35,6 +35,8 @@ services:
       - GOOGLE_CALLBACK_URL=${GOOGLE_CALLBACK_URL}
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+    volumes:
+      - uploads:/usr/src/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -71,3 +73,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads:

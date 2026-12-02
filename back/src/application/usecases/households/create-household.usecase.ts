@@ -25,7 +25,6 @@ export class CreateHouseholdUsecase {
       name: input.name,
       code: await generateUniqueCode(this.households),
     });
-    // Premier foyer actif : il devient le foyer par défaut, dans la même transaction.
     const hasActive = (await this.members.findByUser(userId)).some((m) =>
       m.isActive(),
     );

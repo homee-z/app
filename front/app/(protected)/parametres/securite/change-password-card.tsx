@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/Input';
 
 const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
 const cardTitle =
-  'font-display font-extrabold text-[15px] text-[#20241b] sm:text-base';
+  'font-display font-extrabold text-[15px] text-ink sm:text-base';
 
 interface ChangePasswordCardProps {
   twoFactorEnabled: boolean;
@@ -99,11 +99,11 @@ export function ChangePasswordCard({
 
   return (
     <section className={`${card} space-y-5`}>
-      <div className="border-b border-[#ece8e0] pb-3">
+      <div className="border-b border-line-soft pb-3">
         <h2 className={cardTitle}>
           {hasPassword ? 'Modifier le mot de passe' : 'Définir un mot de passe'}
         </h2>
-        <p className="mt-0.5 text-[13px] text-[#8a8577]">
+        <p className="mt-0.5 text-[13px] text-ink-faint">
           {hasPassword
             ? `Confirmez votre identité avec votre mot de passe actuel${twoFactorEnabled ? ' et votre code 2FA' : ''}. Tous vos autres appareils seront déconnectés.`
             : 'Votre compte a été créé via Google. Définissez un mot de passe pour pouvoir aussi vous connecter par e-mail ou dissocier Google.'}
@@ -113,7 +113,7 @@ export function ChangePasswordCard({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]"
+          className="rounded-xl border border-danger-line bg-white p-3 text-sm text-danger"
         >
           {error}
         </div>
@@ -122,7 +122,7 @@ export function ChangePasswordCard({
       {success && (
         <div
           role="status"
-          className="rounded-xl border border-[#dce8dc] bg-[#f4faf4] p-3 text-sm text-[#20241b]"
+          className="rounded-xl border border-success-line bg-success-wash p-3 text-sm text-ink"
         >
           {success}
         </div>

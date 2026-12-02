@@ -34,7 +34,7 @@ describe('KickMemberUsecase', () => {
     await t.addHousehold('y', 'h3', 'QRS234');
     await t.addMember('h3', 'u2');
     await t.addHousehold('z', 'h4', 'TUV234');
-    await t.addMember('h4', 'u2', 'member', 'pending'); // jamais par défaut
+    await t.addMember('h4', 'u2', 'member', 'pending');
 
     await t.kick.execute('u2', 'h1', 'u2');
 
@@ -52,7 +52,7 @@ describe('KickMemberUsecase', () => {
     await t.addMember('h2', 'u3', 'member', 'active', true);
 
     await t.kick.execute('admin', 'h1', 'u2');
-    await t.kick.execute('u3', 'h1', 'u3'); // annule sa demande : son défaut ne bouge pas
+    await t.kick.execute('u3', 'h1', 'u3');
 
     expect((await t.members.findOne('h2', 'u2'))?.isDefault).toBe(true);
     expect((await t.members.findOne('h2', 'u3'))?.isDefault).toBe(true);
