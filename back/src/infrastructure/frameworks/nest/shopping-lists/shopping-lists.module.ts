@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth.module';
 import { HouseholdsModule } from '../households/households.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { ShoppingListOrmEntity } from '../../../repositories/postgres/shopping-list.orm-entity';
 import { ShoppingListPostgresRepository } from '../../../repositories/postgres/shopping-list.postgres.repository';
 import { ShoppingItemOrmEntity } from '../../../repositories/postgres/shopping-item.orm-entity';
@@ -30,6 +31,7 @@ import { ToggleShoppingItemCheckedUseCase } from '../../../../application/usecas
 import { DeleteShoppingItemUseCase } from '../../../../application/usecases/shopping-lists/delete-shopping-item.usecase';
 import { LinkShoppingItemToRecipeIngredientUseCase } from '../../../../application/usecases/shopping-lists/link-shopping-item-to-recipe-ingredient.usecase';
 import { ListShoppingItemsUseCase } from '../../../../application/usecases/shopping-lists/list-shopping-items.usecase';
+import { NotifyUserUsecase } from '../../../../application/usecases/notifications/notify-user.usecase';
 import { ShoppingListsController } from './shopping-lists.controller';
 import { ShoppingListItemsController } from './shopping-list-items.controller';
 import { ShoppingItemsController } from './shopping-items.controller';
@@ -43,6 +45,7 @@ type Members = HouseholdMemberRepositoryInterface;
     TypeOrmModule.forFeature([ShoppingListOrmEntity, ShoppingItemOrmEntity]),
     AuthModule,
     HouseholdsModule,
+    NotificationsModule,
   ],
   controllers: [
     ShoppingListsController,
@@ -96,12 +99,17 @@ type Members = HouseholdMemberRepositoryInterface;
     },
     {
       provide: AddShoppingItemUseCase,
-      useFactory: (items: Items, lists: Lists, members: Members) =>
-        new AddShoppingItemUseCase(items, lists, members),
+      useFactory: (
+        items: Items,
+        lists: Lists,
+        members: Members,
+        notifyUser: NotifyUserUsecase,
+      ) => new AddShoppingItemUseCase(items, lists, members, notifyUser),
       inject: [
         SHOPPING_ITEM_REPOSITORY,
         SHOPPING_LIST_REPOSITORY,
         HOUSEHOLD_MEMBER_REPOSITORY,
+        NotifyUserUsecase,
       ],
     },
     {
