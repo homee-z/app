@@ -8,7 +8,7 @@ import { listMyHouseholds, removeMember, setDefaultHousehold } from '@/lib/api/h
 import { type Household } from '@/types/household-types';
 
 const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display text-[15px] font-extrabold text-[#20241b]';
+const cardTitle = 'font-display text-[15px] font-extrabold text-ink';
 const ROLE_LABEL = { admin: 'Admin', member: 'Membre', guest: 'Invité' } as const;
 const smallBtn =
   'rounded-[9px] border bg-white px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60';
@@ -69,14 +69,14 @@ export function HouseholdsCard({ userId }: { userId: string }) {
     <section className={`${card} space-y-3.5`}>
       <h2 className={cardTitle}>Vos foyers</h2>
 
-      {error && <p className="text-[13px] text-[#b23a3a]">{error}</p>}
+      {error && <p className="text-[13px] text-danger">{error}</p>}
 
-      {items === null && <p className="text-[13px] text-[#8a8577]">Chargement…</p>}
+      {items === null && <p className="text-[13px] text-ink-faint">Chargement…</p>}
 
       {items?.length === 0 && !error && (
-        <p className="text-[13px] text-[#8a8577]">
+        <p className="text-[13px] text-ink-faint">
           Vous n&apos;avez pas encore de foyer.{' '}
-          <Link href="/foyer" className="font-bold text-[#c1622a] underline">
+          <Link href="/foyer" className="font-bold text-brand underline">
             Créer ou rejoindre un foyer
           </Link>
         </p>
@@ -85,18 +85,18 @@ export function HouseholdsCard({ userId }: { userId: string }) {
       {items?.map((h) => {
         const pending = h.status === 'pending';
         return (
-          <div key={h.id} className="rounded-xl bg-[#faf9f6] px-3.5 py-3">
+          <div key={h.id} className="rounded-xl bg-surface px-3.5 py-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-[13.5px] font-bold text-[#20241b]">{h.name}</p>
+                  <p className="truncate text-[13.5px] font-bold text-ink">{h.name}</p>
                   {!pending && h.isDefault && (
-                    <span className="shrink-0 rounded-full bg-[#f8e9e1] px-2 py-0.5 text-[10.5px] font-bold text-[#c1622a]">
+                    <span className="shrink-0 rounded-full bg-brand-tint px-2 py-0.5 text-[10.5px] font-bold text-brand">
                       Par défaut
                     </span>
                   )}
                 </div>
-                <p className="text-[11.5px] text-[#8a8577]">
+                <p className="text-[11.5px] text-ink-faint">
                   {pending
                     ? 'En attente de validation'
                     : `${ROLE_LABEL[h.role]} · ${h.memberCount} membre${h.memberCount > 1 ? 's' : ''}`}
@@ -109,7 +109,7 @@ export function HouseholdsCard({ userId }: { userId: string }) {
                     type="button"
                     disabled={busyId === h.id}
                     onClick={() => makeDefault(h)}
-                    className={`${smallBtn} border-[#e6e2da] text-[#25291f]`}
+                    className={`${smallBtn} border-line text-ink-strong`}
                   >
                     Définir par défaut
                   </button>
@@ -119,14 +119,14 @@ export function HouseholdsCard({ userId }: { userId: string }) {
                     type="button"
                     disabled={busyId === h.id}
                     onClick={() => leave(h)}
-                    className={`${smallBtn} border-[#e6e2da] text-[#25291f]`}
+                    className={`${smallBtn} border-line text-ink-strong`}
                   >
                     Annuler la demande
                   </button>
                 ) : h.role === 'admin' ? (
                   <Link
                     href={`/parametres/foyer?foyer=${h.id}`}
-                    className={`${smallBtn} border-[#e6e2da] text-[#25291f]`}
+                    className={`${smallBtn} border-line text-ink-strong`}
                   >
                     Gérer
                   </Link>
@@ -134,7 +134,7 @@ export function HouseholdsCard({ userId }: { userId: string }) {
                   <button
                     type="button"
                     onClick={() => setConfirmId(h.id)}
-                    className={`${smallBtn} border-[#f0d9d9] text-[#b23a3a]`}
+                    className={`${smallBtn} border-danger-line text-danger`}
                   >
                     Quitter
                   </button>
@@ -143,13 +143,13 @@ export function HouseholdsCard({ userId }: { userId: string }) {
             </div>
 
             {confirmId === h.id && (
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#ece8e0] pt-3">
-                <p className="text-[12.5px] text-[#6b6459]">Quitter « {h.name} » ?</p>
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line-soft pt-3">
+                <p className="text-[12.5px] text-ink-soft">Quitter « {h.name} » ?</p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmId(null)}
-                    className={`${smallBtn} border-[#e6e2da] text-[#25291f]`}
+                    className={`${smallBtn} border-line text-ink-strong`}
                   >
                     Annuler
                   </button>
@@ -157,7 +157,7 @@ export function HouseholdsCard({ userId }: { userId: string }) {
                     type="button"
                     disabled={busyId === h.id}
                     onClick={() => leave(h)}
-                    className={`${smallBtn} border-[#b23a3a] text-[#b23a3a]`}
+                    className={`${smallBtn} border-danger text-danger`}
                   >
                     Confirmer
                   </button>
@@ -169,7 +169,7 @@ export function HouseholdsCard({ userId }: { userId: string }) {
       })}
 
       {!!items?.length && (
-        <Link href="/foyer?ajouter=1" className="inline-block text-[13px] font-bold text-[#c1622a] underline">
+        <Link href="/foyer?ajouter=1" className="inline-block text-[13px] font-bold text-brand underline">
           Créer ou rejoindre un autre foyer
         </Link>
       )}

@@ -141,10 +141,10 @@ export default function RegisterPage() {
       {step === 'form' && (
         <>
           <div className="flex flex-col gap-2 mb-6">
-            <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-[#20241b]">
+            <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-ink">
               Créer un compte
             </h1>
-            <p className="text-[15px] text-[#6b6459]">
+            <p className="text-[15px] text-ink-soft">
               Quelques secondes suffisent.
             </p>
           </div>
@@ -213,20 +213,20 @@ export default function RegisterPage() {
                 required
                 checked={acceptTerms}
                 onChange={(e) => setAcceptTerms(e.target.checked)}
-                className="mt-0.5 size-5 rounded-md border-[1.5px] border-[#e6e2da] text-[#c1622a] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#c1622a]"
+                className="mt-0.5 size-5 rounded-md border-[1.5px] border-line text-brand focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand"
               />
-              <span className="text-[13.5px] text-[#25291f] leading-snug">
+              <span className="text-[13.5px] text-ink-strong leading-snug">
                 J&apos;accepte les{' '}
                 <Link
                   href="/mentions-legales"
-                  className="font-bold text-[#a9501f] hover:underline"
+                  className="font-bold text-brand-dark hover:underline"
                 >
                   conditions d&apos;utilisation
                 </Link>{' '}
                 et la{' '}
                 <Link
                   href="/mentions-legales"
-                  className="font-bold text-[#a9501f] hover:underline"
+                  className="font-bold text-brand-dark hover:underline"
                 >
                   politique de confidentialité
                 </Link>
@@ -240,18 +240,18 @@ export default function RegisterPage() {
           </form>
 
           <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 h-px bg-[#e6e2da]" />
-            <span className="text-[13px] text-[#6b6459] font-normal">ou</span>
-            <div className="flex-1 h-px bg-[#e6e2da]" />
+            <div className="flex-1 h-px bg-line" />
+            <span className="text-[13px] text-ink-soft font-normal">ou</span>
+            <div className="flex-1 h-px bg-line" />
           </div>
 
           <GoogleButton label="S'inscrire avec Google" />
 
-          <p className="mt-8 text-center text-[14.5px] text-[#6b6459]">
+          <p className="mt-8 text-center text-[14.5px] text-ink-soft">
             Déjà un compte ?{' '}
             <Link
               href="/login"
-              className="font-bold text-[#a9501f] hover:underline"
+              className="font-bold text-brand-dark hover:underline"
             >
               Se connecter
             </Link>

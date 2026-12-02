@@ -24,10 +24,10 @@ const NOTIFICATION_OPTIONS: { key: keyof NotificationPreferences; label: string 
 ];
 
 const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display font-extrabold text-[15px] text-[#20241b] sm:text-base';
-const label = 'mb-1.5 block text-[13px] font-semibold text-[#20241b]';
+const cardTitle = 'font-display font-extrabold text-[15px] text-ink sm:text-base';
+const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
 const field =
-  'w-full rounded-[10px] border border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#c1622a] sm:text-[14.5px]';
+  'w-full rounded-[10px] border border-line bg-surface px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-brand sm:text-[14.5px]';
 
 export default function ProfilPage() {
   const router = useRouter();
@@ -150,28 +150,28 @@ export default function ProfilPage() {
     }
   };
 
-  if (loading) return <p className="p-8 text-[#8a8577]">Chargement…</p>;
+  if (loading) return <p className="p-8 text-ink-faint">Chargement…</p>;
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
+    <div className="min-h-screen bg-surface">
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 sm:gap-7 sm:px-6 sm:pb-20 sm:pt-12">
         <header>
-          <h1 className="font-display font-extrabold text-[21px] text-[#20241b] sm:text-[26px]">
+          <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">
             Paramètres du profil
           </h1>
           <nav className="mt-1 flex gap-[18px] sm:gap-5">
-            <span className="border-b-2 border-[#c1622a] pb-1.5 text-[13px] font-bold text-[#c1622a] sm:text-[13.5px]">
+            <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand sm:text-[13.5px]">
               Profil
             </span>
             <Link
               href="/parametres/securite"
-              className="pb-1.5 text-[13px] font-semibold text-[#8a8577] sm:text-[13.5px]"
+              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
             >
               Sécurité
             </Link>
             <Link
               href="/parametres/foyer"
-              className="pb-1.5 text-[13px] font-semibold text-[#8a8577] sm:text-[13.5px]"
+              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
             >
               Foyer
             </Link>
@@ -179,19 +179,19 @@ export default function ProfilPage() {
         </header>
 
         {error && (
-          <div role="alert" className="rounded-xl border border-[#f0d9d9] bg-white p-3 text-sm text-[#b23a3a]">
+          <div role="alert" className="rounded-xl border border-danger-line bg-white p-3 text-sm text-danger">
             {error}
           </div>
         )}
         {success && (
-          <div role="status" className="rounded-xl bg-white p-3 text-sm text-[#20241b]">
+          <div role="status" className="rounded-xl bg-white p-3 text-sm text-ink">
             {success}
           </div>
         )}
 
         <section className={`${card} flex flex-col gap-3`}>
           <div className="flex items-center gap-3.5 sm:gap-5">
-            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#c1622a] text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
+            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
               {profile?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.avatarUrl} alt="" className="size-full object-cover" />
@@ -200,10 +200,10 @@ export default function ProfilPage() {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-display font-extrabold text-[14.5px] text-[#20241b] sm:truncate sm:text-base">
+              <p className="font-display font-extrabold text-[14.5px] text-ink sm:truncate sm:text-base">
                 {profile?.name}
               </p>
-              <p className="text-[12.5px] text-[#8a8577] sm:text-[13px]">JPG ou PNG, 2 Mo max.</p>
+              <p className="text-[12.5px] text-ink-faint sm:text-[13px]">JPG ou PNG, 2 Mo max.</p>
             </div>
             <input
               ref={fileInput}
@@ -217,7 +217,7 @@ export default function ProfilPage() {
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 disabled={avatarBusy}
-                className="rounded-xl border border-[#e6e2da] px-3.5 py-2 text-[12.5px] font-bold text-[#25291f] disabled:opacity-50 sm:px-[18px] sm:py-[11px] sm:text-[13.5px]"
+                className="rounded-xl border border-line px-3.5 py-2 text-[12.5px] font-bold text-ink-strong disabled:opacity-50 sm:px-[18px] sm:py-[11px] sm:text-[13.5px]"
               >
                 {avatarBusy ? 'Envoi…' : 'Changer la photo'}
               </button>
@@ -226,7 +226,7 @@ export default function ProfilPage() {
                   type="button"
                   onClick={onAvatarRemove}
                   disabled={avatarBusy}
-                  className="text-[12.5px] font-bold text-[#8a8577] underline disabled:opacity-50 sm:text-[13px]"
+                  className="text-[12.5px] font-bold text-ink-faint underline disabled:opacity-50 sm:text-[13px]"
                 >
                   Retirer
                 </button>
@@ -234,7 +234,7 @@ export default function ProfilPage() {
             </div>
           </div>
           {avatarError && (
-            <p role="alert" className="text-[13px] text-[#b23a3a]">
+            <p role="alert" className="text-[13px] text-danger">
               {avatarError}
             </p>
           )}
@@ -278,7 +278,7 @@ export default function ProfilPage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-xl bg-[#c1622a] px-[22px] py-3 text-sm font-bold text-white disabled:opacity-60 sm:w-fit"
+            className="w-full rounded-xl bg-brand px-[22px] py-3 text-sm font-bold text-white disabled:opacity-60 sm:w-fit"
           >
             {saving ? 'Enregistrement…' : 'Enregistrer'}
           </button>
@@ -292,7 +292,7 @@ export default function ProfilPage() {
             const on = Boolean(prefs?.[key]);
             return (
               <div key={key} className="flex items-center justify-between">
-                <span id={`pref-${key}`} className="text-[13.5px] text-[#20241b]">
+                <span id={`pref-${key}`} className="text-[13.5px] text-ink">
                   {label}
                 </span>
                 <button
@@ -302,7 +302,7 @@ export default function ProfilPage() {
                   aria-labelledby={`pref-${key}`}
                   disabled={!prefs}
                   onClick={() => togglePref(key)}
-                  className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] transition-colors disabled:opacity-50 ${on ? 'justify-end bg-[#c1622a]' : 'justify-start bg-[#e6e2da]'}`}
+                  className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] transition-colors disabled:opacity-50 ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}
                 >
                   <span className="size-4 rounded-full bg-white" />
                 </button>
@@ -310,7 +310,7 @@ export default function ProfilPage() {
             );
           })}
           {prefsError && (
-            <p role="alert" className="text-[13px] text-[#b23a3a]">
+            <p role="alert" className="text-[13px] text-danger">
               {prefsError}
             </p>
           )}

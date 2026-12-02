@@ -24,10 +24,10 @@ export function TwoFactorStep({
   return (
     <>
       <div className="flex flex-col gap-2 mb-7">
-        <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-[#20241b]">
+        <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-ink">
           Double authentification
         </h1>
-        <p className="text-[15px] text-[#6b6459]">
+        <p className="text-[15px] text-ink-soft">
           Saisissez le code à 6 chiffres généré par votre application d&apos;authentification.
         </p>
       </div>
@@ -68,7 +68,7 @@ export function TwoFactorStep({
         <button
           type="button"
           onClick={onBack}
-          className="text-[14px] font-semibold text-[#a9501f] hover:underline cursor-pointer"
+          className="text-[14px] font-semibold text-brand-dark hover:underline cursor-pointer"
         >
           ← Retour à la connexion
         </button>
