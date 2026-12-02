@@ -3,6 +3,8 @@ import { IUserSessionRepository } from '../../repositories/user-session.reposito
 import { IPasswordHasher } from '../../services/password-hasher.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { HouseholdRepositoryInterface } from '../../repositories/household.repository.interface';
+import { AvatarStorageInterface } from '../../services/avatar-storage.interface';
+import { storedAvatarFileName } from './avatar-file';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { ConflictError } from '../../../domain/errors/conflict.error';
@@ -17,6 +19,7 @@ export class DeleteAccountUsecase {
     private readonly passwordHasher?: IPasswordHasher,
     private readonly members?: HouseholdMemberRepositoryInterface,
     private readonly households?: HouseholdRepositoryInterface,
+    private readonly avatars?: AvatarStorageInterface,
   ) {}
 
   async execute(userId: string, currentPassword?: string): Promise<void> {
@@ -44,6 +47,9 @@ export class DeleteAccountUsecase {
 
     await this.sessions?.deleteAllForUser(userId);
     await this.users.delete(userId);
+
+    const avatar = storedAvatarFileName(user.avatarUrl);
+    if (avatar) await this.avatars?.remove(avatar);
   }
 
   private async householdsLeftEmpty(userId: string): Promise<string[]> {

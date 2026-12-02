@@ -1,15 +1,27 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  deleteAvatar,
+  getNotificationPreferences,
   getProfile,
+  updateNotificationPreferences,
   updateProfile,
+  uploadAvatar,
 } from '@/lib/api/users.api';
-import { type UserProfile } from '@/types/user.types';
+import { type NotificationPreferences, type UserProfile } from '@/types/user.types';
 import { HouseholdsCard } from './households-card';
-import { ApiError } from '@/lib/errors';
+import { UnauthorizedError } from '@/lib/errors';
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+const NOTIFICATION_OPTIONS: { key: keyof NotificationPreferences; label: string }[] = [
+  { key: 'weeklySummary', label: 'Résumé hebdomadaire' },
+  { key: 'pushEnabled', label: 'Notifications push' },
+  { key: 'choreReminders', label: 'Rappels de corvées' },
+];
 
 const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
 const cardTitle = 'font-display font-extrabold text-[15px] text-[#20241b] sm:text-base';
@@ -28,6 +40,11 @@ export default function ProfilPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
+  const [prefsError, setPrefsError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const fill = (p: UserProfile) => {
     setProfile(p);
@@ -37,7 +54,7 @@ export default function ProfilPage() {
   };
 
   const handleError = (err: unknown) => {
-    if (err instanceof ApiError && err.status === 401) {
+    if (err instanceof UnauthorizedError) {
       router.push('/login');
       return;
     }
@@ -46,8 +63,62 @@ export default function ProfilPage() {
 
   useEffect(() => {
     getProfile().then(fill).catch(handleError).finally(() => setLoading(false));
+    getNotificationPreferences()
+      .then(setPrefs)
+      .catch(() => setPrefsError('Impossible de charger vos préférences.'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const onAvatarSelected = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAvatarError(null);
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setAvatarError('La photo doit être au format JPG ou PNG.');
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError('La photo ne doit pas dépasser 2 Mo.');
+      return;
+    }
+    setAvatarBusy(true);
+    try {
+      setProfile(await uploadAvatar(file));
+    } catch (err) {
+      if (err instanceof UnauthorizedError) return handleError(err);
+      setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const onAvatarRemove = async () => {
+    setAvatarError(null);
+    setAvatarBusy(true);
+    try {
+      setProfile(await deleteAvatar());
+    } catch (err) {
+      if (err instanceof UnauthorizedError) return handleError(err);
+      setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const togglePref = async (key: keyof NotificationPreferences) => {
+    if (!prefs) return;
+    const previous = prefs;
+    setPrefsError(null);
+    setPrefs({ ...prefs, [key]: !prefs[key] });
+    try {
+      setPrefs(await updateNotificationPreferences({ [key]: !previous[key] }));
+    } catch (err) {
+      setPrefs(previous);
+      if (err instanceof UnauthorizedError) return handleError(err);
+      setPrefsError("Impossible d'enregistrer ce réglage. Réessayez.");
+    }
+  };
 
   const isEmailChanged =
     Boolean(profile) &&
@@ -118,40 +189,55 @@ export default function ProfilPage() {
           </div>
         )}
 
-        {/* Photo : bouton désactivé tant que POST /users/me/avatar n'existe pas */}
-        <section className={`${card} flex items-center gap-3.5 sm:gap-5`}>
-          <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#c1622a] text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
-            {profile?.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.avatarUrl} alt="" className="size-full object-cover" />
-            ) : (
-              profile?.firstName?.charAt(0).toUpperCase()
-            )}
+        <section className={`${card} flex flex-col gap-3`}>
+          <div className="flex items-center gap-3.5 sm:gap-5">
+            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#c1622a] text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
+              {profile?.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={profile.avatarUrl} alt="" className="size-full object-cover" />
+              ) : (
+                profile?.firstName?.charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-display font-extrabold text-[14.5px] text-[#20241b] sm:truncate sm:text-base">
+                {profile?.name}
+              </p>
+              <p className="text-[12.5px] text-[#8a8577] sm:text-[13px]">JPG ou PNG, 2 Mo max.</p>
+            </div>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/jpeg,image/png"
+              className="hidden"
+              onChange={onAvatarSelected}
+            />
+            <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={avatarBusy}
+                className="rounded-xl border border-[#e6e2da] px-3.5 py-2 text-[12.5px] font-bold text-[#25291f] disabled:opacity-50 sm:px-[18px] sm:py-[11px] sm:text-[13.5px]"
+              >
+                {avatarBusy ? 'Envoi…' : 'Changer la photo'}
+              </button>
+              {profile?.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={onAvatarRemove}
+                  disabled={avatarBusy}
+                  className="text-[12.5px] font-bold text-[#8a8577] underline disabled:opacity-50 sm:text-[13px]"
+                >
+                  Retirer
+                </button>
+              )}
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-display font-extrabold text-[14.5px] text-[#20241b] sm:truncate sm:text-base">
-              {profile?.name}
+          {avatarError && (
+            <p role="alert" className="text-[13px] text-[#b23a3a]">
+              {avatarError}
             </p>
-            <p className="hidden text-[13px] text-[#8a8577] sm:block">JPG ou PNG, 2 Mo max.</p>
-            {/* Mobile : lien orange sous le nom */}
-            <button
-              type="button"
-              disabled
-              title="Bientôt disponible"
-              className="mt-0.5 text-[12.5px] font-bold text-[#c1622a] sm:hidden"
-            >
-              Changer la photo
-            </button>
-          </div>
-          {/* Desktop : bouton à droite */}
-          <button
-            type="button"
-            disabled
-            title="Bientôt disponible"
-            className="hidden rounded-xl border border-[#e6e2da] px-[18px] py-[11px] text-[13.5px] font-bold text-[#25291f] opacity-50 sm:block"
-          >
-            Changer la photo
-          </button>
+          )}
         </section>
 
         <form onSubmit={handleSubmit} className={`${card} flex flex-col gap-3.5 sm:gap-[18px]`}>
@@ -202,22 +288,32 @@ export default function ProfilPage() {
 
         <section className={`${card} space-y-3.5`}>
           <h2 className={cardTitle}>Notifications</h2>
-          {[
-            { label: 'Résumé hebdomadaire', on: true },
-            { label: 'Notifications push', on: true },
-            { label: 'Rappels de corvées', on: false },
-          ].map(({ label, on }) => (
-            <div key={label} className="flex items-center justify-between">
-              <span className="text-[13.5px] text-[#20241b]">{label}</span>
-              <span
-                title="Bientôt disponible"
-                aria-disabled
-                className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] ${on ? 'justify-end bg-[#c1622a]' : 'justify-start bg-[#e6e2da]'}`}
-              >
-                <span className="size-4 rounded-full bg-white" />
-              </span>
-            </div>
-          ))}
+          {NOTIFICATION_OPTIONS.map(({ key, label }) => {
+            const on = Boolean(prefs?.[key]);
+            return (
+              <div key={key} className="flex items-center justify-between">
+                <span id={`pref-${key}`} className="text-[13.5px] text-[#20241b]">
+                  {label}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-labelledby={`pref-${key}`}
+                  disabled={!prefs}
+                  onClick={() => togglePref(key)}
+                  className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] transition-colors disabled:opacity-50 ${on ? 'justify-end bg-[#c1622a]' : 'justify-start bg-[#e6e2da]'}`}
+                >
+                  <span className="size-4 rounded-full bg-white" />
+                </button>
+              </div>
+            );
+          })}
+          {prefsError && (
+            <p role="alert" className="text-[13px] text-[#b23a3a]">
+              {prefsError}
+            </p>
+          )}
         </section>
       </main>
     </div>
