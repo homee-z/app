@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   front:
     build:
@@ -13,11 +11,10 @@ services:
       - ./front:/usr/src/app
       - /usr/src/app/node_modules
       - /usr/src/app/.next
-    env_file:
-      - .env
     environment:
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
       - NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL}
+      - API_URL=http://back:3001
     depends_on:
       - back
 
@@ -32,8 +29,6 @@ services:
     volumes:
       - ./back:/usr/src/app
       - /usr/src/app/node_modules
-    env_file:
-      - .env
     environment:
       - PORT=3001
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -41,7 +36,16 @@ services:
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
       - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN}
+      - TWO_FACTOR_ENCRYPTION_KEY=${TWO_FACTOR_ENCRYPTION_KEY}
       - FRONTEND_URL=${FRONTEND_URL}
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-1025}
+      - MAIL_USER=${MAIL_USER:-}
+      - MAIL_PASS=${MAIL_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-noreply@homeez.fr}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_CALLBACK_URL=${GOOGLE_CALLBACK_URL:-http://localhost:3001/auth/google/callback}
     depends_on:
       postgres:
         condition: service_healthy
@@ -49,8 +53,9 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: homeez-postgres
+    restart: unless-stopped
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -66,8 +71,10 @@ services:
   adminer:
     image: adminer:latest
     container_name: homeez-adminer
+    profiles:
+      - dev
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - postgres
 
