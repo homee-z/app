@@ -50,7 +50,6 @@ export class HouseholdMemberOrmEntity {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  // TODO: empêcher la suppression du compte du seul admin d'un foyer qui a d'autres membres actifs (409).
   @ManyToOne(() => UserOrmEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user?: UserOrmEntity;

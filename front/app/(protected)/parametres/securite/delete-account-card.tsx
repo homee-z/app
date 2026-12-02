@@ -9,18 +9,16 @@ const label = 'mb-1.5 block text-[13px] font-semibold text-[#20241b]';
 const field =
   'w-full rounded-[10px] border border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#c1622a] sm:text-[14.5px]';
 
-interface DeleteAccountCardProps {
-  onError: (message: string) => void;
-}
-
-export function DeleteAccountCard({ onError }: DeleteAccountCardProps) {
+export function DeleteAccountCard() {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const handleDelete = async () => {
+    setError(null);
     if (!deletePassword) {
-      onError(
+      setError(
         'Veuillez saisir votre mot de passe actuel pour supprimer votre compte.',
       );
       return;
@@ -33,7 +31,7 @@ export function DeleteAccountCard({ onError }: DeleteAccountCardProps) {
         router.push('/login');
         return;
       }
-      onError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
     }
   };
 
@@ -71,6 +69,11 @@ export function DeleteAccountCard({ onError }: DeleteAccountCardProps) {
               onChange={(e) => setDeletePassword(e.target.value)}
             />
           </div>
+          {error && (
+            <p role="alert" className="text-[13px] text-[#b23a3a]">
+              {error}
+            </p>
+          )}
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="button"
@@ -85,6 +88,7 @@ export function DeleteAccountCard({ onError }: DeleteAccountCardProps) {
               onClick={() => {
                 setConfirmDelete(false);
                 setDeletePassword('');
+                setError(null);
               }}
               className="rounded-xl border border-[#e6e2da] px-[18px] py-[11px] text-[13.5px] font-bold text-[#25291f]"
             >
