@@ -11,7 +11,6 @@ import { HouseholdInMemoryRepository } from '../src/infrastructure/repositories/
 import { HouseholdMemberInMemoryRepository } from '../src/infrastructure/repositories/in-memory/household-member.in-memory.repository';
 import { UserInMemoryRepository } from '../src/infrastructure/repositories/in-memory/user.in-memory.repository';
 
-// Données de test partagées par les specs des usecases Households (repositories in-memory).
 export function householdsTestSetup() {
   const members = new HouseholdMemberInMemoryRepository();
   const households = new HouseholdInMemoryRepository(members);

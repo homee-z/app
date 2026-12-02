@@ -3,7 +3,6 @@ import { HouseholdMemberRepositoryInterface } from '../../repositories/household
 import { requireActiveMember } from './household-access';
 import { HouseholdMemberView, toHouseholdMemberView } from './household-views';
 
-// Membres d'un foyer. Les demandes en attente ne sont visibles que par les admins.
 export class ListMembersUsecase {
   constructor(
     private readonly members: HouseholdMemberRepositoryInterface,

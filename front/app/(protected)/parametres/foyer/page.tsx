@@ -56,6 +56,7 @@ function FoyerSettings() {
 
   const [me, setMe] = useState<string | null>(null);
   const [household, setHousehold] = useState<Household | null>(null);
+  const [adminHouseholds, setAdminHouseholds] = useState<Household[]>([]);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [code, setCode] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -72,7 +73,9 @@ function FoyerSettings() {
     try {
       const [profile, all] = await Promise.all([getProfile(), listMyHouseholds()]);
       const admins = all.filter((h) => h.status === 'active' && h.role === 'admin');
-      const target = wantedId ? admins.find((h) => h.id === wantedId) : admins[0];
+      const target = wantedId
+        ? admins.find((h) => h.id === wantedId)
+        : (admins.find((h) => h.isDefault) ?? admins[0]);
       if (!target) {
         router.replace('/parametres/profil');
         return;
@@ -80,6 +83,7 @@ function FoyerSettings() {
       const list = await listMembers(target.id);
       setMe(profile.id);
       setHousehold(target);
+      setAdminHouseholds(admins);
       setCode(target.code ?? '');
       setName(target.name);
       setMembers(list);
@@ -97,7 +101,6 @@ function FoyerSettings() {
     })();
   }, [load]);
 
-  // Échap ferme la modale (écouteur global : le fond de la modale n'a pas le focus clavier).
   useEffect(() => {
     if (!inviteOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -172,13 +175,44 @@ function FoyerSettings() {
         </div>
       </div>
 
+      {adminHouseholds.length > 1 && (
+        <section className={`${card} flex flex-col gap-3`}>
+          <h2 className={title}>Foyer à gérer</h2>
+          <div className="relative">
+            <select
+              value={household.id}
+              aria-label="Foyer à gérer"
+              onChange={(e) => {
+                setConfirmDelete(false);
+                setConfirmRemove(null);
+                setInviteOpen(false);
+                router.replace(`/parametres/foyer?foyer=${e.target.value}`);
+              }}
+              className="w-full appearance-none rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] py-3 pl-3.5 pr-11 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a] lg:text-[14.5px]"
+            >
+              {adminHouseholds.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.isDefault ? `${h.name} (par défaut)` : h.name}
+                </option>
+              ))}
+            </select>
+            <svg
+              aria-hidden
+              viewBox="0 0 12 8"
+              className="pointer-events-none absolute right-4 top-1/2 h-2 w-3 -translate-y-1/2 text-[#8a8577]"
+            >
+              <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </section>
+      )}
+
       {error && (
         <p role="alert" className="rounded-[12px] border border-[#f0d9d9] bg-white px-4 py-3 text-[13px] text-[#b23a3a]">
           {error}
         </p>
       )}
 
-      {/* Nom */}
       <section className={`${card} flex flex-col gap-3`}>
         <h2 className={title}>Nom du foyer</h2>
         <form
@@ -207,7 +241,6 @@ function FoyerSettings() {
         </form>
       </section>
 
-      {/* Code d'invitation */}
       <section id="code" className={`${card} flex flex-col gap-3 lg:gap-3.5`}>
         <h2 className={title}>Code d&apos;invitation</h2>
         <p className="hidden text-[13.5px] text-[#8a8577] lg:block">
@@ -228,7 +261,6 @@ function FoyerSettings() {
         </div>
       </section>
 
-      {/* Membres */}
       <section className={`${card} flex flex-col gap-3.5 lg:gap-4`}>
         <div className="flex items-center justify-between">
           <h2 className={title}>Membres · {active.length}</h2>
@@ -330,7 +362,6 @@ function FoyerSettings() {
         </ul>
       </section>
 
-      {/* Danger */}
       <section className="flex flex-col gap-2.5 rounded-[18px] border border-[#f0d9d9] bg-white p-5 lg:gap-4 lg:rounded-[20px] lg:p-7">
         <h2 className="font-display text-[14.5px] font-extrabold text-[#b23a3a] lg:text-[15.5px]">Supprimer le foyer</h2>
         <p className="text-[12.5px] text-[#8a8577] lg:text-[13px]">

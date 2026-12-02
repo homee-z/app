@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getProfile } from '@/lib/api/users.api';
 import { frenchError } from '@/lib/errors';
@@ -29,9 +30,7 @@ const JOIN_ERRORS = {
 function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
     <div className="relative min-h-screen overflow-hidden bg-white lg:flex">
-      {/* Panneau gauche (desktop) */}
       <aside className="relative hidden w-[520px] shrink-0 flex-col justify-between overflow-hidden bg-[#c1622a] p-16 lg:flex">
-        {/* Formes décoratives translucides */}
         <div className="pointer-events-none absolute -left-20 -top-[100px] size-[340px] rounded-[263px_246px_102px_238px] bg-white/[0.08]" />
         <div className="pointer-events-none absolute -bottom-[140px] -right-[100px] size-[380px] rounded-[114px_266px_95px_285px] bg-white/[0.06]" />
         <span className="font-display relative text-[26px] font-extrabold text-white">homeez</span>
@@ -46,7 +45,6 @@ function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean
           </p>
         </div>
       </aside>
-      {/* Cercle décoratif (mobile) */}
       <div className="pointer-events-none absolute -right-[50px] -top-[60px] size-[220px] rounded-full bg-[#faefea] lg:hidden" />
       <main className="relative flex flex-1 items-center justify-center px-7 py-10 lg:p-16">
         <div className={`w-full max-w-[400px] ${wide ? 'lg:max-w-[640px]' : ''}`}>
@@ -62,12 +60,13 @@ function Shell({ children, wide = false }: { children: ReactNode; wide?: boolean
 
 function FoyerContent() {
   const router = useRouter();
-  // Lien d'invitation : /foyer?code=K7M2QX ouvre directement « Rejoindre » avec le code rempli.
   const params = useSearchParams();
   const codeFromUrl = params.get('code');
+  const adding = params.get('ajouter') === '1';
   const [view, setView] = useState<View>('loading');
   const [userId, setUserId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [hasActive, setHasActive] = useState(false);
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,11 +77,13 @@ function FoyerContent() {
       try {
         const [profile, households] = await Promise.all([getProfile(), listMyHouseholds()]);
         setUserId(profile.id);
-        if (households.some((h) => h.status === 'active')) {
+        const active = households.some((h) => h.status === 'active');
+        if (active && !codeFromUrl && !adding) {
           router.replace('/dashboard');
           return;
         }
-        const pending = households.find((h) => h.status === 'pending');
+        setHasActive(active);
+        const pending = active ? undefined : households.find((h) => h.status === 'pending');
         if (pending) {
           setPendingId(pending.id);
           setView('pending');
@@ -100,7 +101,7 @@ function FoyerContent() {
         }
       }
     })();
-  }, [router, codeFromUrl]);
+  }, [router, codeFromUrl, adding]);
 
   const go = (v: View) => {
     setError(null);
@@ -112,8 +113,8 @@ function FoyerContent() {
     setBusy(true);
     setError(null);
     try {
-      await createHousehold(name);
-      router.push('/dashboard');
+      const h = await createHousehold(name);
+      router.push(hasActive ? `/parametres/foyer?foyer=${h.id}` : '/dashboard');
     } catch (err) {
       setError(frenchError(err));
       setBusy(false);
@@ -126,6 +127,10 @@ function FoyerContent() {
     setError(null);
     try {
       const h = await joinHousehold(code.trim());
+      if (hasActive) {
+        router.push('/parametres/profil');
+        return;
+      }
       setPendingId(h.id);
       setView('pending');
     } catch (err) {
@@ -157,9 +162,14 @@ function FoyerContent() {
     <Shell wide={view === 'choice'}>
       {view === 'choice' && (
         <div className="space-y-8">
+          {hasActive && (
+            <Link href="/parametres/profil" className={`${backLink} inline-block`}>
+              ← Retour
+            </Link>
+          )}
           <div className="space-y-2">
             <h1 className="font-display text-[23px] font-extrabold leading-[27.6px] text-[#20241b] lg:text-[30px] lg:leading-normal">
-              Bienvenue ! Créez ou rejoignez un foyer
+              {hasActive ? 'Ajouter un foyer' : 'Bienvenue ! Créez ou rejoignez un foyer'}
             </h1>
             <p className="text-[14px] text-[#6b6459] lg:text-[15px]">
               Un foyer regroupe les membres de votre famille sur homeez.
@@ -294,7 +304,6 @@ function FoyerContent() {
   );
 }
 
-// useSearchParams doit être sous un <Suspense> (sinon `next build` échoue sur cette page).
 export default function FoyerPage() {
   return (
     <Suspense fallback={null}>

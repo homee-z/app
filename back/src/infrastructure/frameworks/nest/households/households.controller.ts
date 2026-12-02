@@ -36,7 +36,6 @@ import {
 
 type AuthUser = { sub: string };
 
-// ParseUUIDPipe : un id mal formé renvoie 400 au lieu d'une erreur Postgres (500).
 const uuid = new ParseUUIDPipe();
 
 @Controller('households')
@@ -82,13 +81,11 @@ export class HouseholdsController {
     return this.renameHousehold.execute(user.sub, id, dto);
   }
 
-  // Supprime le foyer et toutes ses adhésions, même s'il reste d'autres membres (admin).
   @Delete(':id')
   deleteOne(@CurrentUser() user: AuthUser, @Param('id', uuid) id: string) {
     return this.deleteHousehold.execute(user.sub, id);
   }
 
-  // Foyer ouvert à la connexion (membre actif). Idempotent : l'ancien perd le flag.
   @Put(':id/default')
   setDefault(@CurrentUser() user: AuthUser, @Param('id', uuid) id: string) {
     return this.setDefaultHousehold.execute(user.sub, id);
@@ -109,7 +106,6 @@ export class HouseholdsController {
     return this.approveMember.execute(user.sub, id, userId);
   }
 
-  // Refuser une demande en attente (la ligne est supprimée, l'utilisateur peut redemander).
   @Delete(':id/members/:userId/request')
   reject(
     @CurrentUser() user: AuthUser,
@@ -129,7 +125,6 @@ export class HouseholdsController {
     return this.updateMemberRole.execute(user.sub, id, userId, dto.role);
   }
 
-  // Sur soi-même : quitter le foyer (ou annuler sa demande). Sur un autre : l'exclure (admin).
   @Delete(':id/members/:userId')
   remove(
     @CurrentUser() user: AuthUser,

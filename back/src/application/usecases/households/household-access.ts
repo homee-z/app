@@ -10,7 +10,6 @@ import {
 } from '../../repositories/household-member.repository.interface';
 import { HouseholdRepositoryInterface } from '../../repositories/household.repository.interface';
 
-// Un non-membre (ou une demande en attente) reçoit 404 : on ne révèle pas l'existence du foyer.
 export async function requireActiveMember(
   members: HouseholdMemberRepositoryInterface,
   householdId: string,
@@ -23,7 +22,6 @@ export async function requireActiveMember(
   return membership;
 }
 
-// Membre actif mais pas admin : 403.
 export async function requireActiveAdmin(
   members: HouseholdMemberRepositoryInterface,
   householdId: string,
@@ -46,7 +44,6 @@ export async function requireTargetMember(
   return target;
 }
 
-// Retirer ou rétrograder `target` ne doit pas laisser le foyer sans admin actif.
 export async function assertNotLastAdmin(
   members: HouseholdMemberRepositoryInterface,
   target: HouseholdMember,
@@ -58,8 +55,6 @@ export async function assertNotLastAdmin(
   }
 }
 
-// Foyer par défaut parmi les adhésions d'un utilisateur : celle marquée, sinon la plus
-// ancienne adhésion active (undefined s'il n'a aucun foyer actif).
 export function pickDefaultMembership(
   memberships: HouseholdMember[],
 ): HouseholdMember | undefined {
@@ -71,9 +66,6 @@ export function pickDefaultMembership(
   );
 }
 
-// Garantit qu'un utilisateur qui a au moins un foyer actif en a un par défaut.
-// À appeler après tout changement qui peut lui en donner un premier (validation)
-// ou lui retirer le sien (départ, exclusion, suppression du foyer).
 export async function ensureDefaultHousehold(
   members: DefaultHouseholdRepositoryInterface,
   userId: string,
@@ -86,7 +78,6 @@ export async function ensureDefaultHousehold(
 
 const MAX_CODE_ATTEMPTS = 5;
 
-// 32^6 ≈ 1 milliard de codes : une collision est très rare, on réessaie quelques fois.
 export async function generateUniqueCode(
   households: HouseholdRepositoryInterface,
 ): Promise<HouseholdCode> {

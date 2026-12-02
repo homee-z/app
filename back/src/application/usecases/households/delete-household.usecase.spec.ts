@@ -23,7 +23,6 @@ describe('DeleteHouseholdUsecase', () => {
     expect(await t.households.findById('h1')).toBeNull();
     expect(await t.households.findByCode('ABC234')).toBeNull();
     expect(await t.members.findByHousehold('h1')).toHaveLength(0);
-    // Les autres foyers ne sont pas touchés
     expect(await t.households.findById('h2')).not.toBeNull();
     expect(await t.members.findByHousehold('h2')).toHaveLength(1);
   });
@@ -39,7 +38,6 @@ describe('DeleteHouseholdUsecase', () => {
 
     expect((await t.members.findOne('h2', 'admin'))?.isDefault).toBe(true);
     expect((await t.members.findOne('h2', 'u4'))?.isDefault).toBe(true);
-    // u2 n'a plus aucun foyer : rien à réattribuer
     expect(await t.members.findByUser('u2')).toHaveLength(0);
   });
 
