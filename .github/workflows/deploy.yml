@@ -71,25 +71,50 @@ jobs:
           file: ./front/Dockerfile
           target: production
           push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://api.home-ez.app' }}
+            NEXT_PUBLIC_WS_URL=${{ vars.NEXT_PUBLIC_WS_URL || 'wss://api.home-ez.app' }}
+            NEXT_PUBLIC_PLAUSIBLE_DOMAIN=${{ vars.NEXT_PUBLIC_PLAUSIBLE_DOMAIN }}
           tags: |
             ghcr.io/${{ github.repository }}/homeez-front:${{ github.sha }}
             ghcr.io/${{ github.repository }}/homeez-front:latest
 
-# deploy:
-#   name: Deploy
-#   needs: build-and-push
-#   runs-on: ubuntu-latest
-#   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-#   steps:
-#     - name: Execute Remote SSH Commands on VPS
-#       uses: appleboy/ssh-action@v1
-#       with:
-#         host: ${{ secrets.VPS_HOST }}
-#         username: ${{ secrets.VPS_USER }}
-#         key: ${{ secrets.VPS_SSH_KEY }}
-#         script: |
-#           cd /opt/homeez
-#           export TAG=${{ github.sha }}
-#           docker compose -f compose.prod.yml pull
-#           docker compose -f compose.prod.yml up -d
+  deploy:
+    name: Deploy to VPS
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
 
+      - name: Copy compose, nginx and deploy scripts to the VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "compose.prod.yml,nginx.conf,deploy/*.sh"
+          target: /opt/homeez
+
+      - name: Pull the new images and restart
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.sha }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN,TAG
+          script: |
+            set -e
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            cd /opt/homeez
+            ./deploy/deploy.sh "$TAG"
+            docker logout ghcr.io
