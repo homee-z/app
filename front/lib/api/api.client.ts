@@ -19,7 +19,9 @@ export async function request<T>(
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
       "X-Requested-With": "XMLHttpRequest",
       ...options.headers,
     },

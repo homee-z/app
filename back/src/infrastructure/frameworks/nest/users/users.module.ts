@@ -9,6 +9,33 @@ import { HouseholdMemberPostgresRepository } from '../../../repositories/postgre
 import { HouseholdOrmEntity } from '../../../repositories/postgres/household.orm-entity';
 import { HouseholdPostgresRepository } from '../../../repositories/postgres/household.postgres.repository';
 import { BcryptPasswordHasher } from '../../../services/bcrypt-password-hasher';
+import { LocalAvatarStorage } from '../../../services/local-avatar-storage';
+import { NotificationPreferencesOrmEntity } from '../../../repositories/postgres/notification-preferences.orm-entity';
+import { NotificationPreferencesPostgresRepository } from '../../../repositories/postgres/notification-preferences.postgres.repository';
+import { PushSubscriptionOrmEntity } from '../../../repositories/postgres/push-subscription.orm-entity';
+import { PushSubscriptionPostgresRepository } from '../../../repositories/postgres/push-subscription.postgres.repository';
+import {
+  NOTIFICATION_PREFERENCES_REPOSITORY,
+  NotificationPreferencesRepositoryInterface,
+} from '../../../../application/repositories/notification-preferences.repository.interface';
+import {
+  PUSH_SUBSCRIPTION_REPOSITORY,
+  PushSubscriptionRepositoryInterface,
+} from '../../../../application/repositories/push-subscription.repository.interface';
+import {
+  AVATAR_STORAGE,
+  AvatarStorageInterface,
+} from '../../../../application/services/avatar-storage.interface';
+import { UploadAvatarUsecase } from '../../../../application/usecases/users/upload-avatar.usecase';
+import { DeleteAvatarUsecase } from '../../../../application/usecases/users/delete-avatar.usecase';
+import {
+  GetNotificationPreferencesUsecase,
+  UpdateNotificationPreferencesUsecase,
+} from '../../../../application/usecases/users/notification-preferences.usecase';
+import {
+  RegisterPushSubscriptionUsecase,
+  RemovePushSubscriptionUsecase,
+} from '../../../../application/usecases/users/push-subscription.usecase';
 import {
   USER_REPOSITORY,
   UserRepositoryInterface,
@@ -43,6 +70,8 @@ import {
       UserSessionOrmEntity,
       HouseholdMemberOrmEntity,
       HouseholdOrmEntity,
+      NotificationPreferencesOrmEntity,
+      PushSubscriptionOrmEntity,
     ]),
   ],
   providers: [
@@ -57,6 +86,55 @@ import {
       useClass: HouseholdMemberPostgresRepository,
     },
     { provide: HOUSEHOLD_REPOSITORY, useClass: HouseholdPostgresRepository },
+    { provide: AVATAR_STORAGE, useClass: LocalAvatarStorage },
+    {
+      provide: NOTIFICATION_PREFERENCES_REPOSITORY,
+      useClass: NotificationPreferencesPostgresRepository,
+    },
+    {
+      provide: PUSH_SUBSCRIPTION_REPOSITORY,
+      useClass: PushSubscriptionPostgresRepository,
+    },
+    {
+      provide: UploadAvatarUsecase,
+      useFactory: (
+        repo: UserRepositoryInterface,
+        avatars: AvatarStorageInterface,
+      ) => new UploadAvatarUsecase(repo, avatars),
+      inject: [USER_REPOSITORY, AVATAR_STORAGE],
+    },
+    {
+      provide: DeleteAvatarUsecase,
+      useFactory: (
+        repo: UserRepositoryInterface,
+        avatars: AvatarStorageInterface,
+      ) => new DeleteAvatarUsecase(repo, avatars),
+      inject: [USER_REPOSITORY, AVATAR_STORAGE],
+    },
+    {
+      provide: GetNotificationPreferencesUsecase,
+      useFactory: (prefs: NotificationPreferencesRepositoryInterface) =>
+        new GetNotificationPreferencesUsecase(prefs),
+      inject: [NOTIFICATION_PREFERENCES_REPOSITORY],
+    },
+    {
+      provide: UpdateNotificationPreferencesUsecase,
+      useFactory: (prefs: NotificationPreferencesRepositoryInterface) =>
+        new UpdateNotificationPreferencesUsecase(prefs),
+      inject: [NOTIFICATION_PREFERENCES_REPOSITORY],
+    },
+    {
+      provide: RegisterPushSubscriptionUsecase,
+      useFactory: (subs: PushSubscriptionRepositoryInterface) =>
+        new RegisterPushSubscriptionUsecase(subs),
+      inject: [PUSH_SUBSCRIPTION_REPOSITORY],
+    },
+    {
+      provide: RemovePushSubscriptionUsecase,
+      useFactory: (subs: PushSubscriptionRepositoryInterface) =>
+        new RemovePushSubscriptionUsecase(subs),
+      inject: [PUSH_SUBSCRIPTION_REPOSITORY],
+    },
     {
       provide: GetProfileUsecase,
       useFactory: (repo: UserRepositoryInterface) =>
@@ -77,14 +155,23 @@ import {
         hasher: IPasswordHasher,
         members: HouseholdMemberRepositoryInterface,
         households: HouseholdRepositoryInterface,
+        avatars: AvatarStorageInterface,
       ) =>
-        new DeleteAccountUsecase(repo, sessions, hasher, members, households),
+        new DeleteAccountUsecase(
+          repo,
+          sessions,
+          hasher,
+          members,
+          households,
+          avatars,
+        ),
       inject: [
         USER_REPOSITORY,
         USER_SESSION_REPOSITORY,
         PASSWORD_HASHER,
         HOUSEHOLD_MEMBER_REPOSITORY,
         HOUSEHOLD_REPOSITORY,
+        AVATAR_STORAGE,
       ],
     },
   ],
@@ -93,6 +180,15 @@ import {
     GetProfileUsecase,
     UpdateProfileUsecase,
     DeleteAccountUsecase,
+    UploadAvatarUsecase,
+    DeleteAvatarUsecase,
+    GetNotificationPreferencesUsecase,
+    UpdateNotificationPreferencesUsecase,
+    RegisterPushSubscriptionUsecase,
+    RemovePushSubscriptionUsecase,
+    AVATAR_STORAGE,
+    PUSH_SUBSCRIPTION_REPOSITORY,
+    NOTIFICATION_PREFERENCES_REPOSITORY,
   ],
 })
 export class UsersModule {}

@@ -22,8 +22,9 @@ RUN npm run build
 RUN npm prune --production
 
 FROM node:20-alpine AS production
-USER node
 WORKDIR /usr/src/app
+RUN mkdir -p uploads/avatars && chown -R node:node uploads
+USER node
 
 COPY --chown=node:node --from=builder /usr/src/app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /usr/src/app/dist ./dist

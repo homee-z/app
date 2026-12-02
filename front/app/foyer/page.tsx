@@ -11,7 +11,7 @@ import {
   listMyHouseholds,
   removeMember,
 } from '@/lib/api/households.api';
-import { ApiError } from '@/lib/errors';
+import { UnauthorizedError } from '@/lib/errors';
 import { InviteShare } from '@/components/households/InviteShare';
 import type { Household } from '@/types/household-types';
 
@@ -97,7 +97,7 @@ function FoyerContent() {
           setView('choice');
         }
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) router.replace('/login');
+        if (e instanceof UnauthorizedError) router.replace('/login');
         else {
           setError(frenchError(e));
           setView('choice');

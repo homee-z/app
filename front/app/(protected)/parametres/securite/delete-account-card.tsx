@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
-import { ApiError } from '@/lib/errors';
+import { UnauthorizedError } from '@/lib/errors';
 
 const label = 'mb-1.5 block text-[13px] font-semibold text-[#20241b]';
 const field =
@@ -27,7 +27,7 @@ export function DeleteAccountCard() {
       await deleteAccount(deletePassword);
       router.push('/login');
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      if (err instanceof UnauthorizedError) {
         router.push('/login');
         return;
       }
