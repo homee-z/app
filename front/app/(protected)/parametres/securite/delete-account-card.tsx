@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
 import { UnauthorizedError } from '@/lib/errors';
 
-const label = 'mb-1.5 block text-[13px] font-semibold text-[#20241b]';
+const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
 const field =
-  'w-full rounded-[10px] border border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-[#c1622a] sm:text-[14.5px]';
+  'w-full rounded-[10px] border border-line bg-surface px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-brand sm:text-[14.5px]';
 
 export function DeleteAccountCard() {
   const router = useRouter();
@@ -36,12 +36,12 @@ export function DeleteAccountCard() {
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-[18px] border border-[#f0d9d9] bg-white p-5 sm:gap-4 sm:rounded-[20px] sm:p-7">
+    <section className="flex flex-col gap-3 rounded-[18px] border border-danger-line bg-white p-5 sm:gap-4 sm:rounded-[20px] sm:p-7">
       <div>
-        <h2 className="font-display font-extrabold text-[14.5px] text-[#b23a3a] sm:text-[15.5px]">
+        <h2 className="font-display font-extrabold text-[14.5px] text-danger sm:text-[15.5px]">
           Supprimer mon compte
         </h2>
-        <p className="mt-1 text-[12.5px] text-[#8a8577] sm:text-[13px]">
+        <p className="mt-1 text-[12.5px] text-ink-faint sm:text-[13px]">
           Cette action est définitive et supprime toutes vos données.
         </p>
       </div>
@@ -49,7 +49,7 @@ export function DeleteAccountCard() {
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="w-full rounded-xl border border-[#b23a3a] bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-[#b23a3a] sm:w-fit"
+          className="w-full rounded-xl border border-danger bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-danger sm:w-fit"
         >
           Supprimer le compte
         </button>
@@ -70,7 +70,7 @@ export function DeleteAccountCard() {
             />
           </div>
           {error && (
-            <p role="alert" className="text-[13px] text-[#b23a3a]">
+            <p role="alert" className="text-[13px] text-danger">
               {error}
             </p>
           )}
@@ -79,7 +79,7 @@ export function DeleteAccountCard() {
               type="button"
               onClick={handleDelete}
               disabled={!deletePassword}
-              className="rounded-xl bg-[#b23a3a] px-[18px] py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50"
+              className="rounded-xl bg-danger px-[18px] py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50"
             >
               Oui, supprimer définitivement
             </button>
@@ -90,7 +90,7 @@ export function DeleteAccountCard() {
                 setDeletePassword('');
                 setError(null);
               }}
-              className="rounded-xl border border-[#e6e2da] px-[18px] py-[11px] text-[13.5px] font-bold text-[#25291f]"
+              className="rounded-xl border border-line px-[18px] py-[11px] text-[13.5px] font-bold text-ink-strong"
             >
               Annuler
             </button>
