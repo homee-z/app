@@ -1,0 +1,67 @@
+import { User, Users } from "lucide-react";
+
+const SIZE = {
+    20: "size-5 text-[10px]",
+    26: "size-6.5 text-xs",
+    34: "size-8.5 text-sm",
+    40: "size-10 text-base",
+    56: "size-14 text-xl",
+} as const;
+
+const ICON = {
+    20: "size-3",
+    26: "size-3.5",
+    34: "size-4",
+    40: "size-5",
+    56: "size-7",
+} as const;
+
+export type AvatarSize = keyof typeof SIZE;
+
+type AvatarProps = {
+    firstName?: string;
+    size?: AvatarSize;
+    isMe?: boolean;
+    variant?: "member" | "unassigned" | "household" | "pending" | "overflow";
+    stacked?: boolean;
+    count?: undefined | number;
+};
+
+export function Avatar({
+    firstName = "",
+    size = 26,
+    isMe = false,
+    variant = "member",
+    stacked = false,
+    count
+}: AvatarProps) {
+    const initial = firstName ? firstName.charAt(0).toUpperCase() : "?";
+
+    const label = {
+        member: isMe ? `${firstName} (moi)` : firstName,
+        unassigned: "Non assigné",
+        household: "Tout le foyer",
+        pending: `${firstName} (invitation en attente)`,
+        overflow: `${count} autres membres`
+    }[variant];
+
+    // Une seule table pour les couleurs, sans classes construites dynamiquement
+    const tone = {
+        member: isMe ? "bg-orange-500 text-white" : "bg-sand-100 text-ink-600",
+        unassigned: "border border-dashed border-ink-300 bg-white text-ink-400",
+        household: "bg-orange-50 text-orange-500",
+        pending: "border border-dashed border-ink-300 bg-white text-ink-400",
+        overflow: "bg-ink-800 text-white",
+    }[variant];
+
+    const content = variant === "unassigned" ? <User className={ICON[size]} /> : variant === "household" ? <Users className={ICON[size]} /> : variant === "overflow" ? `+${count}` : initial;
+
+    return (
+        <span
+            aria-label={label}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${SIZE[size]} ${tone} ${stacked ? "ring-2 ring-white" : ""}`}
+        >
+            {content}
+        </span>
+    );
+}

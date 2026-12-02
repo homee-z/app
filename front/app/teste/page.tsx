@@ -1,69 +1,76 @@
-// app/test-toast-modal/page.tsx (temporaire)
-"use client";
-import { useState } from "react";
-import { Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Modal } from "@/components/ui/modal/Modal";
-import { ConfirmDialog } from "@/components/ui/modal/ConfirmDialog";
-import { useNotification } from "@/hooks/useNotification";
+import { Avatar } from "@/components/ui/avatar/Avatar";
+import { AvatarGroup } from "@/components/ui/avatar/AvatarGroup";
 
-export default function Page() {
-    const toast = useNotification();
-    const [formOpen, setFormOpen] = useState(false);
-    const [confirmOpen, setConfirmOpen] = useState(false);
-    const [deleting, setDeleting] = useState(false);
+const SIZES = [20, 26, 34, 40, 56] as const;
 
-    function remove() {
-        setDeleting(true);
-        setTimeout(() => {
-        setDeleting(false);
-        setConfirmOpen(false);
-        toast.success("Liste supprimée", {
-            action: { label: "Annuler", onClick: () => toast.info("Suppression annulée") },
-        });
-        }, 2000);
-    }
+const MEMBERS = [
+  { id: "1", firstName: "Léa" },   // c'est moi
+  { id: "2", firstName: "Tom" },
+  { id: "3", firstName: "Marie" },
+  { id: "4", firstName: "Idriss" },
+  { id: "5", firstName: "Sofia" },
+  { id: "6", firstName: "Noah" },
+  { id: "7", firstName: "élodie" }, // minuscule : doit afficher "É"
+];
 
+const ME = "1";
+
+export default function TestAvatarPage() {
     return (
-        <div className="flex flex-wrap gap-3 p-6">
-        <Button onClick={() => setFormOpen(true)}>Ouvrir la modale</Button>
-        <Button variant="danger" onClick={() => setConfirmOpen(true)}>
-            Confirmation, puis toast
-        </Button>
-
-        <Modal open={formOpen} onClose={() => setFormOpen(false)} title="Créer une corvée">
-            <p className="text-sm text-ink-400">Déclenche des toasts pendant que la fenêtre est ouverte.</p>
-            <div className="flex flex-wrap gap-2.5">
-            <Button variant="secondary" onClick={() => toast.success("Corvée créée", { message: "Visible au-dessus de la modale." })}>
-                Succès
-            </Button>
-            <Button
-                variant="danger-secondary"
-                onClick={() =>
-                toast.error("Échec de l'enregistrement", {
-                    message: "Reste affiché jusqu'à la croix.",
-                    action: { label: "Réessayer", onClick: () => toast.info("Nouvelle tentative…") },
-                })
-                }
-            >
-                Erreur
-            </Button>
+        <main className="space-y-8 p-8">
+        <section>
+            <h2 className="mb-3 font-bold">Tailles : autres membres</h2>
+            <div className="flex items-end gap-4">
+            {SIZES.map((s) => (
+                <Avatar key={s} firstName="Tom" size={s} />
+            ))}
             </div>
-            <Button variant="secondary" onClick={() => setFormOpen(false)}>Fermer</Button>
-        </Modal>
+        </section>
 
-        <ConfirmDialog
-            open={confirmOpen}
-            title="Supprimer cette liste ?"
-            message="Elle sera supprimée pour tout le foyer."
-            confirmLabel="Supprimer"
-            loadingLabel="Suppression…"
-            icon={<Trash2 size={20} aria-hidden="true" />}
-            danger
-            loading={deleting}
-            onConfirm={remove}
-            onCancel={() => setConfirmOpen(false)}
-        />
-        </div>
+        <section>
+            <h2 className="mb-3 font-bold">Tailles : moi</h2>
+            <div className="flex items-end gap-4">
+            {SIZES.map((s) => (
+                <Avatar key={s} firstName="Léa" size={s} isMe />
+            ))}
+            </div>
+        </section>
+
+        <section>
+            <h2 className="mb-3 font-bold">Cas particuliers</h2>
+            <div className="flex items-end gap-4">
+            <Avatar variant="unassigned" size={40} />
+            <Avatar variant="household" size={40} />
+            <Avatar variant="pending" firstName="Noah" size={40} />
+            <Avatar variant="overflow" count={2} size={40} />
+            <Avatar firstName="" size={40} />
+            </div>
+        </section>
+
+        <section>
+            <h2 className="mb-3 font-bold">Pile de 7 membres (max 5 → +2)</h2>
+            <div className="flex items-center gap-3">
+            <AvatarGroup members={MEMBERS} currentUserId={ME} />
+            <span className="text-sm text-ink-400">7 membres</span>
+            </div>
+        </section>
+
+        <section>
+            <h2 className="mb-3 font-bold">Pile de 3 (pas de +N)</h2>
+            <AvatarGroup members={MEMBERS.slice(0, 3)} currentUserId={ME} size={34} />
+        </section>
+
+        <section>
+            <h2 className="mb-3 font-bold">Pile de 5 pile (pas de +N non plus)</h2>
+            <AvatarGroup members={MEMBERS.slice(0, 5)} currentUserId={ME} size={40} />
+        </section>
+
+        <section>
+            <h2 className="mb-3 font-bold">Pile de 7, max 3 (+4) sur fond gris</h2>
+            <div className="inline-block rounded-xl bg-sand-50 p-4">
+            <AvatarGroup members={MEMBERS} currentUserId={ME} max={3} size={56} />
+            </div>
+        </section>
+        </main>
     );
 }
