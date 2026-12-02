@@ -12,8 +12,10 @@ import {
   removeMember,
 } from '@/lib/api/households.api';
 import { ApiError } from '@/lib/errors';
+import { InviteShare } from '@/components/households/InviteShare';
+import type { Household } from '@/types/household-types';
 
-type View = 'loading' | 'choice' | 'create' | 'join' | 'pending';
+type View = 'loading' | 'choice' | 'create' | 'join' | 'pending' | 'invite';
 
 const input =
   'w-full rounded-xl border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-4 py-3.5 text-[15px] text-[#20241b] placeholder:text-[#9a958d] focus:border-[#c1622a] focus:outline-none';
@@ -71,6 +73,7 @@ function FoyerContent() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [created, setCreated] = useState<Household | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -113,13 +116,17 @@ function FoyerContent() {
     setBusy(true);
     setError(null);
     try {
-      const h = await createHousehold(name);
-      router.push(hasActive ? `/parametres/foyer?foyer=${h.id}` : '/dashboard');
+      setCreated(await createHousehold(name));
+      setView('invite');
     } catch (err) {
       setError(frenchError(err));
+    } finally {
       setBusy(false);
     }
   }
+
+  const afterInvite = () =>
+    router.push(hasActive && created ? `/parametres/foyer?foyer=${created.id}` : '/dashboard');
 
   async function onJoin(e: FormEvent) {
     e.preventDefault();
@@ -272,6 +279,24 @@ function FoyerContent() {
             {busy ? 'Envoi…' : 'Rejoindre le foyer'}
           </button>
         </form>
+      )}
+
+      {view === 'invite' && created && (
+        <div className="flex flex-col gap-6">
+          <div className="space-y-2">
+            <h1 className="font-display text-[23px] font-extrabold text-[#20241b] lg:text-[30px]">
+              Invitez les membres de votre foyer
+            </h1>
+            <p className="text-[14px] text-[#6b6459] lg:text-[15px]">
+              « {created.name} » est prêt. Envoyez ce code ou le lien aux personnes de votre foyer : elles le saisissent
+              sur « Rejoindre un foyer », puis vous validez leur demande dans Paramètres → Foyer.
+            </p>
+          </div>
+          <InviteShare code={created.code ?? ''} householdName={created.name} />
+          <button type="button" onClick={afterInvite} className={primaryBtn}>
+            {hasActive ? 'Gérer le foyer' : 'Continuer vers le tableau de bord'}
+          </button>
+        </div>
       )}
 
       {view === 'pending' && (

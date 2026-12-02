@@ -21,6 +21,7 @@ import {
   type HouseholdRole,
 } from '@/types/household-types';
 import { frenchError } from '@/lib/errors';
+import { InviteShare } from '@/components/households/InviteShare';
 
 const AVATAR_COLORS = ['#c1622a', '#2f6f4e', '#5b3e8c', '#3e6b8c'];
 const ROLE_LABEL: Record<HouseholdRole, string> = {
@@ -67,7 +68,6 @@ function FoyerSettings() {
   const [name, setName] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [copiedMsg, setCopiedMsg] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -421,33 +421,7 @@ function FoyerSettings() {
               Envoyez ce code à la personne. Elle le saisit sur la page « Rejoindre un foyer », puis vous validez sa
               demande ici.
             </p>
-            <span className="rounded-[12px] border border-dashed border-[#d8d3c8] bg-[#faf9f6] px-4 py-3.5 text-center font-display text-[18px] font-extrabold tracking-[0.06em] text-[#c1622a]">
-              {code || '—'}
-            </span>
-            <p className="-mb-2 text-[12px] font-semibold text-[#8a8577]">Copier :</p>
-            <div className="flex gap-2.5">
-              <button type="button" onClick={copy} disabled={!code} className={`${btnOutline} flex-1`}>
-                {copied ? 'Copié ✓' : 'Le code'}
-              </button>
-              <button
-                type="button"
-                disabled={!code}
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      `Rejoins mon foyer « ${household.name} » sur Homee'z : ${window.location.origin}/foyer?code=${code}`,
-                    );
-                    setCopiedMsg(true);
-                    setTimeout(() => setCopiedMsg(false), 1800);
-                  } catch {
-                    setError('Impossible de copier le message. Copiez le code manuellement.');
-                  }
-                }}
-                className={`${btnOutline} flex-1`}
-              >
-                {copiedMsg ? 'Copié ✓' : 'Le message'}
-              </button>
-            </div>
+            <InviteShare code={code} householdName={household.name} />
             <button
               type="button"
               autoFocus
