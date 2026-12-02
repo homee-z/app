@@ -6,7 +6,6 @@ import {
   requireHousehold,
 } from './household-access';
 
-// L'ancien code ne fonctionne plus : utile s'il a été partagé par erreur.
 export class RegenerateCodeUsecase {
   constructor(
     private readonly households: HouseholdRepositoryInterface,

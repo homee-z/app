@@ -8,7 +8,7 @@ export function GoogleButton({
   return (
     <a
       href={`${apiUrl}/auth/google`}
-      className="w-full flex items-center justify-center gap-3 bg-white hover:bg-[#faf9f6] text-[#20241b] border border-[#e6e2da] font-semibold text-[14.5px] py-3 px-4 rounded-xl transition-all shadow-xs"
+      className="w-full flex items-center justify-center gap-3 bg-white hover:bg-surface text-ink border border-line font-semibold text-[14.5px] py-3 px-4 rounded-xl transition-all shadow-xs"
     >
       <svg className="size-5 shrink-0" viewBox="0 0 24 24">
         <path

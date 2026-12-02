@@ -66,10 +66,10 @@ function ResetPasswordContent() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-2 mb-6">
-        <h1 className="font-extrabold text-[26px] sm:text-[30px] leading-tight text-[#20241b]">
+        <h1 className="font-extrabold text-[26px] sm:text-[30px] leading-tight text-ink">
           Choisissez un nouveau mot de passe
         </h1>
-        <p className="text-[14.5px] text-[#6b6459]">
+        <p className="text-[14.5px] text-ink-soft">
           Définissez un mot de passe robuste et différent de votre mot de passe actuel.
         </p>
       </div>
@@ -124,7 +124,7 @@ function ResetPasswordContent() {
       <div className="mt-6 flex justify-center">
         <Link
           href="/login"
-          className="text-[13.5px] font-bold text-[#c1622a] hover:underline"
+          className="text-[13.5px] font-bold text-brand hover:underline"
         >
           ← Retour à la connexion
         </Link>
@@ -137,7 +137,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#faf9f6] text-[#8a8577]">
+        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
           Chargement...
         </div>
       }

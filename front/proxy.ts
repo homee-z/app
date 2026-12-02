@@ -81,7 +81,7 @@ function buildCsp(nonce: string): string {
     "object-src 'none'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isProd ? "" : " 'unsafe-eval'"}${plausibleEnabled ? " https://plausible.io" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",
+    `img-src 'self' data: blob: https: ${apiUrl}`,
     "font-src 'self' data:",
     `connect-src 'self' ${apiUrl} ${wsUrl}${plausibleEnabled ? " https://plausible.io" : ""}`,
   ].join("; ");

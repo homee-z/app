@@ -21,7 +21,7 @@ export class RenameHouseholdUsecase {
     const admin = await requireActiveAdmin(this.members, householdId, adminId);
     const household = await requireHousehold(this.households, householdId);
 
-    household.rename(input.name); // InvalidHouseholdNameException (400) : même règle qu'à la création
+    household.rename(input.name);
     await this.households.save(household);
 
     const activeCount = (

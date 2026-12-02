@@ -7,10 +7,6 @@ import {
   requireTargetMember,
 } from './household-access';
 
-// - sur soi-même : quitter le foyer (ou annuler sa demande si elle est en attente) ;
-// - sur un autre membre : l'exclure, réservé à un admin actif.
-// Dans les deux cas, le dernier admin ne peut pas être retiré (409).
-// Si c'était le foyer par défaut de la personne retirée, son plus ancien foyer actif le remplace.
 export class KickMemberUsecase {
   constructor(private readonly members: DefaultHouseholdRepositoryInterface) {}
 

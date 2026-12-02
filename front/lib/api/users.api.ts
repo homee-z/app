@@ -1,5 +1,5 @@
 import { request } from "@/lib/api/api.client";
-import { UserProfile, UpdateProfileInput } from "@/types/user.types";
+import { NotificationPreferences, UserProfile, UpdateProfileInput } from "@/types/user.types";
 
 export const getProfile = () => request<UserProfile>('/users/me');
 
@@ -13,4 +13,22 @@ export const deleteAccount = (currentPassword: string) =>
   request<unknown>('/users/me', {
     method: 'DELETE',
     body: JSON.stringify({ currentPassword }),
+  });
+
+export const uploadAvatar = (file: File) => {
+  const body = new FormData();
+  body.append('avatar', file);
+  return request<UserProfile>('/users/me/avatar', { method: 'POST', body });
+};
+
+export const deleteAvatar = () =>
+  request<UserProfile>('/users/me/avatar', { method: 'DELETE' });
+
+export const getNotificationPreferences = () =>
+  request<NotificationPreferences>('/users/me/notifications');
+
+export const updateNotificationPreferences = (changes: Partial<NotificationPreferences>) =>
+  request<NotificationPreferences>('/users/me/notifications', {
+    method: 'PATCH',
+    body: JSON.stringify(changes),
   });

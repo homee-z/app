@@ -492,7 +492,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 border-t border-[#ECE8E0] px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 border-t border-line-soft px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex max-w-[260px] flex-col gap-2.5">
           <Link
             href="/"

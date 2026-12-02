@@ -1,7 +1,6 @@
 import { randomBytes } from 'crypto';
 import { DomainError } from '../errors/domain.error';
 
-// Sans 0/O/1/I pour éviter les confusions à la saisie
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LENGTH = 6;
 const PATTERN = new RegExp(`^[${ALPHABET}]{${LENGTH}}$`);
@@ -24,7 +23,6 @@ export class HouseholdCode {
     this.value = code;
   }
 
-  // 256 est un multiple de 32 : le modulo ne favorise aucune lettre
   static generate(): string {
     const bytes = randomBytes(LENGTH);
     return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('');
