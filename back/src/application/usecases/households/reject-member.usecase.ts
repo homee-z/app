@@ -2,7 +2,6 @@ import { DomainError } from '../../../domain/errors/domain.error';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { requireActiveAdmin, requireTargetMember } from './household-access';
 
-// Refuser une demande supprime la ligne : l'utilisateur pourra redemander.
 export class RejectMemberUsecase {
   constructor(private readonly members: HouseholdMemberRepositoryInterface) {}
 

@@ -5,6 +5,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 async function refreshSession(): Promise<boolean> {
   const res = await fetch(`${BASE_URL}/auth/refresh`, {
     method: "POST",
+    headers: { "X-Requested-With": "XMLHttpRequest" },
     credentials: "include",
   });
   return res.ok;
@@ -17,7 +18,13 @@ export async function request<T>(
 ): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: {
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
+      "X-Requested-With": "XMLHttpRequest",
+      ...options.headers,
+    },
     credentials: "include",
   });
 

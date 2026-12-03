@@ -27,10 +27,9 @@ export class UpdateMemberRoleUsecase {
       targetUserId,
     );
 
-    // Rétrograder le dernier admin (y compris soi-même) est interdit : 409.
     if (role !== 'admin') await assertNotLastAdmin(this.members, target);
 
-    target.changeRole(role); // DomainError (400) si la demande est en attente
+    target.changeRole(role);
     await this.members.save(target);
     return toHouseholdMemberView(
       target,

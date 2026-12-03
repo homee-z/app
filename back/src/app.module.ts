@@ -30,8 +30,8 @@ import { BudgetModule } from './infrastructure/frameworks/nest/budget/budget.mod
     ThrottlerModule.forRoot([
       {
         name: 'default',
-        ttl: 60000, // fenêtre de 60 secondes
-        limit: 100, // 100 requêtes max par IP sur cette fenêtre
+        ttl: 60000,
+        limit: 100,
       },
     ]),
   ],

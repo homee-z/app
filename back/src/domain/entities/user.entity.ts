@@ -1,7 +1,24 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import { Email } from '../value-objects/email.value-object';
+import {
+  decryptTwoFactorSecret,
+  encryptTwoFactorSecret,
+} from '../utils/two-factor-cipher';
 
 export const USER_ROLES = ['admin', 'member', 'guest'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
+
+function hashTokenId(tokenId: string): string {
+  return createHash('sha256').update(tokenId).digest('hex');
+}
+
+function matchesTokenHash(tokenId: string, storedHash: string | null): boolean {
+  if (!tokenId || !storedHash) return false;
+  const candidate = Buffer.from(hashTokenId(tokenId), 'utf8');
+  const expected = Buffer.from(storedHash, 'utf8');
+  if (candidate.length !== expected.length) return false;
+  return timingSafeEqual(candidate, expected);
+}
 
 export interface UserProps {
   id: string;
@@ -17,6 +34,11 @@ export interface UserProps {
   verificationToken?: string | null;
   twoFactorEnabled?: boolean;
   twoFactorSecret?: string | null;
+  twoFactorPendingSecret?: string | null;
+  magicLinkTokenHash?: string | null;
+  passwordResetTokenHash?: string | null;
+  googleId?: string | null;
+  hasPassword?: boolean;
   passwordChangedAt?: Date;
   failedLoginAttempts?: number;
   lockUntil?: Date | null;
@@ -38,6 +60,11 @@ export class User {
   public verificationToken: string | null;
   public twoFactorEnabled: boolean;
   public twoFactorSecret: string | null;
+  public twoFactorPendingSecret: string | null;
+  public magicLinkTokenHash: string | null;
+  public passwordResetTokenHash: string | null;
+  public googleId: string | null;
+  public hasPassword: boolean;
   public passwordChangedAt: Date;
   public failedLoginAttempts: number;
   public lockedUntil: Date | null;
@@ -77,6 +104,11 @@ export class User {
       this.verificationToken = null;
       this.twoFactorEnabled = false;
       this.twoFactorSecret = null;
+      this.twoFactorPendingSecret = null;
+      this.magicLinkTokenHash = null;
+      this.passwordResetTokenHash = null;
+      this.googleId = null;
+      this.hasPassword = true;
     } else {
       const props = propsOrId;
       this.id = props.id;
@@ -94,6 +126,11 @@ export class User {
       this.verificationToken = props.verificationToken ?? null;
       this.twoFactorEnabled = props.twoFactorEnabled ?? false;
       this.twoFactorSecret = props.twoFactorSecret ?? null;
+      this.twoFactorPendingSecret = props.twoFactorPendingSecret ?? null;
+      this.magicLinkTokenHash = props.magicLinkTokenHash ?? null;
+      this.passwordResetTokenHash = props.passwordResetTokenHash ?? null;
+      this.googleId = props.googleId ?? null;
+      this.hasPassword = props.hasPassword ?? true;
       this.passwordChangedAt = props.passwordChangedAt ?? new Date();
       this.failedLoginAttempts = props.failedLoginAttempts ?? 0;
       this.lockedUntil = props.lockedUntil ?? props.lockUntil ?? null;
@@ -142,10 +179,28 @@ export class User {
     return ageMs > maxAgeMs;
   }
 
-  public updatePassword(newPasswordHash: string): void {
+  public updatePassword(
+    newPasswordHash: string,
+    markHasPassword = true,
+  ): void {
     this.passwordHash = newPasswordHash;
+    this.hasPassword = markHasPassword;
     this.passwordChangedAt = new Date();
     this.updatedAt = new Date();
+  }
+
+  public setVerificationToken(tokenId: string): void {
+    this.verificationToken = hashTokenId(tokenId);
+    this.isVerified = false;
+    this.updatedAt = new Date();
+  }
+
+  public consumeVerificationToken(tokenId: string): boolean {
+    if (!matchesTokenHash(tokenId, this.verificationToken)) {
+      return false;
+    }
+    this.verifyEmail();
+    return true;
   }
 
   public verifyEmail(): void {
@@ -154,15 +209,82 @@ export class User {
     this.updatedAt = new Date();
   }
 
+  public setPendingTwoFactorSecret(plainSecret: string): void {
+    this.twoFactorPendingSecret = encryptTwoFactorSecret(plainSecret);
+    this.updatedAt = new Date();
+  }
+
+  public getPendingTwoFactorSecret(): string | null {
+    return this.twoFactorPendingSecret
+      ? decryptTwoFactorSecret(this.twoFactorPendingSecret)
+      : null;
+  }
+
+  public getTwoFactorSecret(): string | null {
+    return this.twoFactorSecret
+      ? decryptTwoFactorSecret(this.twoFactorSecret)
+      : null;
+  }
+
   public enableTwoFactor(secret: string): void {
     this.twoFactorEnabled = true;
-    this.twoFactorSecret = secret;
+    this.twoFactorSecret = encryptTwoFactorSecret(secret);
+    this.twoFactorPendingSecret = null;
     this.updatedAt = new Date();
   }
 
   public disableTwoFactor(): void {
     this.twoFactorEnabled = false;
     this.twoFactorSecret = null;
+    this.twoFactorPendingSecret = null;
+    this.updatedAt = new Date();
+  }
+
+  public setMagicLinkToken(tokenId: string): void {
+    this.magicLinkTokenHash = hashTokenId(tokenId);
+    this.updatedAt = new Date();
+  }
+
+  public consumeMagicLinkToken(tokenId: string): boolean {
+    if (!matchesTokenHash(tokenId, this.magicLinkTokenHash)) {
+      return false;
+    }
+    this.magicLinkTokenHash = null;
+    this.updatedAt = new Date();
+    return true;
+  }
+
+  public setPasswordResetToken(tokenId: string): void {
+    this.passwordResetTokenHash = hashTokenId(tokenId);
+    this.updatedAt = new Date();
+  }
+
+  public hasValidPasswordResetToken(tokenId: string): boolean {
+    return matchesTokenHash(tokenId, this.passwordResetTokenHash);
+  }
+
+  public consumePasswordResetToken(tokenId: string): boolean {
+    if (!matchesTokenHash(tokenId, this.passwordResetTokenHash)) {
+      return false;
+    }
+    this.passwordResetTokenHash = null;
+    this.updatedAt = new Date();
+    return true;
+  }
+
+  public linkGoogleAccount(
+    googleId: string,
+    avatarUrl?: string | null,
+  ): void {
+    this.googleId = googleId;
+    if (avatarUrl && !this.avatarUrl) {
+      this.avatarUrl = avatarUrl;
+    }
+    this.updatedAt = new Date();
+  }
+
+  public unlinkGoogleAccount(): void {
+    this.googleId = null;
     this.updatedAt = new Date();
   }
 }

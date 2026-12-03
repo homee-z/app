@@ -1,7 +1,6 @@
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
 import { DefaultHouseholdRepositoryInterface } from '../../../application/repositories/household-member.repository.interface';
 
-// Copie défensive : comme avec Postgres, modifier une adhésion sans save ne change pas le stock.
 const clone = (m: HouseholdMember): HouseholdMember =>
   new HouseholdMember({
     id: m.id,
@@ -39,7 +38,6 @@ export class HouseholdMemberInMemoryRepository implements DefaultHouseholdReposi
 
   async save(member: HouseholdMember) {
     const copy = clone(member);
-    // Même contrainte que l'index unique partiel (user_id) WHERE is_default en base.
     if (
       copy.isDefault &&
       this.members.some(
@@ -53,7 +51,6 @@ export class HouseholdMemberInMemoryRepository implements DefaultHouseholdReposi
       this.members[index] = copy;
       return;
     }
-    // Même contrainte que l'index unique (user_id, household_id) en base.
     if (
       this.members.some(
         (m) => m.userId === copy.userId && m.householdId === copy.householdId,
@@ -73,7 +70,6 @@ export class HouseholdMemberInMemoryRepository implements DefaultHouseholdReposi
     });
   }
 
-  // Équivalent du ON DELETE CASCADE : utilisé par HouseholdInMemoryRepository.delete.
   async deleteByHousehold(householdId: string) {
     this.members = this.members.filter((m) => m.householdId !== householdId);
   }

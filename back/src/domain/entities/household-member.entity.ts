@@ -12,13 +12,10 @@ export interface HouseholdMemberProps {
   householdId: string;
   role: HouseholdRole;
   status: HouseholdMemberStatus;
-  // Foyer ouvert à la connexion : au plus un par utilisateur, et seulement une adhésion active.
   isDefault?: boolean;
   createdAt?: Date;
 }
 
-// Lien entre un utilisateur et un foyer : un utilisateur peut avoir plusieurs foyers,
-// avec un rôle différent dans chacun.
 export class HouseholdMember {
   public readonly id: string;
   public readonly userId: string;

@@ -46,7 +46,6 @@ export class HouseholdMemberPostgresRepository implements DefaultHouseholdReposi
     await this.repo.save(HouseholdMemberPostgresRepository.toOrm(member));
   }
 
-  // On retire d'abord l'ancien flag : sinon l'index unique partiel refuse le nouveau.
   public async setDefault(userId: string, householdId: string): Promise<void> {
     await this.repo.manager.transaction(async (em) => {
       await em.update(
@@ -66,7 +65,6 @@ export class HouseholdMemberPostgresRepository implements DefaultHouseholdReposi
     await this.repo.delete(id);
   }
 
-  // Statiques : réutilisées par HouseholdPostgresRepository.createWithAdmin (transaction).
   static toDomain(orm: HouseholdMemberOrmEntity): HouseholdMember {
     return new HouseholdMember({
       id: orm.id,

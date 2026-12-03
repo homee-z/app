@@ -5,3 +5,5 @@ dist/
 .next/
 .DS_Store
 *.tsbuildinfo
+coverage/
+uploads/

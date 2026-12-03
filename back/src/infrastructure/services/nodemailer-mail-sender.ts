@@ -42,12 +42,25 @@ export class NodemailerMailSender implements IMailSender {
         html: options.html,
       });
     } else {
-      this.logger.log(`\n📧 [EMAIL MAGIQUE ENVOYÉ]
+      const isProd = process.env.NODE_ENV === 'production';
+      const displayHtml = isProd
+        ? options.html.replace(/([?&]token=)[^"&\s<]+/gi, '$1[REDACTED]')
+        : options.html;
+      const extractedLinks = Array.from(
+        options.html.matchAll(/href="([^"]+)"/g),
+        (m) => m[1],
+      );
+      const linksText =
+        extractedLinks.length > 0
+          ? `Lien(s) détecté(s) :\n${extractedLinks.map((l) => `👉 ${l}`).join('\n')}\n`
+          : '';
+
+      this.logger.log(`\n📧 [EMAIL SIMULÉ (SMTP NON CONFIGURÉ)]
 -------------------------------------------
 Destinataire : ${options.to}
 Objet        : ${options.subject}
-Contenu HTML :
-${options.html}
+${linksText}Contenu HTML :
+${displayHtml}
 -------------------------------------------\n`);
     }
   }

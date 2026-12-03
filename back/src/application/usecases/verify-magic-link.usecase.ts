@@ -2,11 +2,13 @@ import { Email } from '../../domain/value-objects/email.value-object';
 import { IUserRepository } from '../repositories/user.repository.interface';
 import {
   AccountLockedException,
+  InvalidOrExpiredTokenException,
   UserNotFoundException,
 } from '../exceptions/auth.exceptions';
 
 export interface VerifyMagicLinkCommand {
   email: string;
+  tokenId: string;
 }
 
 export interface VerifyMagicLinkResult {
@@ -32,6 +34,10 @@ export class VerifyMagicLinkUseCase {
 
     if (user.isLocked()) {
       throw new AccountLockedException(15);
+    }
+
+    if (!command.tokenId || !user.consumeMagicLinkToken(command.tokenId)) {
+      throw new InvalidOrExpiredTokenException();
     }
 
     user.recordSuccessfulLogin();

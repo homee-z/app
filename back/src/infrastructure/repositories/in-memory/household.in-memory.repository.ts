@@ -15,7 +15,6 @@ const clone = (h: Household): Household =>
 export class HouseholdInMemoryRepository implements HouseholdRepositoryInterface {
   private households: Household[] = [];
 
-  // createWithAdmin écrit aussi l'admin : on partage le repo des membres.
   constructor(private readonly members: HouseholdMemberInMemoryRepository) {}
 
   async findById(id: string) {
@@ -36,7 +35,6 @@ export class HouseholdInMemoryRepository implements HouseholdRepositoryInterface
 
   async save(household: Household) {
     const copy = clone(household);
-    // Même contrainte que l'index unique sur code en base.
     if (
       this.households.some(
         (h) => h.id !== copy.id && h.code.value === copy.code.value,
@@ -49,8 +47,6 @@ export class HouseholdInMemoryRepository implements HouseholdRepositoryInterface
     else this.households.push(copy);
   }
 
-  // Atomique comme la transaction Postgres : si l'écriture de l'admin échoue,
-  // le foyer est retiré et rien n'est enregistré.
   async createWithAdmin(household: Household, admin: HouseholdMember) {
     const snapshot = [...this.households];
     await this.save(household);
@@ -62,7 +58,6 @@ export class HouseholdInMemoryRepository implements HouseholdRepositoryInterface
     }
   }
 
-  // Comme le ON DELETE CASCADE en Postgres : les adhésions du foyer sont supprimées aussi.
   async delete(id: string) {
     this.households = this.households.filter((h) => h.id !== id);
     await this.members.deleteByHousehold(id);

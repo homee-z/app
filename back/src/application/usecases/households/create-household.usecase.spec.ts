@@ -27,7 +27,7 @@ describe('CreateHouseholdUsecase', () => {
   it('le premier foyer actif devient le foyer par défaut, pas les suivants', async () => {
     const t = householdsTestSetup();
     await t.addHousehold('u9', 'h0', 'AAAAAA');
-    await t.addMember('h0', 'u1', 'member', 'pending'); // une demande en attente ne compte pas
+    await t.addMember('h0', 'u1', 'member', 'pending');
     const create = new CreateHouseholdUsecase(t.households, t.members);
 
     const first = await create.execute('u1', { name: 'Premier' });

@@ -9,6 +9,36 @@
   --ink: #20241b;
   --muted: #686459;
   --canvas: #f4f1f9;
+
+  --brand-dark: #a9501f;
+  --brand-darker: #93481a;
+  --brand-tint: #f8e9e1;
+  --brand-wash: #faefea;
+  --ink-strong: #25291f;
+  --ink-soft: #6b6459;
+  --ink-faint: #8a8577;
+  --placeholder: #9a958d;
+  --line: #e6e2da;
+  --line-soft: #ece8e0;
+  --line-faint: #f0ece4;
+  --line-strong: #d8d3c8;
+  --surface: #faf9f6;
+  --surface-alt: #f4f1ea;
+  --danger: #b23a3a;
+  --danger-dark: #962f2f;
+  --danger-darker: #7a2424;
+  --danger-line: #f0d9d9;
+  --danger-soft: #fdf3f3;
+  --success: #2e7d32;
+  --success-dark: #2f6f4e;
+  --success-line: #dce8dc;
+  --success-soft: #eaf4ea;
+  --success-wash: #f4faf4;
+
+  --avatar-1: #c1622a;
+  --avatar-2: #2f6f4e;
+  --avatar-3: #5b3e8c;
+  --avatar-4: #3e6b8c;
 }
 
 @theme inline {
@@ -20,6 +50,30 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-canvas: var(--canvas);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-darker: var(--brand-darker);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-wash: var(--brand-wash);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-placeholder: var(--placeholder);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-faint: var(--line-faint);
+  --color-line-strong: var(--line-strong);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-danger: var(--danger);
+  --color-danger-dark: var(--danger-dark);
+  --color-danger-darker: var(--danger-darker);
+  --color-danger-line: var(--danger-line);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-dark: var(--success-dark);
+  --color-success-line: var(--success-line);
+  --color-success-soft: var(--success-soft);
+  --color-success-wash: var(--success-wash);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-jakarta), system-ui, sans-serif;
@@ -46,6 +100,7 @@
   --color-sand-100: #ece8e0;
   --color-green-50: #e7f1ec;
   --color-skeleton: #f1eee8;
+  --color-ink-200: #A39D92;
 
   --breakpoint-ds-sm: 390px;
   --breakpoint-ds-md: 768px;   /* à confirmer dans Figma */
@@ -69,7 +124,7 @@
 }
 
 /* Dark mode désactivé temporairement, pour tester les pages en thème clair.
-   À réactiver (ou supprimer) quand le design aura une version sombre.
+À réactiver (ou supprimer) quand le design aura une version sombre.
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

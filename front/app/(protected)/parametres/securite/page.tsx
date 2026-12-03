@@ -1,0 +1,60 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ChangePasswordCard } from './change-password-card';
+import { SecurityCard } from './security-card';
+import { DeleteAccountCard } from './delete-account-card';
+
+export default function SecuritePage() {
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [hasPassword, setHasPassword] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  return (
+    <div className="min-h-screen bg-surface">
+      <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 sm:gap-7 sm:px-6 sm:pb-20 sm:pt-12">
+        <header>
+          <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">
+            Paramètres de sécurité
+          </h1>
+          <nav className="mt-1 flex gap-[18px] sm:gap-5">
+            <Link
+              href="/parametres/profil"
+              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
+            >
+              Profil
+            </Link>
+            <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand sm:text-[13.5px]">
+              Sécurité
+            </span>
+            <Link
+              href="/parametres/foyer"
+              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
+            >
+              Foyer
+            </Link>
+          </nav>
+        </header>
+
+        <ChangePasswordCard
+          twoFactorEnabled={twoFactorEnabled}
+          hasPassword={hasPassword}
+          onPasswordChanged={() => {
+            setHasPassword(true);
+            setRefreshTrigger((n) => n + 1);
+          }}
+        />
+
+        <SecurityCard
+          refreshTrigger={refreshTrigger}
+          hasPassword={hasPassword}
+          onTwoFactorStatusChange={setTwoFactorEnabled}
+          onHasPasswordChange={setHasPassword}
+        />
+
+        <DeleteAccountCard />
+      </main>
+    </div>
+  );
+}

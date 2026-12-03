@@ -21,8 +21,9 @@ import {
   type HouseholdRole,
 } from '@/types/household-types';
 import { frenchError } from '@/lib/errors';
+import { InviteShare } from '@/components/households/InviteShare';
 
-const AVATAR_COLORS = ['#c1622a', '#2f6f4e', '#5b3e8c', '#3e6b8c'];
+const AVATAR_COLORS = ['var(--avatar-1)', 'var(--avatar-2)', 'var(--avatar-3)', 'var(--avatar-4)'];
 const ROLE_LABEL: Record<HouseholdRole, string> = {
   admin: 'Administrateur',
   member: 'Membre',
@@ -30,9 +31,9 @@ const ROLE_LABEL: Record<HouseholdRole, string> = {
 };
 
 const card = 'rounded-[18px] bg-white p-5 lg:rounded-[20px] lg:p-7';
-const title = 'font-display text-[15px] font-extrabold text-[#20241b] lg:text-[16px]';
+const title = 'font-display text-[15px] font-extrabold text-ink lg:text-[16px]';
 const btnOutline =
-  'rounded-[12px] border border-[#e6e2da] bg-white px-[18px] py-[11px] text-[13px] font-bold text-[#25291f] transition-colors hover:bg-[#faf9f6] disabled:opacity-50 lg:text-[13.5px]';
+  'rounded-[12px] border border-line bg-white px-[18px] py-[11px] text-[13px] font-bold text-ink-strong transition-colors hover:bg-surface disabled:opacity-50 lg:text-[13.5px]';
 
 function Avatar({ m, index }: { m: HouseholdMember; index: number }) {
   if (m.avatarUrl) {
@@ -56,6 +57,7 @@ function FoyerSettings() {
 
   const [me, setMe] = useState<string | null>(null);
   const [household, setHousehold] = useState<Household | null>(null);
+  const [adminHouseholds, setAdminHouseholds] = useState<Household[]>([]);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [code, setCode] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -66,13 +68,14 @@ function FoyerSettings() {
   const [name, setName] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [copiedMsg, setCopiedMsg] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const [profile, all] = await Promise.all([getProfile(), listMyHouseholds()]);
       const admins = all.filter((h) => h.status === 'active' && h.role === 'admin');
-      const target = wantedId ? admins.find((h) => h.id === wantedId) : admins[0];
+      const target = wantedId
+        ? admins.find((h) => h.id === wantedId)
+        : (admins.find((h) => h.isDefault) ?? admins[0]);
       if (!target) {
         router.replace('/parametres/profil');
         return;
@@ -80,6 +83,7 @@ function FoyerSettings() {
       const list = await listMembers(target.id);
       setMe(profile.id);
       setHousehold(target);
+      setAdminHouseholds(admins);
       setCode(target.code ?? '');
       setName(target.name);
       setMembers(list);
@@ -97,7 +101,6 @@ function FoyerSettings() {
     })();
   }, [load]);
 
-  // Échap ferme la modale (écouteur global : le fond de la modale n'a pas le focus clavier).
   useEffect(() => {
     if (!inviteOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -145,37 +148,71 @@ function FoyerSettings() {
     }
   }
 
-  if (loading) return <p className="px-5 py-12 text-[14px] text-[#8a8577]">Chargement…</p>;
-  if (!household) return <p className="px-5 py-12 text-[14px] text-[#b23a3a]">{error}</p>;
+  if (loading) return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+  if (!household) return <p className="px-5 py-12 text-[14px] text-danger">{error}</p>;
 
   const active = members.filter((m) => m.status === 'active');
   const pending = members.filter((m) => m.status === 'pending');
   const adminCount = active.filter((m) => m.role === 'admin').length;
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
+    <div className="min-h-screen bg-surface">
     <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[21px] font-extrabold text-[#20241b] lg:text-[26px]">
+        <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
           Paramètres du foyer
         </h1>
         <div className="flex gap-[18px] lg:gap-5">
-          <Link href="/parametres/profil" className="pb-1.5 text-[13px] font-semibold text-[#8a8577] lg:text-[13.5px]">
+          <Link href="/parametres/profil" className="pb-1.5 text-[13px] font-semibold text-ink-faint lg:text-[13.5px]">
             Profil
           </Link>
-          <span className="border-b-2 border-[#c1622a] pb-1.5 text-[13px] font-bold text-[#c1622a] lg:text-[13.5px]">
+          <Link href="/parametres/securite" className="pb-1.5 text-[13px] font-semibold text-ink-faint lg:text-[13.5px]">
+            Sécurité
+          </Link>
+          <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand lg:text-[13.5px]">
             Foyer
           </span>
         </div>
       </div>
 
+      {adminHouseholds.length > 1 && (
+        <section className={`${card} flex flex-col gap-3`}>
+          <h2 className={title}>Foyer à gérer</h2>
+          <div className="relative">
+            <select
+              value={household.id}
+              aria-label="Foyer à gérer"
+              onChange={(e) => {
+                setConfirmDelete(false);
+                setConfirmRemove(null);
+                setInviteOpen(false);
+                router.replace(`/parametres/foyer?foyer=${e.target.value}`);
+              }}
+              className="w-full appearance-none rounded-[10px] border-[1.5px] border-line bg-surface py-3 pl-3.5 pr-11 text-[14px] text-ink outline-none focus:border-brand lg:text-[14.5px]"
+            >
+              {adminHouseholds.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.isDefault ? `${h.name} (par défaut)` : h.name}
+                </option>
+              ))}
+            </select>
+            <svg
+              aria-hidden
+              viewBox="0 0 12 8"
+              className="pointer-events-none absolute right-4 top-1/2 h-2 w-3 -translate-y-1/2 text-ink-faint"
+            >
+              <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </section>
+      )}
+
       {error && (
-        <p role="alert" className="rounded-[12px] border border-[#f0d9d9] bg-white px-4 py-3 text-[13px] text-[#b23a3a]">
+        <p role="alert" className="rounded-[12px] border border-danger-line bg-white px-4 py-3 text-[13px] text-danger">
           {error}
         </p>
       )}
 
-      {/* Nom */}
       <section className={`${card} flex flex-col gap-3`}>
         <h2 className={title}>Nom du foyer</h2>
         <form
@@ -192,26 +229,25 @@ function FoyerSettings() {
             onChange={(e) => setName(e.target.value)}
             maxLength={50}
             aria-label="Nom du foyer"
-            className="flex-1 rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a] lg:text-[14.5px]"
+            className="flex-1 rounded-[10px] border-[1.5px] border-line bg-surface px-3.5 py-3 text-[14px] text-ink outline-none focus:border-brand lg:text-[14.5px]"
           />
           <button
             type="submit"
             disabled={busy === 'name' || name.trim() === household.name || name.trim().length < 2}
-            className="rounded-[12px] bg-[#c1622a] px-[22px] py-3 text-[14px] font-bold text-white hover:bg-[#93481a] disabled:opacity-50"
+            className="rounded-[12px] bg-brand px-[22px] py-3 text-[14px] font-bold text-white hover:bg-brand-darker disabled:opacity-50"
           >
             {busy === 'name' ? '…' : 'Enregistrer'}
           </button>
         </form>
       </section>
 
-      {/* Code d'invitation */}
       <section id="code" className={`${card} flex flex-col gap-3 lg:gap-3.5`}>
         <h2 className={title}>Code d&apos;invitation</h2>
-        <p className="hidden text-[13.5px] text-[#8a8577] lg:block">
+        <p className="hidden text-[13.5px] text-ink-faint lg:block">
           Partagez ce code pour inviter un nouveau membre à rejoindre le foyer.
         </p>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <span className="flex-1 rounded-[12px] border border-dashed border-[#d8d3c8] bg-[#faf9f6] px-4 py-3.5 text-center font-display text-[16px] font-extrabold tracking-[0.06em] text-[#c1622a] lg:text-left lg:text-[17px]">
+          <span className="flex-1 rounded-[12px] border border-dashed border-line-strong bg-surface px-4 py-3.5 text-center font-display text-[16px] font-extrabold tracking-[0.06em] text-brand lg:text-left lg:text-[17px]">
             {code || '—'}
           </span>
           <div className="flex gap-2.5">
@@ -225,14 +261,13 @@ function FoyerSettings() {
         </div>
       </section>
 
-      {/* Membres */}
       <section className={`${card} flex flex-col gap-3.5 lg:gap-4`}>
         <div className="flex items-center justify-between">
           <h2 className={title}>Membres · {active.length}</h2>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="hidden rounded-[10px] bg-[#c1622a] px-4 py-[9px] text-[13px] font-bold text-white hover:bg-[#93481a] lg:block"
+            className="hidden rounded-[10px] bg-brand px-4 py-[9px] text-[13px] font-bold text-white hover:bg-brand-darker lg:block"
           >
             + Inviter un membre
           </button>
@@ -240,7 +275,7 @@ function FoyerSettings() {
         <button
           type="button"
           onClick={() => setInviteOpen(true)}
-          className="rounded-[12px] bg-[#c1622a] py-[11px] text-center text-[13.5px] font-bold text-white hover:bg-[#93481a] lg:hidden"
+          className="rounded-[12px] bg-brand py-[11px] text-center text-[13.5px] font-bold text-white hover:bg-brand-darker lg:hidden"
         >
           + Inviter un membre
         </button>
@@ -251,14 +286,14 @@ function FoyerSettings() {
             const isPending = m.status === 'pending';
             const lastAdmin = m.role === 'admin' && adminCount <= 1;
             return (
-              <li key={m.userId} className="flex flex-wrap items-center gap-3 rounded-[14px] bg-[#faf9f6] p-3 lg:gap-3.5 lg:px-3.5 lg:py-3">
+              <li key={m.userId} className="flex flex-wrap items-center gap-3 rounded-[14px] bg-surface p-3 lg:gap-3.5 lg:px-3.5 lg:py-3">
                 <Avatar m={m} index={i} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-bold text-[#20241b] lg:text-[14px]">
+                  <p className="truncate text-[13.5px] font-bold text-ink lg:text-[14px]">
                     {m.firstName} {m.lastName}
                     {isMe && ' (vous)'}
                   </p>
-                  <p className="text-[11px] text-[#8a8577] lg:text-[12px]">
+                  <p className="text-[11px] text-ink-faint lg:text-[12px]">
                     {isPending ? "En attente d'acceptation" : ROLE_LABEL[m.role]}
                   </p>
                 </div>
@@ -269,7 +304,7 @@ function FoyerSettings() {
                       type="button"
                       disabled={busy === m.userId}
                       onClick={() => run(m.userId, () => approveMember(household.id, m.userId))}
-                      className="text-[12.5px] font-bold text-[#2f6f4e] disabled:opacity-50"
+                      className="text-[12.5px] font-bold text-success-dark disabled:opacity-50"
                     >
                       Accepter
                     </button>
@@ -277,7 +312,7 @@ function FoyerSettings() {
                       type="button"
                       disabled={busy === m.userId}
                       onClick={() => run(m.userId, () => rejectMember(household.id, m.userId))}
-                      className="text-[12.5px] font-bold text-[#b23a3a] disabled:opacity-50"
+                      className="text-[12.5px] font-bold text-danger disabled:opacity-50"
                     >
                       Refuser
                     </button>
@@ -293,7 +328,7 @@ function FoyerSettings() {
                           409: 'Il doit rester au moins un administrateur.',
                         })
                       }
-                      className="rounded-full bg-[#ece8e0] px-3 py-1 text-[12px] font-bold text-[#6b6459]"
+                      className="rounded-full bg-line-soft px-3 py-1 text-[12px] font-bold text-ink-soft"
                     >
                       <option value="admin">Administrateur</option>
                       <option value="member">Membre</option>
@@ -304,7 +339,7 @@ function FoyerSettings() {
                         type="button"
                         disabled={busy === m.userId}
                         onClick={() => run(m.userId, () => removeMember(household.id, m.userId))}
-                        className="text-[12.5px] font-bold text-[#b23a3a]"
+                        className="text-[12.5px] font-bold text-danger"
                       >
                         Confirmer
                       </button>
@@ -312,14 +347,14 @@ function FoyerSettings() {
                       <button
                         type="button"
                         onClick={() => setConfirmRemove(m.userId)}
-                        className="text-[12.5px] font-bold text-[#b23a3a]"
+                        className="text-[12.5px] font-bold text-danger"
                       >
                         Retirer
                       </button>
                     )}
                   </div>
                 ) : (
-                  lastAdmin && <span className="text-[11px] text-[#8a8577]">Seul admin</span>
+                  lastAdmin && <span className="text-[11px] text-ink-faint">Seul admin</span>
                 )}
               </li>
             );
@@ -327,10 +362,9 @@ function FoyerSettings() {
         </ul>
       </section>
 
-      {/* Danger */}
-      <section className="flex flex-col gap-2.5 rounded-[18px] border border-[#f0d9d9] bg-white p-5 lg:gap-4 lg:rounded-[20px] lg:p-7">
-        <h2 className="font-display text-[14.5px] font-extrabold text-[#b23a3a] lg:text-[15.5px]">Supprimer le foyer</h2>
-        <p className="text-[12.5px] text-[#8a8577] lg:text-[13px]">
+      <section className="flex flex-col gap-2.5 rounded-[18px] border border-danger-line bg-white p-5 lg:gap-4 lg:rounded-[20px] lg:p-7">
+        <h2 className="font-display text-[14.5px] font-extrabold text-danger lg:text-[15.5px]">Supprimer le foyer</h2>
+        <p className="text-[12.5px] text-ink-faint lg:text-[13px]">
           Supprime définitivement le foyer et toutes ses données pour tous les membres.
         </p>
         {confirmDelete ? (
@@ -350,7 +384,7 @@ function FoyerSettings() {
                   setConfirmDelete(false);
                 }
               }}
-              className="flex-1 rounded-[12px] bg-[#b23a3a] py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50 lg:flex-none lg:px-[18px]"
+              className="flex-1 rounded-[12px] bg-danger py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50 lg:flex-none lg:px-[18px]"
             >
               {busy === 'delete' ? '…' : 'Confirmer'}
             </button>
@@ -362,7 +396,7 @@ function FoyerSettings() {
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="rounded-[12px] border border-[#b23a3a] bg-white py-[11px] text-[13.5px] font-bold text-[#b23a3a] hover:bg-[#fdf3f3] lg:self-start lg:px-[18px]"
+            className="rounded-[12px] border border-danger bg-white py-[11px] text-[13.5px] font-bold text-danger hover:bg-danger-soft lg:self-start lg:px-[18px]"
           >
             Supprimer le foyer
           </button>
@@ -380,45 +414,19 @@ function FoyerSettings() {
             onClick={(e) => e.stopPropagation()}
             className="flex w-full max-w-[420px] flex-col gap-4 rounded-[20px] bg-white p-6 shadow-xl"
           >
-            <h2 id="invite-title" className="font-display text-[17px] font-extrabold text-[#20241b]">
+            <h2 id="invite-title" className="font-display text-[17px] font-extrabold text-ink">
               Inviter un membre
             </h2>
-            <p className="text-[13.5px] text-[#6b6459]">
+            <p className="text-[13.5px] text-ink-soft">
               Envoyez ce code à la personne. Elle le saisit sur la page « Rejoindre un foyer », puis vous validez sa
               demande ici.
             </p>
-            <span className="rounded-[12px] border border-dashed border-[#d8d3c8] bg-[#faf9f6] px-4 py-3.5 text-center font-display text-[18px] font-extrabold tracking-[0.06em] text-[#c1622a]">
-              {code || '—'}
-            </span>
-            <p className="-mb-2 text-[12px] font-semibold text-[#8a8577]">Copier :</p>
-            <div className="flex gap-2.5">
-              <button type="button" onClick={copy} disabled={!code} className={`${btnOutline} flex-1`}>
-                {copied ? 'Copié ✓' : 'Le code'}
-              </button>
-              <button
-                type="button"
-                disabled={!code}
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      `Rejoins mon foyer « ${household.name} » sur Homee'z : ${window.location.origin}/foyer?code=${code}`,
-                    );
-                    setCopiedMsg(true);
-                    setTimeout(() => setCopiedMsg(false), 1800);
-                  } catch {
-                    setError('Impossible de copier le message. Copiez le code manuellement.');
-                  }
-                }}
-                className={`${btnOutline} flex-1`}
-              >
-                {copiedMsg ? 'Copié ✓' : 'Le message'}
-              </button>
-            </div>
+            <InviteShare code={code} householdName={household.name} />
             <button
               type="button"
               autoFocus
               onClick={() => setInviteOpen(false)}
-              className="text-[13px] font-bold text-[#8a8577] hover:text-[#20241b]"
+              className="text-[13px] font-bold text-ink-faint hover:text-ink"
             >
               Fermer
             </button>

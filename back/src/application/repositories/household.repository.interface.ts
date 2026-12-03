@@ -9,10 +9,7 @@ export interface IHouseholdRepository {
   findByCode(code: HouseholdCode | string): Promise<Household | null>;
   findByIds(ids: string[]): Promise<Household[]>;
   save(household: Household): Promise<void>;
-  // Crée le foyer et son premier admin en une seule opération (transaction en Postgres),
-  // pour ne jamais avoir de foyer sans admin.
   createWithAdmin(household: Household, admin: HouseholdMember): Promise<void>;
-  // Supprime le foyer et toutes ses adhésions (ON DELETE CASCADE en Postgres).
   delete(id: string): Promise<void>;
 }
 

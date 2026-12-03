@@ -20,9 +20,8 @@ export class ApproveMemberUsecase {
       targetUserId,
     );
 
-    target.approve(); // DomainError (400) si déjà actif
+    target.approve();
     await this.members.save(target);
-    // Premier foyer actif du membre : il devient son foyer par défaut.
     await ensureDefaultHousehold(this.members, target.userId);
   }
 }
