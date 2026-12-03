@@ -81,11 +81,29 @@ docker compose -f compose.prod.yml logs -f back       # logs du back
 
 ## Base de données : migrations
 
-En production, le schéma n'est jamais synchronisé automatiquement : il évolue par migrations.
-Après avoir modifié une entité ORM, depuis `back/`, avec une base locale à jour :
+En production, le schéma n'est jamais synchronisé automatiquement : il évolue par migrations (`migrationsRun`). En dev, `synchronize` reste actif.
+
+Toute modification d'une entité ORM (`*.orm-entity.ts`) doit être accompagnée d'une migration, dans la même PR.
+
+> ⚠️ Ne pas générer la migration contre ta base de dev : `synchronize` y a déjà appliqué le changement, donc TypeORM ne voit aucune différence (« No changes in database schema were found »). Il faut une base qui n'a que les migrations existantes.
+
+Avec le `compose.yml` de dev lancé, depuis la racine du repo :
 
 ```bash
-npm run migration:generate -- src/infrastructure/database/migrations/NomDuChangement
+# 1. Base de travail vide (une seule fois)
+docker compose exec postgres sh -c 'createdb -U "$POSTGRES_USER" homeez_migrations'
+
+# 2. Y appliquer les migrations existantes
+docker compose exec back sh -c 'DATABASE_URL="${DATABASE_URL%/*}/homeez_migrations" npm run migration:run'
+
+# 3. Générer la migration (nom en anglais, PascalCase)
+docker compose exec back sh -c 'DATABASE_URL="${DATABASE_URL%/*}/homeez_migrations" npm run migration:generate -- src/infrastructure/database/migrations/AddDueDateToChores'
 ```
 
-Relire le fichier généré et le commiter avec la modification. Il sera appliqué au prochain démarrage du back en production.
+Ensuite :
+
+1. Relire le fichier généré : le `up` ne doit faire que le changement attendu (attention aux `DROP` imprévus), le `down` doit l'annuler.
+2. Tester : relancer l'étape 2, puis `migration:revert` et de nouveau `migration:run`.
+3. Commiter l'entité et la migration ensemble. La migration s'appliquera au prochain déploiement.
+
+Ne jamais modifier une migration déjà mergée dans `develop` : pour corriger, en créer une nouvelle.
