@@ -8,7 +8,8 @@ import {
 
 export interface VerifyMagicLinkCommand {
   email: string;
-  tokenId: string;
+  tokenId?: string;
+  code?: string;
 }
 
 export interface VerifyMagicLinkResult {
@@ -36,7 +37,14 @@ export class VerifyMagicLinkUseCase {
       throw new AccountLockedException(15);
     }
 
-    if (!command.tokenId || !user.consumeMagicLinkToken(command.tokenId)) {
+    if (command.code !== undefined) {
+      const isCodeValid = Boolean(command.code) && user.consumeMagicLinkCode(command.code);
+      if (!isCodeValid) {
+        user.recordFailedLogin();
+        await this.userRepository.update(user);
+        throw new InvalidOrExpiredTokenException();
+      }
+    } else if (!command.tokenId || !user.consumeMagicLinkToken(command.tokenId)) {
       throw new InvalidOrExpiredTokenException();
     }
 

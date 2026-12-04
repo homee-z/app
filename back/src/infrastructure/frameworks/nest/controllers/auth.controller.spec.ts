@@ -31,6 +31,7 @@ import { InMemoryUserRepository } from '../../../repositories/in-memory/user.in-
 import { InMemoryUserSessionRepository } from '../../../repositories/in-memory/user-session.in-memory.repository';
 import { BcryptPasswordHasher } from '../../../services/bcrypt-password-hasher';
 import { IMailSender, SendMailOptions } from '../../../../application/services/mail-sender.interface';
+import { HomeezAuthMailer } from '../../../services/homeez-auth-mailer';
 
 class MockMailSender implements IMailSender {
   public sentMails: SendMailOptions[] = [];
@@ -53,21 +54,22 @@ describe('AuthController - Flux Magic Link', () => {
     sessionRepo = new InMemoryUserSessionRepository();
     hasher = new BcryptPasswordHasher();
     mailSender = new MockMailSender();
+    const authMailer = new HomeezAuthMailer(mailSender);
     jwtService = new JwtService({ secret: 'test_jwt_secret_key_123456789' });
 
-    const registerUseCase = new RegisterUserUseCase(userRepo, hasher, mailSender);
+    const registerUseCase = new RegisterUserUseCase(userRepo, hasher, authMailer);
     const verifyEmailUseCase = new VerifyEmailUseCase(userRepo);
     const requestEmailVerificationUseCase = new RequestEmailVerificationUseCase(
       userRepo,
-      mailSender,
+      authMailer,
     );
     const loginUseCase = new LoginUserUseCase(userRepo, hasher);
     const refreshUseCase = new RefreshTokenUseCase(userRepo);
-    const requestMagicLinkUseCase = new RequestMagicLinkUseCase(userRepo, mailSender);
+    const requestMagicLinkUseCase = new RequestMagicLinkUseCase(userRepo, authMailer);
     const verifyMagicLinkUseCase = new VerifyMagicLinkUseCase(userRepo);
-    const requestPasswordResetUseCase = new RequestPasswordResetUseCase(userRepo, mailSender);
+    const requestPasswordResetUseCase = new RequestPasswordResetUseCase(userRepo, authMailer);
     const resetPasswordUseCase = new ResetPasswordUseCase(userRepo, hasher);
-    const changePasswordUseCase = new ChangePasswordUseCase(userRepo, hasher, undefined, mailSender);
+    const changePasswordUseCase = new ChangePasswordUseCase(userRepo, hasher, undefined, authMailer);
     const loginWithGoogleUseCase = new LoginWithGoogleUseCase(userRepo, hasher);
     const linkGoogleAccountUseCase = new LinkGoogleAccountUseCase(userRepo);
     const unlinkGoogleAccountUseCase = new UnlinkGoogleAccountUseCase(
@@ -467,5 +469,50 @@ describe('AuthController - Flux Magic Link', () => {
     );
     const meUnlinked = await controller.me({ sub: created!.id });
     expect(meUnlinked.googleLinked).toBe(false);
+  });
+
+  it('devrait permettre la connexion via le code à 6 chiffres du magic link et rendre le lien inutilisable ensuite', async () => {
+    const cookiesSet: Record<string, string> = {};
+    const mockResponse = {
+      cookie: (name: string, val: string) => {
+        cookiesSet[name] = val;
+      },
+      clearCookie: jest.fn(),
+    } as unknown as Response;
+
+    await controller.register({
+      firstName: 'Karen',
+      lastName: 'ESGI',
+      email: 'magiccode@homeez.fr',
+      password: 'StrongP@ssw0rd123!',
+    });
+
+    const verifyEmailMatch = mailSender.sentMails[0].html.match(
+      /token=([a-zA-Z0-9._-]+)/,
+    );
+    await controller.verifyEmail(
+      { token: verifyEmailMatch![1] },
+      mockResponse,
+    );
+
+    await controller.requestMagicLink({ email: 'magiccode@homeez.fr' });
+    expect(mailSender.sentMails).toHaveLength(2);
+
+    const magicHtml = mailSender.sentMails[1].html;
+    const tokenMatch = magicHtml.match(/token=([a-zA-Z0-9._-]+)/);
+    const codeMatch = magicHtml.match(/>[\s\n]*(\d{6})[\s\n]*</);
+    expect(tokenMatch).not.toBeNull();
+    expect(codeMatch).not.toBeNull();
+
+    const loginRes = await controller.verifyMagicLinkCode(
+      { email: 'magiccode@homeez.fr', code: codeMatch![1] },
+      mockResponse,
+    );
+    expect(loginRes.user.email).toBe('magiccode@homeez.fr');
+    expect(cookiesSet['access_token']).toBeDefined();
+
+    await expect(
+      controller.verifyMagicLink({ token: tokenMatch![1] }, mockResponse),
+    ).rejects.toThrow(UnauthorizedException);
   });
 });
