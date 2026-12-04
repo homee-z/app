@@ -66,22 +66,22 @@ function ResetPasswordContent() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-2 mb-6">
-        <h1 className="font-extrabold text-[26px] sm:text-[30px] leading-tight text-ink">
+        <h1 className="font-display font-extrabold text-[26px] sm:text-[30px] leading-tight text-ink">
           Choisissez un nouveau mot de passe
         </h1>
-        <p className="text-[14.5px] text-ink-soft">
-          Définissez un mot de passe robuste et différent de votre mot de passe actuel.
+        <p className="text-[15px] text-ink-soft">
+          Au moins 12 caractères, différents de votre mot de passe actuel.
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div role="alert" className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm">
           {error}
         </div>
       )}
 
       {success && (
-        <div role="status" className="mb-5 p-3.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm">
+        <div role="status" className="mb-5 p-3.5 rounded-xl bg-success-soft border border-success-line text-success-dark text-sm">
           {success}
         </div>
       )}

@@ -17,15 +17,15 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    'w-full font-semibold text-[15px] py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
+    'w-full font-semibold text-[15px] leading-[22px] py-[13px] px-[22px] rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
 
   const variants = {
     primary:
-      'bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-[16px] shadow-sm hover:shadow',
+      'bg-brand hover:bg-brand-dark active:bg-brand-darker text-white font-bold text-[16px]',
     secondary:
-      'bg-surface hover:bg-neutral-50 border-[1.5px] border-border text-text-main',
+      'bg-white hover:bg-surface border-[1.5px] border-line text-ink-strong',
     danger:
-      'bg-danger hover:bg-danger-dark active:bg-danger-darker text-white font-bold text-[16px] shadow-sm hover:shadow',
+      'bg-danger hover:bg-danger-dark active:bg-danger-darker text-white font-bold text-[16px]',
   };
 
   return (

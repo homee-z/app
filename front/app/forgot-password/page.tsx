@@ -38,16 +38,16 @@ export default function ForgotPasswordPage() {
       {!isSent ? (
         <>
           <div className="flex flex-col gap-2 mb-6">
-            <h1 className="font-extrabold text-[28px] sm:text-[30px] leading-tight text-ink">
+            <h1 className="font-display font-extrabold text-[26px] sm:text-[30px] leading-tight text-ink">
               Mot de passe oublié ?
             </h1>
-            <p className="text-[15px] text-ink-soft leading-relaxed">
+            <p className="text-[15px] text-ink-soft leading-[23px]">
               Indiquez votre adresse email, nous vous envoyons un lien pour le réinitialiser.
             </p>
           </div>
 
           {error && (
-            <div role="alert" className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div role="alert" className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm">
               {error}
             </div>
           )}
@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
 
-          <h2 className="font-extrabold text-[26px] text-ink leading-tight mb-2">
+          <h2 className="font-display font-extrabold text-[26px] text-ink leading-tight mb-2">
             Vérifiez votre boîte mail
           </h2>
           <p className="text-[15px] text-ink-soft leading-relaxed mb-6">

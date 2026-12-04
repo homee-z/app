@@ -140,11 +140,11 @@ export default function RegisterPage() {
     >
       {step === 'form' && (
         <>
-          <div className="flex flex-col gap-2 mb-6">
-            <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-ink">
+          <div className="flex flex-col gap-1.5 lg:gap-2 mb-5">
+            <h1 className="font-display font-extrabold text-[26px] lg:text-[32px] leading-[1.2] text-ink">
               Créer un compte
             </h1>
-            <p className="text-[15px] text-ink-soft">
+            <p className="text-[14.5px] lg:text-[15px] leading-[23px] text-ink-soft">
               Quelques secondes suffisent.
             </p>
           </div>
@@ -152,13 +152,13 @@ export default function RegisterPage() {
           {error && (
             <div
               role="alert"
-              className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"
+              className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm"
             >
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-[18px] lg:gap-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Input
                 id="firstName"
@@ -201,24 +201,25 @@ export default function RegisterPage() {
               required
               autoComplete="new-password"
               placeholder="••••••••••••"
+              helperText={!password ? '12 caractères minimum.' : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
 
             <PasswordCriteria value={password} />
 
-            <label className="flex items-start gap-2.5 cursor-pointer select-none mt-1">
+            <label className="flex items-start gap-2.5 cursor-pointer select-none">
               <input
                 type="checkbox"
                 required
                 checked={acceptTerms}
                 onChange={(e) => setAcceptTerms(e.target.checked)}
-                className="mt-0.5 size-5 rounded-md border-[1.5px] border-line text-brand focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand"
+                className="mt-0.5 size-5 rounded-[6px] border-[1.5px] border-ink-faint text-brand focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand"
               />
-              <span className="text-[13.5px] text-ink-strong leading-snug">
+              <span className="text-[14px] text-ink-strong leading-[21px]">
                 J&apos;accepte les{' '}
                 <Link
-                  href="/mentions-legales"
+                  href="/cgu"
                   className="font-bold text-brand-dark hover:underline"
                 >
                   conditions d&apos;utilisation
@@ -234,20 +235,20 @@ export default function RegisterPage() {
               </span>
             </label>
 
-            <Button type="submit" loading={loading} className="mt-2">
+            <Button type="submit" loading={loading}>
               Créer mon compte
             </Button>
           </form>
 
-          <div className="flex items-center gap-3 my-6">
+          <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-line" />
             <span className="text-[13px] text-ink-soft font-normal">ou</span>
             <div className="flex-1 h-px bg-line" />
           </div>
 
-          <GoogleButton label="S'inscrire avec Google" />
+          <GoogleButton label="Continuer avec Google" />
 
-          <p className="mt-8 text-center text-[14.5px] text-ink-soft">
+          <p className="mt-5 text-center text-[14.5px] text-ink-soft">
             Déjà un compte ?{' '}
             <Link
               href="/login"
