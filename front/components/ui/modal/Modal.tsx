@@ -36,7 +36,7 @@ export function Modal({ open, onClose, title, icon, align = "left", children }: 
             aria-modal="true"
             aria-labelledby={titleId}
             onClick={(e) => e.stopPropagation()}
-            className={`flex w-full max-w-110 flex-col gap-4 rounded-3xl bg-white p-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] ${
+            className={`flex w-full max-w-110 flex-col gap-4 rounded-3xl border border-sand-100 bg-white p-7 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] ${
                 centered ? "items-center text-center" : ""
             }`}
         >

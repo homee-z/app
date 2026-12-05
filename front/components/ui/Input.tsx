@@ -1,6 +1,6 @@
 'use client';
 
-import { InputHTMLAttributes, ReactNode, forwardRef } from 'react';
+import { InputHTMLAttributes, ReactNode, forwardRef, useId } from 'react';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -10,13 +10,18 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, rightLabelAction, id, className = '', ...props }, ref) => {
+  ({ label, error, helperText, rightLabelAction, id, className = '', 'aria-describedby': describedBy, ...props }, ref) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const errorId = `${inputId}-error`;
+    const ariaDescribedBy = [describedBy, error ? errorId : undefined].filter(Boolean).join(' ') || undefined;
+
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {(label || rightLabelAction) && (
           <div className="flex items-center justify-between text-[13.5px]">
             {label && (
-              <label htmlFor={id} className="font-semibold text-text-main">
+              <label htmlFor={inputId} className="font-semibold text-ink-900">
                 {label}
               </label>
             )}
@@ -26,16 +31,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <input
           ref={ref}
-          id={id}
-          className={`w-full bg-surface-muted border-[1.5px] rounded-xl px-4 py-3 text-[15px] text-text-main placeholder:text-text-subtle focus:outline-none focus:border-brand focus:bg-surface transition-all ${
-            error ? 'border-red-400' : 'border-border'
+          id={inputId}
+          className={`w-full rounded-[10px] border-[1.5px] bg-sand-50 px-3.5 py-3 text-[14.5px] text-ink-900 placeholder:text-ink-200 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+            error ? 'border-red-500' : 'border-sand-300 focus:border-orange-500'
           } ${className}`}
+          aria-describedby={ariaDescribedBy}
           {...props}
         />
 
-        {error && <span className="text-xs text-red-600 font-medium">{error}</span>}
+        {error && (
+          <span id={errorId} role="alert" className="text-[12.5px] font-medium text-red-500">
+            {error}
+          </span>
+        )}
         {helperText && !error && (
-          <span className="text-[12.5px] text-text-muted">{helperText}</span>
+          <span className="text-[12.5px] text-ink-400">{helperText}</span>
         )}
       </div>
     );

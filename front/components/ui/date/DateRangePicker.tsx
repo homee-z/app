@@ -132,7 +132,7 @@ export function DateRangePicker({
                         aria-expanded={open}
                         aria-describedby={error ? errorId : undefined}
                         onClick={() => (open ? setOpen(false) : openPanel())}
-                        className="flex flex-1 cursor-pointer items-center gap-2 px-3 py-2.5 text-left text-sm disabled:cursor-not-allowed"
+                        className="flex flex-1 cursor-pointer items-center gap-2 px-3.5 py-3 text-left text-[14.5px] disabled:cursor-not-allowed"
                     >
                         <Calendar
                             className={`size-4 ${error ? "text-red-500" : "text-ink-400"}`}
@@ -230,7 +230,7 @@ export function DateRangePicker({
             </div>
 
             {error && (
-                <p id={errorId} className="mt-1.5 text-xs text-red-500">
+                <p id={errorId} className="mt-1.5 text-[12.5px] text-red-500">
                     {error}
                 </p>
             )}

@@ -50,7 +50,7 @@ export function ConfirmDialog({
             ) : null
         }
         >
-        <p className="text-[13.5px] font-normal leading-[20.93px] text-ink-400">{message}</p>
+        <p className="text-[14px] font-normal leading-normal text-ink-400">{message}</p>
         <div className="flex w-full gap-2.5">
             <Button className="flex-1" variant="secondary" onClick={handleCancel} disabled={loading}>
             Annuler

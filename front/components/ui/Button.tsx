@@ -12,12 +12,16 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS: Record<Variant, string> = {
-    primary: "border-transparent bg-orange-500 text-white hover:bg-orange-600",
-    secondary: "border-sand-300 bg-white text-ink-900 hover:bg-sand-50",
-    danger: "border-transparent bg-red-500 text-white hover:bg-red-600",
-    "danger-secondary": "border-red-500 bg-white text-red-500 hover:bg-red-50",
-    "danger-ghost": "border-transparent bg-transparent text-red-500 hover:bg-red-50",
+    // Maquette : pas de bordure sur les boutons pleins, bordure 1.5px sur les boutons contour
+    primary: "bg-orange-500 text-white hover:bg-orange-600",
+    secondary: "border-[1.5px] border-sand-300 bg-white text-ink-800 hover:bg-sand-50",
+    danger: "bg-red-500 text-white hover:bg-red-600",
+    "danger-secondary": "border-[1.5px] border-red-500 bg-white text-red-500 hover:bg-red-50",
+    "danger-ghost": "bg-transparent text-red-500 hover:bg-red-50",
 };
+
+// Le bouton texte « Supprimer » est compact (padding 8/4, 14px) quel que soit l'écran
+const GHOST_SIZE = "px-1 py-2 text-[14px]";
 
 const SIZE = [
     "h-12 px-6 text-[15px]",
@@ -42,7 +46,7 @@ export function Button({
         type={type}
         disabled={disabled || loading}
         aria-busy={loading}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl border font-bold transition-colors ${VARIANTS[variant]} ${SIZE} ${
+        className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-colors ${VARIANTS[variant]} ${variant === "danger-ghost" ? GHOST_SIZE : SIZE} ${
             loading ? "cursor-wait opacity-80" : "cursor-pointer disabled:cursor-not-allowed"
         } ${className}`}
         {...rest}

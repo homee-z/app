@@ -24,7 +24,7 @@ export function SearchInput({
 
     return (
         <div
-            className={`flex h-10 items-center gap-2 rounded-xl px-3.5 ring-[1.5px] ring-inset focus-within:ring-orange-500 ${TONE[tone]} ${
+            className={`flex h-10 items-center gap-2 rounded-[10px] px-3.5 ring-[1.5px] ring-inset focus-within:ring-orange-500 ${TONE[tone]} ${
                 active ? "ring-orange-500" : "ring-sand-300"
             } ${className}`}
         >

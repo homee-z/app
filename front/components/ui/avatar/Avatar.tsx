@@ -47,7 +47,7 @@ export function Avatar({
 
     // Une seule table pour les couleurs, sans classes construites dynamiquement
     const tone = {
-        member: isMe ? "bg-orange-500 text-white" : "bg-sand-100 text-ink-600",
+        member: isMe ? "bg-orange-500 text-white" : "bg-skeleton text-ink-600",
         unassigned: "border border-dashed border-ink-300 bg-white text-ink-400",
         household: "bg-orange-50 text-orange-500",
         pending: "border border-dashed border-ink-300 bg-white text-ink-400",
@@ -59,7 +59,7 @@ export function Avatar({
     return (
         <span
             aria-label={label}
-            className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${SIZE[size]} ${tone} ${stacked ? "ring-2 ring-white" : ""}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full font-display font-extrabold ${SIZE[size]} ${tone} ${stacked ? "ring-2 ring-white" : ""}`}
         >
             {content}
         </span>

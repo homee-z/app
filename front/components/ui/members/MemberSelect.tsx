@@ -54,7 +54,7 @@ export function MemberSelect({ members, value, onChange, currentUserId, label, d
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
-                className={`flex w-full cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] bg-sand-50 px-3 py-2.5 text-sm text-ink-900
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] bg-sand-50 px-3.5 py-3 text-[14.5px] text-ink-900
                 disabled:cursor-not-allowed disabled:bg-sand-100 disabled:text-ink-300
                 ${open ? "border-orange-500" : "border-sand-300"}`}
             >
