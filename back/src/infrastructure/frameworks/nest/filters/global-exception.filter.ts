@@ -5,17 +5,47 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { Request, Response } from 'express';
 import { DomainError } from '../../../../domain/errors/domain.error';
 import { NotFoundError } from '../../../../domain/errors/not-found.error';
 import { ConflictError } from '../../../../domain/errors/conflict.error';
 import { ForbiddenError } from '../../../../domain/errors/forbidden.error';
 
+interface AuthenticatedRequest extends Request {
+  user?: { sub?: string };
+}
+
+function reportServerError(
+  exception: unknown,
+  statusCode: number,
+  request: AuthenticatedRequest | undefined,
+): void {
+  Sentry.withScope((scope) => {
+    scope.setTag('http.status_code', statusCode);
+
+    if (request) {
+      scope.setTag('http.method', request.method);
+      scope.setContext('http_request', {
+        method: request.method,
+        path: request.path ?? request.url,
+      });
+
+      if (request.user?.sub) {
+        scope.setUser({ id: String(request.user.sub) });
+      }
+    }
+
+    Sentry.captureException(exception);
+  });
+}
+
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<AuthenticatedRequest>();
 
     if (exception instanceof NotFoundError) {
       response.status(HttpStatus.NOT_FOUND).json({
@@ -72,8 +102,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           message = res.message;
         }
       }
+
+      if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+        reportServerError(exception, statusCode, request);
+      }
     } else {
       console.error(exception);
+      reportServerError(exception, statusCode, request);
     }
 
     response.status(statusCode).json({

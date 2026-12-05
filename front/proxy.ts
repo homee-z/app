@@ -67,11 +67,21 @@ async function isAccessTokenValid(accessToken: string): Promise<boolean> {
   }
 }
 
+function getOrigin(url?: string): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 function buildCsp(nonce: string): string {
   const isProd = process.env.NODE_ENV === "production";
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
   const wsUrl = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:3001";
   const plausibleEnabled = Boolean(process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN);
+  const sentryOrigin = getOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
 
   return [
     "default-src 'self'",
@@ -83,7 +93,7 @@ function buildCsp(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https: ${apiUrl}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${apiUrl} ${wsUrl}${plausibleEnabled ? " https://plausible.io" : ""}`,
+    `connect-src 'self' ${apiUrl} ${wsUrl}${plausibleEnabled ? " https://plausible.io" : ""}${sentryOrigin ? ` ${sentryOrigin}` : ""}`,
     "worker-src 'self'",
     "manifest-src 'self'",
   ].join("; ");
