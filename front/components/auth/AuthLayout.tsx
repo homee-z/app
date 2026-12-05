@@ -30,8 +30,8 @@ export function AuthLayout({
           href="/"
           className="relative z-10 flex items-center font-extrabold text-[28px] tracking-tight text-white hover:opacity-95 transition-opacity"
         >
-          <span>home</span>
-          <span className="text-white/70">ez</span>
+          <span>Homee</span>
+          <span className="text-white/70">&apos;z</span>
         </Link>
 
         <div className="relative z-10 flex flex-col gap-3 max-w-[380px]">
@@ -47,8 +47,8 @@ export function AuthLayout({
       <main className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 relative">
         <div className="lg:hidden w-full max-w-[420px] mb-8 flex justify-center">
           <Link href="/" className="font-extrabold text-[24px] tracking-tight text-text-main">
-            <span>home</span>
-            <span className="text-brand">ez</span>
+            <span>Homee</span>
+            <span className="text-brand">&apos;z</span>
           </Link>
         </div>
 

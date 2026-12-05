@@ -10,6 +10,7 @@ import { HouseholdOrmEntity } from '../../../repositories/postgres/household.orm
 import { HouseholdPostgresRepository } from '../../../repositories/postgres/household.postgres.repository';
 import { BcryptPasswordHasher } from '../../../services/bcrypt-password-hasher';
 import { LocalAvatarStorage } from '../../../services/local-avatar-storage';
+import { WebPushSender } from '../../../services/web-push-sender';
 import { NotificationPreferencesOrmEntity } from '../../../repositories/postgres/notification-preferences.orm-entity';
 import { NotificationPreferencesPostgresRepository } from '../../../repositories/postgres/notification-preferences.postgres.repository';
 import { PushSubscriptionOrmEntity } from '../../../repositories/postgres/push-subscription.orm-entity';
@@ -36,6 +37,11 @@ import {
   RegisterPushSubscriptionUsecase,
   RemovePushSubscriptionUsecase,
 } from '../../../../application/usecases/users/push-subscription.usecase';
+import { SendPushNotificationUsecase } from '../../../../application/usecases/users/send-push-notification.usecase';
+import {
+  IPushSender,
+  PUSH_SENDER,
+} from '../../../../application/services/push-sender.interface';
 import {
   USER_REPOSITORY,
   UserRepositoryInterface,
@@ -87,6 +93,7 @@ import {
     },
     { provide: HOUSEHOLD_REPOSITORY, useClass: HouseholdPostgresRepository },
     { provide: AVATAR_STORAGE, useClass: LocalAvatarStorage },
+    { provide: PUSH_SENDER, useClass: WebPushSender },
     {
       provide: NOTIFICATION_PREFERENCES_REPOSITORY,
       useClass: NotificationPreferencesPostgresRepository,
@@ -134,6 +141,19 @@ import {
       useFactory: (subs: PushSubscriptionRepositoryInterface) =>
         new RemovePushSubscriptionUsecase(subs),
       inject: [PUSH_SUBSCRIPTION_REPOSITORY],
+    },
+    {
+      provide: SendPushNotificationUsecase,
+      useFactory: (
+        subs: PushSubscriptionRepositoryInterface,
+        prefs: NotificationPreferencesRepositoryInterface,
+        sender: IPushSender,
+      ) => new SendPushNotificationUsecase(subs, prefs, sender),
+      inject: [
+        PUSH_SUBSCRIPTION_REPOSITORY,
+        NOTIFICATION_PREFERENCES_REPOSITORY,
+        PUSH_SENDER,
+      ],
     },
     {
       provide: GetProfileUsecase,
@@ -186,7 +206,9 @@ import {
     UpdateNotificationPreferencesUsecase,
     RegisterPushSubscriptionUsecase,
     RemovePushSubscriptionUsecase,
+    SendPushNotificationUsecase,
     AVATAR_STORAGE,
+    PUSH_SENDER,
     PUSH_SUBSCRIPTION_REPOSITORY,
     NOTIFICATION_PREFERENCES_REPOSITORY,
   ],

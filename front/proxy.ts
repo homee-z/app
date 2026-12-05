@@ -13,7 +13,7 @@ const PROTECTED_PREFIXES = [
   "/foyer",
 ];
 
-const GUEST_ONLY_PATHS = ["/login", "/register"];
+const GUEST_ONLY_PATHS = ["/login", "/register", "/welcome"];
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
@@ -84,6 +84,8 @@ function buildCsp(nonce: string): string {
     `img-src 'self' data: blob: https: ${apiUrl}`,
     "font-src 'self' data:",
     `connect-src 'self' ${apiUrl} ${wsUrl}${plausibleEnabled ? " https://plausible.io" : ""}`,
+    "worker-src 'self'",
+    "manifest-src 'self'",
   ].join("; ");
 }
 
@@ -176,5 +178,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|apple-touch-icon\\.png|icons/|screenshots/).*)",
+  ],
 };
