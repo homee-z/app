@@ -27,12 +27,10 @@ import { RegenerateCodeUsecase } from '../../../../application/usecases/househol
 import { RenameHouseholdUsecase } from '../../../../application/usecases/households/rename-household.usecase';
 import { DeleteHouseholdUsecase } from '../../../../application/usecases/households/delete-household.usecase';
 import { SetDefaultHouseholdUsecase } from '../../../../application/usecases/households/set-default-household.usecase';
-import {
-  CreateHouseholdDto,
-  JoinHouseholdDto,
-  RenameHouseholdDto,
-  UpdateMemberRoleDto,
-} from './household.dto';
+import { CreateHouseholdDto } from './dto/create-household.dto';
+import { JoinHouseholdDto } from './dto/join-household.dto';
+import { RenameHouseholdDto } from './dto/rename-household.dto';
+import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 
 type AuthUser = { sub: string };
 
