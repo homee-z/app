@@ -17,8 +17,6 @@ const NAV_BUTTON =
 const RANGE_EDGE =
     "bg-orange-50 [&>button]:rounded-[10px] [&>button]:bg-orange-500 [&>button]:font-semibold [&>button]:text-white";
 
-// Mobile d'abord (cases qui s'étalent sur toute la largeur),
-// puis tailles fixes à partir de ds-md (desktop)
 const CALENDAR_CLASSES = {
     root: "relative w-full ds-md:mx-auto ds-md:w-fit",
     months: "relative flex w-full gap-7",
