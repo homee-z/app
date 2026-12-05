@@ -13,8 +13,11 @@ import { listShoppingItems, toggleShoppingItemChecked } from "@/lib/api/shopping
 import type { ShoppingList } from "@/types/shopping-list-types";
 import type { ShoppingItem } from "@/types/shopping-item-types";
 import { frenchError } from "@/lib/errors";
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { ProgressBar } from "@/components/ui/loading/ProgressBar";
 
-const card = "rounded-[18px] bg-white p-5 lg:rounded-[20px] lg:p-7";
 
 type Status = "a_faire" | "en_cours" | "terminee";
 
@@ -31,9 +34,9 @@ const STATUS_LABEL: Record<Status, string> = {
 };
 
 const STATUS_BADGE: Record<Status, string> = {
-  a_faire: "bg-[#f1efe9] text-[#8a8577]",
-  en_cours: "bg-[#fbe9df] text-[#c1622a]",
-  terminee: "bg-[#e3f1e6] text-[#2f7a4a]",
+  a_faire: "bg-surface-muted text-ink-faint",
+  en_cours: "bg-brand-blush text-brand",
+  terminee: "bg-success-pale text-success-bright",
 };
 
 export default function CoursesPage() {
@@ -125,32 +128,32 @@ export default function CoursesPage() {
   }, [lists, itemsByList]);
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-[#8a8577]">Chargement…</p>;
+    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
   }
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
+    <div className="min-h-screen bg-surface">
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="font-display text-[21px] font-extrabold text-[#20241b] lg:text-[26px]">
+            <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
               Listes de courses
             </h1>
-            <p className="mt-1 text-[13px] text-[#8a8577]">
+            <p className="mt-1 text-[13px] text-ink-faint">
               {lists.length} liste{lists.length > 1 ? "s" : ""} · {counts.enCours} en cours
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="shrink-0 rounded-[12px] bg-[#c1622a] px-[18px] py-3 text-[13.5px] font-bold text-white hover:bg-[#93481a]"
+            className="shrink-0 rounded-[12px] bg-brand px-[18px] py-3 text-[13.5px] font-bold text-white hover:bg-brand-darker"
           >
             + Nouvelle liste
           </button>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-[12px] border border-[#f0d9d9] bg-white px-4 py-3 text-[13px] text-[#b23a3a]">
+          <p role="alert" className="rounded-[12px] border border-danger-line bg-white px-4 py-3 text-[13px] text-danger">
             {error}
           </p>
         )}
@@ -160,7 +163,7 @@ export default function CoursesPage() {
             type="button"
             onClick={() => setTab("en_cours")}
             className={`rounded-[10px] px-4 py-2 text-[13px] font-bold ${
-              tab === "en_cours" ? "bg-[#20241b] text-white" : "bg-white text-[#8a8577]"
+              tab === "en_cours" ? "bg-ink text-white" : "bg-white text-ink-faint"
             }`}
           >
             En cours {counts.enCours}
@@ -169,7 +172,7 @@ export default function CoursesPage() {
             type="button"
             onClick={() => setTab("terminees")}
             className={`rounded-[10px] px-4 py-2 text-[13px] font-bold ${
-              tab === "terminees" ? "bg-[#20241b] text-white" : "bg-white text-[#8a8577]"
+              tab === "terminees" ? "bg-ink text-white" : "bg-white text-ink-faint"
             }`}
           >
             Terminées {counts.terminees}
@@ -187,29 +190,28 @@ export default function CoursesPage() {
               className="w-full max-w-[420px] rounded-[18px] bg-white p-6"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-[16px] font-extrabold text-[#20241b]">Nouvelle liste</h2>
+              <h2 className="text-[16px] font-extrabold text-ink">Nouvelle liste</h2>
               <form className="mt-4 flex flex-col gap-3" onSubmit={handleCreate}>
-                <input
+                <Input
                   autoFocus
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={100}
                   placeholder="Nom de la liste"
                   aria-label="Nom de la liste"
-                  className="rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                  variant="field"
                 />
                 <div className="flex justify-end gap-3">
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => setShowCreate(false)}
-                    className="text-[13px] font-bold text-[#8a8577]"
+                    variant="link" size="text" className="text-[13px]"
                   >
                     Annuler
-                  </button>
+                  </Button>
                   <button
                     type="submit"
                     disabled={busy === "create" || name.trim().length === 0}
-                    className="rounded-[10px] bg-[#c1622a] px-5 py-2.5 text-[13.5px] font-bold text-white disabled:opacity-50"
+                    className="rounded-[10px] bg-brand px-5 py-2.5 text-[13.5px] font-bold text-white disabled:opacity-50"
                   >
                     {busy === "create" ? "…" : "Créer"}
                   </button>
@@ -220,11 +222,11 @@ export default function CoursesPage() {
         )}
 
         {visibleLists.length === 0 ? (
-          <section className={`${card} flex flex-col items-center gap-3 py-10 text-center`}>
-            <p className="text-[14px] text-[#8a8577]">
+          <Card className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-[14px] text-ink-faint">
               {tab === "terminees" ? "Aucune liste terminée" : "Aucune liste de courses"}
             </p>
-          </section>
+          </Card>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visibleLists.map((list) => {
@@ -237,7 +239,7 @@ export default function CoursesPage() {
               const remaining = total - preview.length;
 
               return (
-                <div key={list.id} className={`${card} flex flex-col gap-3`}>
+                <Card as="div" key={list.id} className="flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-2">
                     {renamingId === list.id ? (
                       <form
@@ -247,18 +249,18 @@ export default function CoursesPage() {
                           void handleRename(list.id);
                         }}
                       >
-                        <input
+                        <Input
                           autoFocus
                           value={renameValue}
                           onChange={(e) => setRenameValue(e.target.value)}
                           maxLength={100}
                           aria-label="Renommer la liste"
-                          className="min-w-0 flex-1 rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3 py-2 text-[13.5px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                          variant="field" fieldSize="sm" className="min-w-0 flex-1 text-[13.5px]"
                         />
                         <button
                           type="submit"
                           disabled={busy === list.id}
-                          className="rounded-[10px] bg-[#c1622a] px-3 py-2 text-[12.5px] font-bold text-white disabled:opacity-50"
+                          className="rounded-[10px] bg-brand px-3 py-2 text-[12.5px] font-bold text-white disabled:opacity-50"
                         >
                           OK
                         </button>
@@ -266,7 +268,7 @@ export default function CoursesPage() {
                     ) : (
                       <Link
                         href={`/courses/${list.id}`}
-                        className="min-w-0 flex-1 truncate text-[15px] font-extrabold text-[#20241b] hover:underline"
+                        className="min-w-0 flex-1 truncate text-[15px] font-extrabold text-ink hover:underline"
                       >
                         {list.name}
                       </Link>
@@ -278,18 +280,13 @@ export default function CoursesPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[12.5px] text-[#8a8577]">
+                  <div className="flex items-center justify-between text-[12.5px] text-ink-faint">
                     <span>
                       {total === 0 ? "Aucun article" : `${checkedCount} sur ${total} articles`}
                     </span>
-                    {total > 0 && <span className="font-bold text-[#20241b]">{percent}%</span>}
+                    {total > 0 && <span className="font-bold text-ink">{percent}%</span>}
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f1efe9]">
-                    <div
-                      className="h-full rounded-full bg-[#c1622a] transition-all"
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
+                  <ProgressBar value={percent} animated label={`Avancement de ${list.name}`} />
 
                   {preview.length > 0 && (
                     <ul className="flex flex-col gap-1.5">
@@ -304,11 +301,11 @@ export default function CoursesPage() {
                                 toggleShoppingItemChecked(household.id, list.id, item.id),
                               )
                             }
-                            className="h-4 w-4 shrink-0 accent-[#c1622a]"
+                            className="h-4 w-4 shrink-0 accent-brand"
                           />
                           <span
                             className={`truncate ${
-                              item.isChecked ? "text-[#8a8577] line-through" : "text-[#20241b]"
+                              item.isChecked ? "text-ink-faint line-through" : "text-ink"
                             }`}
                           >
                             {item.name}
@@ -316,47 +313,44 @@ export default function CoursesPage() {
                         </li>
                       ))}
                       {remaining > 0 && (
-                        <li className="text-[12px] text-[#8a8577]">+ {remaining} autres</li>
+                        <li className="text-[12px] text-ink-faint">+ {remaining} autres</li>
                       )}
                     </ul>
                   )}
 
-                  <div className="mt-1 flex items-center justify-between border-t border-[#e6e2da] pt-3">
-                    <div className="flex items-center gap-1.5 text-[11.5px] text-[#8a8577]">
+                  <div className="mt-1 flex items-center justify-between border-t border-line pt-3">
+                    <div className="flex items-center gap-1.5 text-[11.5px] text-ink-faint">
                       {list.choreId && <span>🔗 Liée à une corvée</span>}
                     </div>
                     <div className="flex items-center gap-3">
-                      <button
-                        type="button"
+                      <Button
                         onClick={() => {
                           setRenamingId(list.id);
                           setRenameValue(list.name);
                         }}
-                        className="text-[12px] font-bold text-[#8a8577]"
+                        variant="link" size="text" className="text-[12px]"
                       >
                         Renommer
-                      </button>
+                      </Button>
                       {confirmDelete === list.id ? (
-                        <button
-                          type="button"
+                        <Button
                           disabled={busy === list.id}
                           onClick={() => run(list.id, () => deleteShoppingList(household.id, list.id))}
-                          className="text-[12px] font-bold text-[#b23a3a]"
+                          variant="link-danger" size="text" className="text-[12px]"
                         >
                           Confirmer
-                        </button>
+                        </Button>
                       ) : (
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => setConfirmDelete(list.id)}
-                          className="text-[12px] font-bold text-[#b23a3a]"
+                          variant="link-danger" size="text" className="text-[12px]"
                         >
                           Supprimer
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
@@ -364,4 +358,4 @@ export default function CoursesPage() {
       </main>
     </div>
   );
-}
+}

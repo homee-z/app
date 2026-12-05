@@ -136,7 +136,7 @@ export function ResourceForm<TInput, TResult = unknown>({
             })}
 
             {formError && (
-                <p role="alert" className="text-sm font-medium text-red-600">
+                <p role="alert" className="text-sm font-medium text-danger-dark">
                     {formError}
                 </p>
             )}

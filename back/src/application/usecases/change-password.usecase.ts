@@ -1,9 +1,8 @@
-import { escapeHtml } from '../../domain/utils/html-escape';
 import { ForbiddenError } from '../../domain/errors/forbidden.error';
 import { IUserRepository } from '../repositories/user.repository.interface';
 import { IPasswordHasher } from '../services/password-hasher.interface';
 import { ITwoFactorService } from '../services/two-factor-service.interface';
-import { IMailSender } from '../services/mail-sender.interface';
+import { IAuthMailer } from '../services/auth-mailer.interface';
 import { validatePasswordPolicy } from '../utils/password-policy';
 import {
   AccountLockedException,
@@ -25,7 +24,7 @@ export class ChangePasswordUseCase {
     private readonly userRepository: IUserRepository,
     private readonly passwordHasher: IPasswordHasher,
     private readonly twoFactorService?: ITwoFactorService,
-    private readonly mailSender?: IMailSender,
+    private readonly authMailer?: IAuthMailer,
   ) {}
 
   public async execute(command: ChangePasswordCommand): Promise<void> {
@@ -93,11 +92,11 @@ export class ChangePasswordUseCase {
     user.updatePassword(passwordHash);
     await this.userRepository.update(user);
 
-    if (this.mailSender) {
-      await this.mailSender.sendMail({
+    if (this.authMailer) {
+      await this.authMailer.sendPasswordChangedAlert({
         to: user.email.getValue(),
-        subject: 'Alerte sécurité : Votre mot de passe a été modifié',
-        html: `<p>Bonjour ${escapeHtml(user.firstName)},</p><p>Votre mot de passe Homee-z a été modifié avec succès depuis vos paramètres de sécurité.</p>`,
+        firstName: user.firstName,
+        source: 'settings',
       });
     }
   }

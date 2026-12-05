@@ -11,7 +11,7 @@ const SIZES = {
 };
 
 const TONES = {
-    brand: "border-sand-300 border-t-orange-500",
+    brand: "border-line border-t-brand",
     current: "border-current/25 border-t-current",
 };
 

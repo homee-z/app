@@ -1,10 +1,10 @@
 const TONE = {
-    category: "bg-sand-100 text-ink-600",
-    todo: "bg-sand-100 text-ink-600",
-    inProgress: "bg-orange-50 text-orange-600",
-    done: "bg-green-50 text-green-500",
-    late: "bg-red-50 text-red-500",
-    soon: "bg-amber-50 text-amber-500",
+    category: "bg-line-soft text-ink-muted",
+    todo: "bg-line-soft text-ink-muted",
+    inProgress: "bg-brand-pale text-brand-darker",
+    done: "bg-success-tint text-success-dark",
+    late: "bg-danger-tint text-danger",
+    soon: "bg-warning-soft text-warning",
 } as const;
 
 type TagBadgeProps = {

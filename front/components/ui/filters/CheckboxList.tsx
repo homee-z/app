@@ -24,8 +24,8 @@ export function CheckboxList({ label, options, selected, onToggle }: CheckboxLis
                 return (
                     <li key={option.value}>
                         <label
-                            className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-sand-50 ${
-                                checked ? "bg-sand-50" : ""
+                            className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-surface ${
+                                checked ? "bg-surface" : ""
                             }`}
                         >
                             <input
@@ -36,18 +36,18 @@ export function CheckboxList({ label, options, selected, onToggle }: CheckboxLis
                             />
                             <span
                                 aria-hidden
-                                className={`flex size-5 shrink-0 items-center justify-center rounded-md text-white ring-[1.5px] ring-inset peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange-500 ${
+                                className={`flex size-5 shrink-0 items-center justify-center rounded-md text-white ring-[1.5px] ring-inset peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${
                                     checked
-                                        ? "bg-orange-500 ring-orange-500"
-                                        : "bg-white ring-sand-300"
+                                        ? "bg-brand ring-brand"
+                                        : "bg-white ring-line"
                                 }`}
                             >
                                 {checked && <Check className="size-3.5" strokeWidth={3} />}
                             </span>
                             {option.leading}
-                            <span className="flex-1 text-ink-900">{option.label}</span>
+                            <span className="flex-1 text-ink">{option.label}</span>
                             {option.count !== undefined && (
-                                <span className="text-ink-600">{option.count}</span>
+                                <span className="text-ink-muted">{option.count}</span>
                             )}
                         </label>
                     </li>

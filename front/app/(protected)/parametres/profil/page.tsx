@@ -7,6 +7,10 @@ import {
   deleteAvatar,
   getNotificationPreferences,
   getProfile,
+  getPushPublicKey,
+  registerPushSubscription,
+  removePushSubscription,
+  sendTestPushNotification,
   updateNotificationPreferences,
   updateProfile,
   uploadAvatar,
@@ -14,6 +18,14 @@ import {
 import { type NotificationPreferences, type UserProfile } from '@/types/user.types';
 import { HouseholdsCard } from './households-card';
 import { UnauthorizedError } from '@/lib/errors';
+import {
+  subscribeDeviceToPush,
+  unsubscribeDeviceFromPush,
+} from '@/lib/pwa/push';
+import { Card, CardTitle } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/Switch';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
@@ -23,11 +35,6 @@ const NOTIFICATION_OPTIONS: { key: keyof NotificationPreferences; label: string 
   { key: 'choreReminders', label: 'Rappels de corvées' },
 ];
 
-const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display font-extrabold text-[15px] text-ink sm:text-base';
-const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
-const field =
-  'w-full rounded-[10px] border border-line bg-surface px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-brand sm:text-[14.5px]';
 
 export default function ProfilPage() {
   const router = useRouter();
@@ -44,6 +51,9 @@ export default function ProfilPage() {
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
   const [prefsError, setPrefsError] = useState<string | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushTesting, setPushTesting] = useState(false);
+  const [pushStatus, setPushStatus] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const fill = (p: UserProfile) => {
@@ -107,16 +117,75 @@ export default function ProfilPage() {
   };
 
   const togglePref = async (key: keyof NotificationPreferences) => {
-    if (!prefs) return;
+    if (!prefs || (key === 'pushEnabled' && pushBusy)) return;
     const previous = prefs;
+    const nextValue = !prefs[key];
     setPrefsError(null);
-    setPrefs({ ...prefs, [key]: !prefs[key] });
+    setPushStatus(null);
+    setPrefs({ ...prefs, [key]: nextValue });
+
     try {
-      setPrefs(await updateNotificationPreferences({ [key]: !previous[key] }));
+      if (key === 'pushEnabled') {
+        setPushBusy(true);
+        if (nextValue) {
+          const { publicKey } = await getPushPublicKey();
+          if (!publicKey) {
+            throw new Error(
+              "Les notifications push ne sont pas encore configurées sur le serveur.",
+            );
+          }
+          const subscription = await subscribeDeviceToPush(publicKey);
+          await registerPushSubscription(subscription);
+          setPushStatus('Notifications push activées sur cet appareil.');
+        } else {
+          const endpoint = await unsubscribeDeviceFromPush();
+          if (endpoint) {
+            await removePushSubscription(endpoint);
+          }
+          setPushStatus('Notifications push désactivées.');
+        }
+      }
+
+      setPrefs(await updateNotificationPreferences({ [key]: nextValue }));
     } catch (err) {
       setPrefs(previous);
       if (err instanceof UnauthorizedError) return handleError(err);
-      setPrefsError("Impossible d'enregistrer ce réglage. Réessayez.");
+      setPrefsError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Impossible d'enregistrer ce réglage. Réessayez.",
+      );
+    } finally {
+      if (key === 'pushEnabled') setPushBusy(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    if (pushTesting) return;
+    setPrefsError(null);
+    setPushStatus(null);
+    setPushTesting(true);
+
+    try {
+      const res = await sendTestPushNotification();
+      if (!res.configured) {
+        setPrefsError(
+          "Les clés VAPID ne sont pas configurées sur le serveur.",
+        );
+      } else if (res.sent === 0) {
+        setPrefsError(
+          "Aucun appareil actif trouvé. Désactivez puis réactivez « Notifications push » sur cet appareil.",
+        );
+      } else {
+        setPushStatus(
+          `Notification test envoyée (${res.sent} appareil${res.sent > 1 ? 's' : ''}).`,
+        );
+      }
+    } catch (err) {
+      if (err instanceof UnauthorizedError) return handleError(err);
+      setPrefsError("Impossible d'envoyer la notification test.");
+    } finally {
+      setPushTesting(false);
     }
   };
 
@@ -189,7 +258,7 @@ export default function ProfilPage() {
           </div>
         )}
 
-        <section className={`${card} flex flex-col gap-3`}>
+        <Card breakpoint="sm" className="flex flex-col gap-3">
           <div className="flex items-center gap-3.5 sm:gap-5">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
               {profile?.avatarUrl ? (
@@ -222,14 +291,13 @@ export default function ProfilPage() {
                 {avatarBusy ? 'Envoi…' : 'Changer la photo'}
               </button>
               {profile?.avatarUrl && (
-                <button
-                  type="button"
+                <Button
                   onClick={onAvatarRemove}
                   disabled={avatarBusy}
-                  className="text-[12.5px] font-bold text-ink-faint underline disabled:opacity-50 sm:text-[13px]"
+                  variant="link" size="text" className="text-[12.5px] underline disabled:opacity-50 sm:text-[13px]"
                 >
                   Retirer
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -238,42 +306,29 @@ export default function ProfilPage() {
               {avatarError}
             </p>
           )}
-        </section>
+        </Card>
 
-        <form onSubmit={handleSubmit} className={`${card} flex flex-col gap-3.5 sm:gap-[18px]`}>
-          <h2 className={cardTitle}>Informations</h2>
+        <Card as="form" breakpoint="sm" onSubmit={handleSubmit} className="flex flex-col gap-3.5 sm:gap-[18px]">
+          <CardTitle breakpoint="sm">Informations</CardTitle>
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="firstName" className={label}>Prénom</label>
-              <input id="firstName" className={field} required maxLength={100}
-                value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="lastName" className={label}>Nom</label>
-              <input id="lastName" className={field} required maxLength={100}
-                value={lastName} onChange={(e) => setLastName(e.target.value)} />
-            </div>
+            <Input variant="compact" id="firstName" label="Prénom" required maxLength={100}
+              value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <Input variant="compact" id="lastName" label="Nom" required maxLength={100}
+              value={lastName} onChange={(e) => setLastName(e.target.value)} />
           </div>
-          <div>
-            <label htmlFor="email" className={label}>Adresse email</label>
-            <input id="email" type="email" className={field} required
-              value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
+          <Input variant="compact" id="email" type="email" label="Adresse email" required
+            value={email} onChange={(e) => setEmail(e.target.value)} />
           {isEmailChanged && (
-            <div>
-              <label htmlFor="currentPassword" className={label}>
-                Mot de passe actuel (requis pour modifier votre email)
-              </label>
-              <input
-                id="currentPassword"
-                type="password"
-                className={field}
-                required
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
+            <Input
+              variant="compact"
+              id="currentPassword"
+              type="password"
+              label="Mot de passe actuel (requis pour modifier votre email)"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
           )}
           <button
             type="submit"
@@ -282,12 +337,12 @@ export default function ProfilPage() {
           >
             {saving ? 'Enregistrement…' : 'Enregistrer'}
           </button>
-        </form>
+        </Card>
 
         {profile && <HouseholdsCard userId={profile.id} />}
 
-        <section className={`${card} space-y-3.5`}>
-          <h2 className={cardTitle}>Notifications</h2>
+        <Card breakpoint="sm" className="space-y-3.5">
+          <CardTitle breakpoint="sm">Notifications</CardTitle>
           {NOTIFICATION_OPTIONS.map(({ key, label }) => {
             const on = Boolean(prefs?.[key]);
             return (
@@ -295,26 +350,38 @@ export default function ProfilPage() {
                 <span id={`pref-${key}`} className="text-[13.5px] text-ink">
                   {label}
                 </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
+                <Switch
+                  checked={on}
                   aria-labelledby={`pref-${key}`}
-                  disabled={!prefs}
-                  onClick={() => togglePref(key)}
-                  className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] transition-colors disabled:opacity-50 ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}
-                >
-                  <span className="size-4 rounded-full bg-white" />
-                </button>
+                  disabled={!prefs || (key === 'pushEnabled' && pushBusy)}
+                  onChange={() => togglePref(key)}
+                />
               </div>
             );
           })}
+          {prefs?.pushEnabled && (
+            <div className="pt-1">
+              <button
+                type="button"
+                disabled={pushTesting || pushBusy}
+                onClick={() => void handleTestPush()}
+                className="rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink-strong transition-colors hover:bg-surface-alt disabled:opacity-50"
+              >
+                {pushTesting ? 'Envoi…' : 'Envoyer une notification test'}
+              </button>
+            </div>
+          )}
+          {pushStatus && (
+            <p role="status" className="text-[13px] text-ink">
+              {pushStatus}
+            </p>
+          )}
           {prefsError && (
             <p role="alert" className="text-[13px] text-danger">
               {prefsError}
             </p>
           )}
-        </section>
+        </Card>
       </main>
     </div>
   );

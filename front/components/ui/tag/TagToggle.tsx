@@ -16,12 +16,12 @@ export function TagToggle({ selected, onToggle, disabled = false, children }: Ta
             onClick={onToggle}
             className={
                 `inline-flex items-center rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold
-                cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500
-                disabled:cursor-not-allowed disabled:border-sand-100 disabled:bg-sand-100 disabled:text-ink-300
+                cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
+                disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-line-soft disabled:text-ink-faint
                 ${
                     selected
-                    ? "border-orange-500 bg-orange-50 text-orange-500"
-                    : "border-sand-300 bg-white text-ink-600 enabled:hover:border-ink-900"
+                    ? "border-brand bg-brand-pale text-brand"
+                    : "border-line bg-white text-ink-muted enabled:hover:border-ink"
                 }`
             }
         >

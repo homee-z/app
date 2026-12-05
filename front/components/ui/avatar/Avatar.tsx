@@ -3,6 +3,7 @@ import { User, Users } from "lucide-react";
 const SIZE = {
     20: "size-5 text-[10px]",
     26: "size-6.5 text-xs",
+    28: "size-7 text-xs",
     34: "size-8.5 text-sm",
     40: "size-10 text-base",
     56: "size-14 text-xl",
@@ -11,6 +12,7 @@ const SIZE = {
 const ICON = {
     20: "size-3",
     26: "size-3.5",
+    28: "size-3.5",
     34: "size-4",
     40: "size-5",
     56: "size-7",
@@ -47,11 +49,11 @@ export function Avatar({
 
     // Une seule table pour les couleurs, sans classes construites dynamiquement
     const tone = {
-        member: isMe ? "bg-orange-500 text-white" : "bg-skeleton text-ink-600",
-        unassigned: "border border-dashed border-ink-300 bg-white text-ink-400",
-        household: "bg-orange-50 text-orange-500",
-        pending: "border border-dashed border-ink-300 bg-white text-ink-400",
-        overflow: "bg-ink-800 text-white",
+        member: isMe ? "bg-brand text-white" : "bg-skeleton text-ink-muted",
+        unassigned: "border border-dashed border-ink-faint bg-white text-ink-soft",
+        household: "bg-brand-pale text-brand",
+        pending: "border border-dashed border-ink-faint bg-white text-ink-soft",
+        overflow: "bg-ink-strong text-white",
     }[variant];
 
     const content = variant === "unassigned" ? <User className={ICON[size]} /> : variant === "household" ? <Users className={ICON[size]} /> : variant === "overflow" ? `+${count}` : initial;

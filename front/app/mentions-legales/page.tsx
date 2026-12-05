@@ -15,7 +15,7 @@ export default function MentionsLegalesPage() {
             href="/"
             className="font-heading text-xl font-extrabold text-ink"
           >
-            home<span className="text-brand">ez</span>
+            Homee<span className="text-brand">&apos;z</span>
           </Link>
           <Link
             href="/"
@@ -35,11 +35,9 @@ export default function MentionsLegalesPage() {
               Éditeur du site
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Le service homeez est édité par [Raison sociale], [forme
-              juridique] au capital de [montant] €, immatriculée au RCS de
-              [ville] sous le numéro [SIRET], dont le siège social est situé
-              [adresse]. Numéro de TVA intracommunautaire : [numéro].
-              Directeur de la publication : [nom].
+              Homee&apos;z est un projet étudiant développé par quatre
+              cofondateurs qui partagent la responsabilité technique,
+              fonctionnelle et éditoriale du service.
             </p>
           </section>
 
@@ -48,8 +46,10 @@ export default function MentionsLegalesPage() {
               Hébergement
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Le site est hébergé par [nom de l&apos;hébergeur], [adresse de
-              l&apos;hébergeur].
+              Le service Homee&apos;z est en cours de déploiement. Il sera
+              hébergé sur un serveur situé en France ou en Union européenne
+              (les coordonnées exactes de l&apos;hébergeur seront ajoutées dès
+              la mise en production).
             </p>
           </section>
 
@@ -58,10 +58,35 @@ export default function MentionsLegalesPage() {
               Propriété intellectuelle
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              L&apos;ensemble des contenus (textes, logos, interfaces)
-              présents sur homeez sont protégés par le droit de la propriété
-              intellectuelle. Toute reproduction sans autorisation préalable
-              est interdite.
+              L&apos;ensemble des contenus (code source, textes, logos, charte
+              graphique, interfaces) présents sur Homee&apos;z est protégé par
+              le droit d&apos;auteur. Toute reproduction ou réutilisation sans
+              autorisation préalable est interdite, dans le respect des
+              licences open source des bibliothèques utilisées.
+            </p>
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="font-heading text-lg font-bold text-ink">
+              Données personnelles et cookies
+            </h2>
+            <p className="text-[14.5px] leading-6 text-muted">
+              Les règles relatives aux données personnelles et aux traceurs sont
+              détaillées dans notre{" "}
+              <Link
+                href="/politique-confidentialite"
+                className="font-semibold text-ink underline"
+              >
+                politique de confidentialité
+              </Link>{" "}
+              et notre{" "}
+              <Link
+                href="/politique-cookies"
+                className="font-semibold text-ink underline"
+              >
+                politique de cookies
+              </Link>
+              .
             </p>
           </section>
 
@@ -70,8 +95,15 @@ export default function MentionsLegalesPage() {
               Contact
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Pour toute question, vous pouvez nous écrire à [email de
-              contact].
+              Pour toute question, vous pouvez écrire à l&apos;équipe
+              Homee&apos;z à{" "}
+              <a
+                href="mailto:contact@home-ez.app"
+                className="font-semibold text-ink underline"
+              >
+                contact@home-ez.app
+              </a>
+              .
             </p>
           </section>
         </div>

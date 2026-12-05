@@ -17,7 +17,7 @@ export function ViewSwitch<T extends string>({
         <div
             role="radiogroup"
             aria-label={label}
-            className={`inline-flex rounded-xl bg-sand-100 p-1 ${className}`}
+            className={`inline-flex rounded-xl bg-line-soft p-1 ${className}`}
         >
             {options.map((option) => {
                 const selected = option.value === value;
@@ -29,10 +29,10 @@ export function ViewSwitch<T extends string>({
                         role="radio"
                         aria-checked={selected}
                         onClick={() => onChange(option.value)}
-                        className={`h-8 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-orange-500 ${
+                        className={`h-8 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-brand ${
                             selected
-                                ? "bg-white text-ink-900 shadow-sm"
-                                : "text-ink-600 hover:text-ink-900"
+                                ? "bg-white text-ink shadow-sm"
+                                : "text-ink-muted hover:text-ink"
                         }`}
                     >
                         {option.label}

@@ -28,13 +28,13 @@ export function MemberChips({
                         disabled={disabled}
                         onClick={() => onChange(m.id)}
                         className={
-                            `inline-flex cursor-pointer items-center gap-2 rounded-full border-[1.5px] py-1 pl-1 pr-3 text-sm font-semibold text-ink-900
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500
-                            disabled:cursor-not-allowed disabled:border-sand-300 disabled:bg-sand-50 disabled:text-ink-300
+                            `inline-flex cursor-pointer items-center gap-2 rounded-full border-[1.5px] py-1 pl-1 pr-3 text-sm font-semibold text-ink
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand
+                            disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-ink-faint
                             ${
                                 selected
-                                ? "border-orange-500 bg-orange-50"
-                                : "border-sand-300 bg-white enabled:hover:border-ink-900"
+                                ? "border-brand bg-brand-pale"
+                                : "border-line bg-white enabled:hover:border-ink"
                             }`
                         }
                     >

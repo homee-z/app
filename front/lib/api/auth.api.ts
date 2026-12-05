@@ -160,6 +160,16 @@ export async function verifyMagicLink(
   });
 }
 
+export async function verifyMagicLinkCode(
+  email: string,
+  code: string,
+): Promise<AuthResponse> {
+  return request<AuthResponse>("/auth/magic-link/verify-code", {
+    method: "POST",
+    body: JSON.stringify({ email, code }),
+  });
+}
+
 export async function verifyEmail(token: string): Promise<AuthResponse> {
   return request<AuthResponse>("/auth/verify-email", {
     method: "POST",
@@ -291,6 +301,7 @@ export const authApi = {
   disableTwoFactor,
   requestMagicLink,
   verifyMagicLink,
+  verifyMagicLinkCode,
   verifyEmail,
   resendVerification,
   forgotPassword,

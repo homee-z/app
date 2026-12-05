@@ -42,6 +42,7 @@ import { ResendVerificationDto } from '../dto/resend-verification.dto';
 import { LoginDto } from '../dto/login.dto';
 import { MagicLinkRequestDto } from '../dto/magic-link-request.dto';
 import { MagicLinkVerifyDto } from '../dto/magic-link-verify.dto';
+import { MagicLinkVerifyCodeDto } from '../dto/magic-link-verify-code.dto';
 import { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import { ResetPasswordDto } from '../dto/reset-password.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
@@ -517,42 +518,75 @@ export class AuthController {
         tokenId: payload.jti,
       });
 
-      const { accessToken, refreshToken } =
-        await this.authSessionService.generateTokens(
-          {
-            id: user.userId,
-            email: user.email,
-            firstName: user.firstName,
-            role: user.role,
-            householdId: null,
-          },
-          request,
-        );
-
-      this.authSessionService.setTokenCookies(
-        response,
-        accessToken,
-        refreshToken,
-      );
-      await this.authSessionService.recordAuditLog(
-        user.userId,
-        'LOGIN_SUCCESS',
-        request,
-      );
-
-      return {
-        message: 'Connexion réussie',
-        user: {
-          id: user.userId,
-          firstName: user.firstName,
-          email: user.email,
-          role: user.role,
-          householdId: null,
-        },
-      };
+      return await this.issueMagicLinkSession(user, response, request);
     } catch {
       throw new UnauthorizedException('Lien de connexion invalide ou expiré');
     }
+  }
+
+  @Post('magic-link/verify-code')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  public async verifyMagicLinkCode(
+    @Body() dto: MagicLinkVerifyCodeDto,
+    @Res({ passthrough: true }) response: Response,
+    @Req() request?: Request,
+  ) {
+    try {
+      const user = await this.verifyMagicLinkUseCase.execute({
+        email: dto.email,
+        code: dto.code,
+      });
+
+      return await this.issueMagicLinkSession(user, response, request);
+    } catch {
+      throw new UnauthorizedException('Code de connexion invalide ou expiré');
+    }
+  }
+
+  private async issueMagicLinkSession(
+    user: {
+      userId: string;
+      email: string;
+      firstName: string;
+      role: string;
+    },
+    response: Response,
+    request?: Request,
+  ) {
+    const { accessToken, refreshToken } =
+      await this.authSessionService.generateTokens(
+        {
+          id: user.userId,
+          email: user.email,
+          firstName: user.firstName,
+          role: user.role,
+          householdId: null,
+        },
+        request,
+      );
+
+    this.authSessionService.setTokenCookies(
+      response,
+      accessToken,
+      refreshToken,
+    );
+    await this.authSessionService.recordAuditLog(
+      user.userId,
+      'LOGIN_SUCCESS',
+      request,
+    );
+
+    return {
+      message: 'Connexion réussie',
+      user: {
+        id: user.userId,
+        firstName: user.firstName,
+        email: user.email,
+        role: user.role,
+        householdId: null,
+      },
+    };
   }
 
   @Post('forgot-password')

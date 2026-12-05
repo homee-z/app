@@ -46,14 +46,14 @@ function CheckboxMenuBody({ open, onClose, title, options, selected, onApply }: 
                 <button
                     type="button"
                     onClick={clear}
-                    className="py-1 text-sm font-semibold text-ink-600 hover:text-ink-900"
+                    className="py-1 text-sm font-semibold text-ink-muted hover:text-ink"
                 >
                     Effacer
                 </button>
                 <button
                     type="button"
                     onClick={apply}
-                    className="py-1 text-sm font-semibold text-orange-600 hover:text-orange-500"
+                    className="py-1 text-sm font-semibold text-brand-darker hover:text-brand"
                 >
                     Appliquer
                 </button>

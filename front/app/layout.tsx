@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import Script from "next/script";
 import CookieBanner from "./_components/cookie-banner";
+import PwaRegister from "./_components/pwa-register";
 import "./globals.css";
 import { NotificationProvider } from "@/components/context/NotificationProvider";
 
@@ -25,10 +26,37 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#c1622a",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
+  applicationName: "Homee'z",
   title: "Homee'z",
   description:
     "Application de gestion de foyer : corvées, courses, calendrier, budget.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Homee'z",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export default async function RootLayout({
@@ -47,6 +75,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col font-sans">
         <NotificationProvider>{children}</NotificationProvider>
         <CookieBanner />
+        <PwaRegister />
         {plausibleDomain && (
           <Script
             defer

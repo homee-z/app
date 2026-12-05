@@ -54,28 +54,28 @@ export function MemberSelect({ members, value, onChange, currentUserId, label, d
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
-                className={`flex w-full cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] bg-sand-50 px-3.5 py-3 text-[14.5px] text-ink-900
-                disabled:cursor-not-allowed disabled:bg-sand-100 disabled:text-ink-300
-                ${open ? "border-orange-500" : "border-sand-300"}`}
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] bg-surface px-3.5 py-3 text-[14.5px] text-ink
+                disabled:cursor-not-allowed disabled:bg-line-soft disabled:text-ink-faint
+                ${open ? "border-brand" : "border-line"}`}
             >
                 {triggerAvatar}
                 <span className="flex-1 text-left">{triggerText}</span>
-                { disabled ? <Lock className="size-4 text-ink-300" /> : <ChevronDown className={`size-4 ${open ? "text-orange-500" : "text-ink-400"}`} /> }
+                { disabled ? <Lock className="size-4 text-ink-faint" /> : <ChevronDown className={`size-4 ${open ? "text-brand" : "text-ink-soft"}`} /> }
             </button>
 
             {open && (
                 <div role="listbox" aria-label={label}
-                    className="absolute inset-x-0 z-10 mt-1.5 rounded-xl border border-sand-300 bg-white p-1.5 shadow-lg">
+                    className="absolute inset-x-0 z-10 mt-1.5 rounded-xl border border-line bg-white p-1.5 shadow-lg">
                     {
                         showSearch && (
-                            <div className="mb-1 flex items-center gap-2 rounded-lg bg-sand-50 px-3 py-2">
-                                <Search className="size-4 text-ink-300" />
+                            <div className="mb-1 flex items-center gap-2 rounded-lg bg-surface px-3 py-2">
+                                <Search className="size-4 text-ink-faint" />
                                 <input
                                     autoFocus
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder="Rechercher un membre"
-                                    className="w-full bg-transparent text-sm outline-none placeholder:text-ink-300"
+                                    className="w-full bg-transparent text-sm outline-none placeholder:text-ink-faint"
                                 />
                             </div>
                         )

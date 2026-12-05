@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-
-const btnOutline =
-  'flex-1 rounded-[12px] border border-line bg-white px-[18px] py-[11px] text-[13px] font-bold text-ink-strong transition-colors hover:bg-surface disabled:opacity-50 lg:text-[13.5px]';
+import { Button } from '@/components/ui/Button';
 
 type Copied = 'code' | 'message' | null;
 
@@ -46,17 +44,17 @@ export function InviteShare({ code, householdName }: { code: string; householdNa
       </span>
       <p className="-mb-1 text-[12px] font-semibold text-ink-faint">Copier :</p>
       <div className="flex gap-2.5">
-        <button type="button" onClick={() => copy('code')} disabled={!code} className={btnOutline}>
+        <Button variant="outline" size="sm" onClick={() => copy('code')} disabled={!code} className="flex-1">
           {copied === 'code' ? 'Copié ✓' : 'Le code'}
-        </button>
-        <button type="button" onClick={() => copy('message')} disabled={!code} className={btnOutline}>
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => copy('message')} disabled={!code} className="flex-1">
           {copied === 'message' ? 'Copié ✓' : 'Le message'}
-        </button>
+        </Button>
       </div>
       {canShare && (
-        <button type="button" onClick={share} disabled={!code} className={btnOutline}>
+        <Button variant="outline" size="sm" onClick={share} disabled={!code} className="flex-1">
           Partager…
-        </button>
+        </Button>
       )}
       {error && (
         <p role="alert" className="text-[13px] text-danger">

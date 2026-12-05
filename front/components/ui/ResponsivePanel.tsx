@@ -38,7 +38,7 @@ export function ResponsivePanel({
         <>
             {/* Fond sombre : mobile seulement */}
             <div
-                className="fixed inset-0 z-40 bg-ink-900/40 ds-md:hidden"
+                className="fixed inset-0 z-40 bg-ink/40 ds-md:hidden"
                 onClick={onClose}
                 aria-hidden="true"
             />
@@ -48,15 +48,15 @@ export function ResponsivePanel({
                 aria-label={title}
                 className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-3xl bg-white shadow-xl
                     ds-md:absolute ds-md:bottom-auto ds-md:top-full ds-md:z-10 ds-md:mt-1.5 ds-md:max-h-none
-                    ds-md:rounded-xl ds-md:border ds-md:border-sand-300 ds-md:p-1.5 ds-md:shadow-lg ${className}`}
+                    ds-md:rounded-xl ds-md:border ds-md:border-line ds-md:p-1.5 ds-md:shadow-lg ${className}`}
             >
                 <div
-                    className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-sand-300 ds-md:hidden"
+                    className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line ds-md:hidden"
                     aria-hidden="true"
                 />
 
                 <div className="flex items-center justify-between px-5 pb-3 pt-4 ds-md:hidden">
-                    <h2 className="text-lg font-bold text-ink-900">{title}</h2>
+                    <h2 className="text-lg font-bold text-ink">{title}</h2>
                     {headerAction}
                 </div>
 

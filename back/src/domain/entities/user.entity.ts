@@ -8,6 +8,39 @@ import {
 export const USER_ROLES = ['admin', 'member', 'guest'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+const MAX_MAGIC_CODE_ATTEMPTS = 5;
+
+type MagicLinkRecord =
+  | { version: 'v1'; tokenHash: string }
+  | {
+      version: 'v2';
+      tokenHash: string;
+      codeHash: string;
+      expiresAtMs: number;
+      attempts: number;
+    };
+
+function parseMagicLinkRecord(stored: string | null): MagicLinkRecord | null {
+  if (!stored) return null;
+  if (!stored.startsWith('v2:')) {
+    return { version: 'v1', tokenHash: stored };
+  }
+  const parts = stored.split(':');
+  if (parts.length !== 5) return null;
+  const expiresAtMs = Number(parts[3]);
+  const attempts = Number(parts[4]);
+  if (!Number.isFinite(expiresAtMs) || !Number.isFinite(attempts)) {
+    return null;
+  }
+  return {
+    version: 'v2',
+    tokenHash: parts[1],
+    codeHash: parts[2],
+    expiresAtMs,
+    attempts,
+  };
+}
+
 function hashTokenId(tokenId: string): string {
   return createHash('sha256').update(tokenId).digest('hex');
 }
@@ -240,18 +273,69 @@ export class User {
     this.updatedAt = new Date();
   }
 
-  public setMagicLinkToken(tokenId: string): void {
-    this.magicLinkTokenHash = hashTokenId(tokenId);
+  public setMagicLinkToken(
+    tokenId: string,
+    code?: string,
+    ttlMinutes = 15,
+  ): void {
+    if (code) {
+      const expiresAtMs = Date.now() + ttlMinutes * 60 * 1000;
+      const tokenHash = hashTokenId(tokenId);
+      const codeHash = hashTokenId(`${this.id}:${code.trim()}`);
+      this.magicLinkTokenHash = `v2:${tokenHash}:${codeHash}:${expiresAtMs}:0`;
+    } else {
+      this.magicLinkTokenHash = hashTokenId(tokenId);
+    }
     this.updatedAt = new Date();
   }
 
   public consumeMagicLinkToken(tokenId: string): boolean {
-    if (!matchesTokenHash(tokenId, this.magicLinkTokenHash)) {
+    const record = parseMagicLinkRecord(this.magicLinkTokenHash);
+    if (!record) return false;
+
+    if (record.version === 'v2' && Date.now() > record.expiresAtMs) {
+      this.magicLinkTokenHash = null;
+      this.updatedAt = new Date();
+      return false;
+    }
+
+    if (!matchesTokenHash(tokenId, record.tokenHash)) {
       return false;
     }
     this.magicLinkTokenHash = null;
     this.updatedAt = new Date();
     return true;
+  }
+
+  public consumeMagicLinkCode(code: string): boolean {
+    const record = parseMagicLinkRecord(this.magicLinkTokenHash);
+    if (!record || record.version !== 'v2') {
+      return false;
+    }
+
+    if (
+      Date.now() > record.expiresAtMs ||
+      record.attempts >= MAX_MAGIC_CODE_ATTEMPTS
+    ) {
+      this.magicLinkTokenHash = null;
+      this.updatedAt = new Date();
+      return false;
+    }
+
+    const normalized = code.trim();
+    if (matchesTokenHash(`${this.id}:${normalized}`, record.codeHash)) {
+      this.magicLinkTokenHash = null;
+      this.updatedAt = new Date();
+      return true;
+    }
+
+    const nextAttempts = record.attempts + 1;
+    this.magicLinkTokenHash =
+      nextAttempts >= MAX_MAGIC_CODE_ATTEMPTS
+        ? null
+        : `v2:${record.tokenHash}:${record.codeHash}:${record.expiresAtMs}:${nextAttempts}`;
+    this.updatedAt = new Date();
+    return false;
   }
 
   public setPasswordResetToken(tokenId: string): void {

@@ -23,17 +23,17 @@ export function TwoFactorStep({
 }: TwoFactorStepProps) {
   return (
     <>
-      <div className="flex flex-col gap-2 mb-7">
-        <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-ink">
+      <div className="flex flex-col gap-1.5 lg:gap-2 mb-6">
+        <h1 className="font-display font-extrabold text-[26px] lg:text-[32px] leading-[1.2] text-ink">
           Double authentification
         </h1>
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-[14.5px] lg:text-[15px] leading-[23px] text-ink-soft">
           Saisissez le code à 6 chiffres généré par votre application d&apos;authentification.
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div role="alert" className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm">
           {error}
         </div>
       )}

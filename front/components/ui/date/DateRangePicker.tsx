@@ -12,30 +12,30 @@ import type { DateRange } from "@/hooks/useFilters";
 import { PRESETS, activePreset, presetRange, type PresetId } from "./preset";
 
 const NAV_BUTTON =
-    "flex size-7 cursor-pointer items-center justify-center rounded-lg text-ink-600 ds-md:border ds-md:border-sand-300 ds-md:hover:border-ink-900";
+    "flex size-7 cursor-pointer items-center justify-center rounded-lg text-ink-muted ds-md:border ds-md:border-line ds-md:hover:border-ink";
 
 const RANGE_EDGE =
-    "bg-orange-50 [&>button]:rounded-[10px] [&>button]:bg-orange-500 [&>button]:font-semibold [&>button]:text-white";
+    "bg-brand-pale [&>button]:rounded-[10px] [&>button]:bg-brand [&>button]:font-semibold [&>button]:text-white";
 
 const CALENDAR_CLASSES = {
     root: "relative w-full ds-md:mx-auto ds-md:w-fit",
     months: "relative flex w-full gap-7",
     month: "w-full space-y-2 ds-md:w-auto",
-    month_caption: "flex h-7 items-center justify-center text-sm font-bold text-ink-900",
+    month_caption: "flex h-7 items-center justify-center text-sm font-bold text-ink",
     caption_label: "capitalize",
     nav: "absolute inset-x-0 top-0 z-10 flex items-center justify-between",
     button_previous: NAV_BUTTON,
     button_next: NAV_BUTTON,
     month_grid: "w-full table-fixed border-collapse ds-md:w-auto ds-md:table-auto",
-    weekday: "h-8 p-0 text-[11px] font-normal text-ink-400 ds-md:w-9",
+    weekday: "h-8 p-0 text-[11px] font-normal text-ink-soft ds-md:w-9",
     day: "h-9 p-0 text-center text-sm ds-md:size-9",
     day_button:
-        "h-9 w-full cursor-pointer rounded-[10px] hover:bg-sand-100 ds-md:size-9",
+        "h-9 w-full cursor-pointer rounded-[10px] hover:bg-line-soft ds-md:size-9",
     range_start: `rounded-l-[10px] ${RANGE_EDGE}`,
     range_end: `rounded-r-[10px] ${RANGE_EDGE}`,
     range_middle:
-        "bg-orange-50 [&>button]:rounded-none [&>button]:font-semibold [&>button]:text-orange-600 [&>button]:hover:bg-orange-50",
-    today: "[&>button]:ring-[1.5px] [&>button]:ring-inset [&>button]:ring-orange-500",
+        "bg-brand-pale [&>button]:rounded-none [&>button]:font-semibold [&>button]:text-brand-darker [&>button]:hover:bg-brand-pale",
+    today: "[&>button]:ring-[1.5px] [&>button]:ring-inset [&>button]:ring-brand",
     disabled: "opacity-30",
 };
 
@@ -111,18 +111,18 @@ export function DateRangePicker({
         ? `${short(parseISO(value.from))} → ${withYear(parseISO(value.to))}`
         : "Choisir des dates";
 
-    let borderTone = "border-sand-300";
-    if (error) borderTone = "border-red-500";
-    else if (open) borderTone = "border-orange-500";
+    let borderTone = "border-line";
+    if (error) borderTone = "border-danger";
+    else if (open) borderTone = "border-brand";
 
     return (
         <div>
             <div ref={rootRef} className="relative">
-                <p className="mb-1.5 text-sm font-semibold text-ink-900">{label}</p>
+                <p className="mb-1.5 text-sm font-semibold text-ink">{label}</p>
 
                 <div
                     className={`flex items-center rounded-[10px] border-[1.5px] ${borderTone} ${
-                        disabled ? "bg-sand-100" : "bg-sand-50"
+                        disabled ? "bg-line-soft" : "bg-surface"
                     }`}
                 >
                     <button
@@ -135,9 +135,9 @@ export function DateRangePicker({
                         className="flex flex-1 cursor-pointer items-center gap-2 px-3.5 py-3 text-left text-[14.5px] disabled:cursor-not-allowed"
                     >
                         <Calendar
-                            className={`size-4 ${error ? "text-red-500" : "text-ink-400"}`}
+                            className={`size-4 ${error ? "text-danger" : "text-ink-soft"}`}
                         />
-                        <span className={value ? "text-ink-900" : "text-ink-300"}>
+                        <span className={value ? "text-ink" : "text-ink-faint"}>
                             {fieldText}
                         </span>
                     </button>
@@ -147,7 +147,7 @@ export function DateRangePicker({
                             type="button"
                             aria-label="Effacer la période"
                             onClick={() => onChange(null)}
-                            className="cursor-pointer px-3 text-ink-400"
+                            className="cursor-pointer px-3 text-ink-soft"
                         >
                             <X className="size-4" />
                         </button>
@@ -166,7 +166,7 @@ export function DateRangePicker({
                     }
                 >
                     <div className="ds-md:flex">
-                        <ul className="hidden w-40 shrink-0 space-y-0.5 border-r border-sand-300 p-2 ds-md:block">
+                        <ul className="hidden w-40 shrink-0 space-y-0.5 border-r border-line p-2 ds-md:block">
                             {PRESETS.map((p) => (
                                 <li key={p.id}>
                                     <button
@@ -174,8 +174,8 @@ export function DateRangePicker({
                                         onClick={() => pick(p.id)}
                                         className={`w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm ${
                                             current === p.id
-                                                ? "bg-orange-50 font-semibold text-orange-600"
-                                                : "text-ink-900 hover:bg-sand-50"
+                                                ? "bg-brand-pale font-semibold text-brand-darker"
+                                                : "text-ink hover:bg-surface"
                                         }`}
                                     >
                                         {p.label}
@@ -193,8 +193,8 @@ export function DateRangePicker({
                                         onClick={() => pick(p.id)}
                                         className={`cursor-pointer rounded-full border-[1.5px] px-3 py-1.5 text-sm font-semibold ${
                                             current === p.id
-                                                ? "border-orange-500 bg-orange-50 text-orange-600"
-                                                : "border-sand-300 bg-white text-ink-900"
+                                                ? "border-brand bg-brand-pale text-brand-darker"
+                                                : "border-line bg-white text-ink"
                                         }`}
                                     >
                                         {p.label}
@@ -209,8 +209,8 @@ export function DateRangePicker({
                                 <DayPicker {...calendarProps} numberOfMonths={2} />
                             </div>
 
-                            <div className="hidden items-center justify-between gap-6 border-t border-sand-300 px-4 py-3 ds-md:flex">
-                                <span className="text-sm font-bold text-ink-900">
+                            <div className="hidden items-center justify-between gap-6 border-t border-line px-4 py-3 ds-md:flex">
+                                <span className="text-sm font-bold text-ink">
                                     {from && to
                                         ? `${short(from)} → ${short(to)} · ${plural(days)}`
                                         : "Choisissez les dates"}
@@ -230,7 +230,7 @@ export function DateRangePicker({
             </div>
 
             {error && (
-                <p id={errorId} className="mt-1.5 text-[12.5px] text-red-500">
+                <p id={errorId} className="mt-1.5 text-[12.5px] text-danger">
                     {error}
                 </p>
             )}

@@ -35,7 +35,7 @@ export function TwoFactorPromptStep({
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-tint text-brand-dark w-fit mb-1">
           Étape recommandée
         </div>
-        <h1 className="font-extrabold text-[26px] sm:text-[30px] leading-tight text-ink">
+        <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] leading-tight text-ink">
           Sécurisez votre compte
         </h1>
         <p className="text-[14.5px] text-ink-soft leading-relaxed">
@@ -46,7 +46,7 @@ export function TwoFactorPromptStep({
       {error && (
         <div
           role="alert"
-          className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"
+          className="p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm"
         >
           {error}
         </div>

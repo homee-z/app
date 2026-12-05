@@ -42,7 +42,7 @@ export function ConfirmDialog({
             icon ? (
             <span
                 className={`flex size-13 items-center justify-center rounded-[26px] ${
-                danger ? "bg-red-50 text-red-500" : "bg-orange-50 text-orange-500"
+                danger ? "bg-danger-tint text-danger" : "bg-brand-pale text-brand"
                 }`}
             >
                 {icon}
@@ -50,7 +50,7 @@ export function ConfirmDialog({
             ) : null
         }
         >
-        <p className="text-[14px] font-normal leading-normal text-ink-400">{message}</p>
+        <p className="text-[14px] font-normal leading-normal text-ink-soft">{message}</p>
         <div className="flex w-full gap-2.5">
             <Button className="flex-1" variant="secondary" onClick={handleCancel} disabled={loading}>
             Annuler

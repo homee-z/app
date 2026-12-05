@@ -15,10 +15,10 @@ type EmptyStateProps = {
 };
 
 const TONES: Record<Tone, string> = {
-    brand: "bg-orange-50 text-orange-500",
-    neutral: "bg-sand-100 text-ink-400",
-    danger: "bg-red-50 text-red-500",
-    success: "bg-green-50 text-green-500",
+    brand: "bg-brand-pale text-brand",
+    neutral: "bg-line-soft text-ink-soft",
+    danger: "bg-danger-tint text-danger",
+    success: "bg-success-tint text-success-dark",
 };
 
 export function EmptyState({
@@ -35,15 +35,15 @@ export function EmptyState({
 
     if (compact) {
         return (
-            <div className={`flex items-center gap-3 rounded-2xl bg-sand-50 p-3.5 ${className}`}>
+            <div className={`flex items-center gap-3 rounded-2xl bg-surface p-3.5 ${className}`}>
                 {icon && (
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink-400">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink-soft">
                         {icon}
                     </span>
                 )}
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-ink-900">{title}</p>
-                    {message && <p className="text-xs text-ink-300">{message}</p>}
+                    <p className="truncate text-sm font-bold text-ink">{title}</p>
+                    {message && <p className="text-xs text-ink-faint">{message}</p>}
                 </div>
                 {shownAction}
             </div>
@@ -57,9 +57,9 @@ export function EmptyState({
                     {icon}
                 </span>
             )}
-            <h2 className="font-display text-[17px] font-extrabold text-ink-900">{title}</h2>
+            <h2 className="font-display text-[17px] font-extrabold text-ink">{title}</h2>
             {message && 
-                <p className="max-w-xs text-sm text-ink-400">{message}</p>
+                <p className="max-w-xs text-sm text-ink-soft">{message}</p>
             }
             {shownAction && 
                 <div className="mt-3">{shownAction}</div>

@@ -24,8 +24,8 @@ export function FilterChip({
         <div
             className={`inline-flex h-[35px] shrink-0 items-center rounded-full whitespace-nowrap ring-[1.5px] ring-inset ${
                 active
-                    ? "bg-orange-50 text-orange-600 ring-orange-500"
-                    : "bg-white text-ink-900 ring-sand-300 hover:ring-ink-900"
+                    ? "bg-brand-pale text-brand-darker ring-brand"
+                    : "bg-white text-ink ring-line hover:ring-ink"
             }`}
         >
             <button
@@ -33,7 +33,7 @@ export function FilterChip({
                 onClick={onClick}
                 aria-haspopup="dialog"
                 aria-expanded={open}
-                className={`flex h-full items-center gap-1.5 rounded-full pl-3.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
+                className={`flex h-full items-center gap-1.5 rounded-full pl-3.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                     showClear ? "pr-1" : "pr-3"
                 }`}
             >
@@ -45,7 +45,7 @@ export function FilterChip({
                     type="button"
                     onClick={onClear}
                     aria-label={`Retirer le filtre ${label}`}
-                    className="mr-2.5 ml-0.5 flex size-5 items-center justify-center rounded-full hover:bg-orange-500/10 focus-visible:outline-2 focus-visible:outline-orange-500"
+                    className="mr-2.5 ml-0.5 flex size-5 items-center justify-center rounded-full hover:bg-brand/10 focus-visible:outline-2 focus-visible:outline-brand"
                 >
                     <X className="size-3.5" />
                 </button>

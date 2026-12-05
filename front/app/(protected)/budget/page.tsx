@@ -12,10 +12,10 @@ import { listMembers } from "@/lib/api/households.api";
 import type { BudgetEntry } from "@/types/budget-entry-types";
 import type { HouseholdMember } from "@/types/household-types";
 import { frenchError } from "@/lib/errors";
-
-const card = "rounded-[18px] bg-white p-5 lg:rounded-[20px] lg:p-7";
-const btnOutline =
-  "rounded-[12px] border border-[#e6e2da] bg-white px-[18px] py-[11px] text-[13px] font-bold text-[#25291f] transition-colors hover:bg-[#faf9f6] disabled:opacity-50 lg:text-[13.5px]";
+import { Button } from "@/components/ui/Button";
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { ProgressBar } from "@/components/ui/loading/ProgressBar";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -24,7 +24,16 @@ const MONTHS = [
   "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
 ];
 
-const DOT_COLORS = ["#c1622a", "#2f7a4a", "#3a5a8a", "#8a5ac1", "#b23a3a", "#8a7a2f", "#2f8a8a"];
+// Variables CSS de globals.css (mêmes valeurs qu'avant)
+const DOT_COLORS = [
+  "var(--brand)",
+  "var(--success-bright)",
+  "var(--chart-blue)",
+  "var(--chart-violet)",
+  "var(--danger)",
+  "var(--chart-olive)",
+  "var(--chart-teal)",
+];
 
 const NO_CATEGORY = "__sans_categorie__";
 
@@ -222,27 +231,26 @@ export default function BudgetPage() {
   }
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-[#8a8577]">Chargement…</p>;
+    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
   }
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
+    <div className="min-h-screen bg-surface">
       <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-[21px] font-extrabold text-[#20241b] lg:text-[26px]">
+          <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
             Budget
           </h1>
-          <button
-            type="button"
+          <Button
             onClick={openCreate}
-            className="rounded-[12px] bg-[#c1622a] px-[18px] py-[11px] text-[13.5px] font-bold text-white hover:bg-[#93481a]"
+            size="compact"
           >
             + Ajouter une dépense
-          </button>
+          </Button>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-[12px] border border-[#f0d9d9] bg-white px-4 py-3 text-[13px] text-[#b23a3a]">
+          <p role="alert" className="rounded-[12px] border border-danger-line bg-white px-4 py-3 text-[13px] text-danger">
             {error}
           </p>
         )}
@@ -251,16 +259,16 @@ export default function BudgetPage() {
           <button
             type="button"
             onClick={() => setCursor((c) => (c.month === 0 ? { year: c.year - 1, month: 11 } : { year: c.year, month: c.month - 1 }))}
-            className="rounded-full border border-[#e6e2da] bg-white px-3 py-1.5 text-[14px] font-bold text-[#20241b] hover:bg-[#faf9f6]"
+            className="rounded-full border border-line bg-white px-3 py-1.5 text-[14px] font-bold text-ink hover:bg-surface"
             aria-label="Mois précédent"
           >
             ←
           </button>
-          <span className="text-[15px] font-extrabold text-[#20241b]">{monthLabel}</span>
+          <span className="text-[15px] font-extrabold text-ink">{monthLabel}</span>
           <button
             type="button"
             onClick={() => setCursor((c) => (c.month === 11 ? { year: c.year + 1, month: 0 } : { year: c.year, month: c.month + 1 }))}
-            className="rounded-full border border-[#e6e2da] bg-white px-3 py-1.5 text-[14px] font-bold text-[#20241b] hover:bg-[#faf9f6]"
+            className="rounded-full border border-line bg-white px-3 py-1.5 text-[14px] font-bold text-ink hover:bg-surface"
             aria-label="Mois suivant"
           >
             →
@@ -269,65 +277,62 @@ export default function BudgetPage() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="flex flex-col gap-5">
-            <section className={card}>
-              <span className="text-[13px] font-semibold text-[#8a8577]">Dépensé en {MONTHS[cursor.month].toLowerCase()}</span>
-              <p className="mt-1 font-display text-[28px] font-extrabold text-[#20241b]">{formatAmount(monthTotal)}</p>
-            </section>
+            <Card>
+              <span className="text-[13px] font-semibold text-ink-faint">Dépensé en {MONTHS[cursor.month].toLowerCase()}</span>
+              <p className="mt-1 font-display text-[28px] font-extrabold text-ink">{formatAmount(monthTotal)}</p>
+            </Card>
 
-            <section className={`${card} flex flex-col gap-3`}>
-              <h2 className="text-[14px] font-extrabold text-[#20241b]">Par catégorie</h2>
+            <Card className="flex flex-col gap-3">
+              <h2 className="text-[14px] font-extrabold text-ink">Par catégorie</h2>
               {byCategory.length === 0 ? (
-                <p className="text-[13px] text-[#8a8577]">Aucune dépense ce mois-ci</p>
+                <p className="text-[13px] text-ink-faint">Aucune dépense ce mois-ci</p>
               ) : (
                 <ul className="flex flex-col gap-3">
                   {byCategory.map((c, i) => (
                     <li key={c.key} className="flex flex-col gap-1">
                       <div className="flex items-center justify-between text-[13px]">
-                        <span className="flex items-center gap-2 font-semibold text-[#20241b]">
+                        <span className="flex items-center gap-2 font-semibold text-ink">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: DOT_COLORS[i % DOT_COLORS.length] }}
                           />
                           {c.label}
                         </span>
-                        <span className="font-bold text-[#20241b]">{formatAmount(c.amount)}</span>
+                        <span className="font-bold text-ink">{formatAmount(c.amount)}</span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f1efe9]">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${monthTotal === 0 ? 0 : Math.round((c.amount / monthTotal) * 100)}%`,
-                            backgroundColor: DOT_COLORS[i % DOT_COLORS.length],
-                          }}
-                        />
-                      </div>
+                      <ProgressBar
+                        value={c.amount}
+                        max={monthTotal}
+                        color={DOT_COLORS[i % DOT_COLORS.length]}
+                        label={`Part de ${c.label} dans le mois`}
+                      />
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </Card>
 
-            <section className={`${card} flex flex-col gap-3`}>
-              <h2 className="text-[14px] font-extrabold text-[#20241b]">Qui a payé</h2>
+            <Card className="flex flex-col gap-3">
+              <h2 className="text-[14px] font-extrabold text-ink">Qui a payé</h2>
               {byMember.length === 0 ? (
-                <p className="text-[13px] text-[#8a8577]">Aucune dépense ce mois-ci</p>
+                <p className="text-[13px] text-ink-faint">Aucune dépense ce mois-ci</p>
               ) : (
                 <ul className="flex flex-col gap-2.5">
                   {byMember.map((m) => (
                     <li key={m.userId} className="flex items-center justify-between text-[13px]">
-                      <span className="font-semibold text-[#20241b]">{m.name}</span>
-                      <span className="font-bold text-[#20241b]">{formatAmount(m.amount)}</span>
+                      <span className="font-semibold text-ink">{m.name}</span>
+                      <span className="font-bold text-ink">{formatAmount(m.amount)}</span>
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </Card>
           </div>
 
-          <section className={`${card} flex flex-col gap-4`}>
+          <Card className="flex flex-col gap-4">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-[14px] font-extrabold text-[#20241b]">Historique</h2>
-              <span className="text-[12.5px] text-[#8a8577]">
+              <h2 className="text-[14px] font-extrabold text-ink">Historique</h2>
+              <span className="text-[12.5px] text-ink-faint">
                 {filteredHistorique.length} dépense{filteredHistorique.length > 1 ? "s" : ""} · {formatAmount(filteredHistorique.reduce((s, e) => s + e.amount, 0))}
               </span>
             </div>
@@ -339,7 +344,7 @@ export default function BudgetPage() {
                   type="button"
                   onClick={() => setCategoryFilter(c.key)}
                   className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${
-                    activeCategoryFilter === c.key ? "bg-[#20241b] text-white" : "bg-[#f1efe9] text-[#8a8577]"                  }`}
+                    activeCategoryFilter === c.key ? "bg-ink text-white" : "bg-surface-muted text-ink-faint"                  }`}
                 >
                   {c.label}
                 </button>
@@ -347,51 +352,48 @@ export default function BudgetPage() {
             </div>
 
             {historiqueGroups.length === 0 ? (
-              <p className="py-6 text-center text-[13.5px] text-[#8a8577]">Aucune dépense pour cette période</p>
+              <p className="py-6 text-center text-[13.5px] text-ink-faint">Aucune dépense pour cette période</p>
             ) : (
               <div className="flex flex-col gap-4">
                 {historiqueGroups.map(([dayKey, dayEntries]) => (
                   <div key={dayKey} className="flex flex-col gap-2">
-                    <p className="text-[11px] font-bold tracking-wide text-[#8a8577]">{dayLabel(dayKey)}</p>
+                    <p className="text-[11px] font-bold tracking-wide text-ink-faint">{dayLabel(dayKey)}</p>
                     <ul className="flex flex-col gap-2">
                       {dayEntries.map((entry) => (
                         <li
                           key={entry.id}
-                          className="flex flex-wrap items-center gap-3 rounded-[12px] bg-[#faf9f6] p-3"
+                          className="flex flex-wrap items-center gap-3 rounded-[12px] bg-surface p-3"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[13.5px] font-bold text-[#20241b]">{entry.label}</p>
-                            <p className="text-[11.5px] text-[#8a8577]">
+                            <p className="truncate text-[13.5px] font-bold text-ink">{entry.label}</p>
+                            <p className="text-[11.5px] text-ink-faint">
                               {memberName(entry.createdById)}
                               {entry.category && ` · ${entry.category}`}
                             </p>
                           </div>
-                          <span className="text-[13.5px] font-bold text-[#20241b]">{formatAmount(entry.amount)}</span>
+                          <span className="text-[13.5px] font-bold text-ink">{formatAmount(entry.amount)}</span>
                           <div className="flex items-center gap-2.5">
-                            <button
-                              type="button"
+                            <Button
                               onClick={() => openEdit(entry)}
-                              className="text-[11.5px] font-bold text-[#8a8577]"
+                              variant="link" size="text" className="text-[11.5px]"
                             >
                               Modifier
-                            </button>
+                            </Button>
                             {confirmDelete === entry.id ? (
-                              <button
-                                type="button"
+                              <Button
                                 disabled={busy === entry.id}
                                 onClick={() => handleDelete(entry.id)}
-                                className="text-[11.5px] font-bold text-[#b23a3a]"
+                                variant="link-danger" size="text" className="text-[11.5px]"
                               >
                                 {busy === entry.id ? "…" : "Confirmer"}
-                              </button>
+                              </Button>
                             ) : (
-                              <button
-                                type="button"
+                              <Button
                                 onClick={() => setConfirmDelete(entry.id)}
-                                className="text-[11.5px] font-bold text-[#b23a3a]"
+                                variant="link-danger" size="text" className="text-[11.5px]"
                               >
                                 Supprimer
-                              </button>
+                              </Button>
                             )}
                           </div>
                         </li>
@@ -401,7 +403,7 @@ export default function BudgetPage() {
                 ))}
               </div>
             )}
-          </section>
+          </Card>
         </div>
       </main>
 
@@ -417,19 +419,19 @@ export default function BudgetPage() {
             onClick={(e) => e.stopPropagation()}
             className="flex w-full max-w-[420px] flex-col gap-4 rounded-[20px] bg-white p-6 shadow-xl"
           >
-            <h2 id="budget-modal-title" className="font-display text-[17px] font-extrabold text-[#20241b]">
+            <h2 id="budget-modal-title" className="font-display text-[17px] font-extrabold text-ink">
               {modal === "create" ? "Ajouter une dépense" : "Modifier la dépense"}
             </h2>
             <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-              <input
+              <Input
                 value={form.label}
                 onChange={(e) => setForm({ ...form, label: e.target.value })}
                 maxLength={200}
                 placeholder="Libellé"
                 aria-label="Libellé"
-                className="rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                variant="field"
               />
-              <input
+              <Input
                 type="number"
                 step="0.01"
                 min="0.01"
@@ -437,34 +439,34 @@ export default function BudgetPage() {
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
                 placeholder="Montant (€)"
                 aria-label="Montant"
-                className="rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                variant="field"
               />
-              <input
+              <Input
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 maxLength={100}
                 placeholder="Catégorie (optionnel)"
                 aria-label="Catégorie"
-                className="rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                variant="field"
               />
-              <input
+              <Input
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
                 aria-label="Date"
-                className="rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                variant="field"
               />
               <div className="flex gap-2.5">
-                <button
+                <Button
                   type="submit"
                   disabled={busy === "submit"}
-                  className="flex-1 rounded-[12px] bg-[#c1622a] py-3 text-[14px] font-bold text-white hover:bg-[#93481a] disabled:opacity-50"
+                  size="form" className="flex-1"
                 >
                   {busy === "submit" ? "…" : "Enregistrer"}
-                </button>
-                <button type="button" onClick={() => setModal(null)} className={btnOutline}>
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setModal(null)}>
                   Annuler
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -472,4 +474,4 @@ export default function BudgetPage() {
       )}
     </div>
   );
-}
+}
