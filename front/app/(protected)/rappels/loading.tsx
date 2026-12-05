@@ -1,5 +1,5 @@
 "use client"
 
-export default function RecetteLoading() {
+export default function RappelsLoading() {
     return <p>Chargement…</p>;
 }
