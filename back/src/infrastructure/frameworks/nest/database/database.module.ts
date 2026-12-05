@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MIGRATIONS } from '../../../database/typeorm-paths';
 
 @Module({
   imports: [
@@ -15,11 +16,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           );
         }
 
+        const isProd = config.get<string>('NODE_ENV') === 'production';
         return {
           type: 'postgres',
           url,
           autoLoadEntities: true,
-          synchronize: config.get<string>('NODE_ENV') !== 'production',
+          synchronize: !isProd,
+          migrations: MIGRATIONS,
+          migrationsRun: isProd,
         };
       },
     }),
