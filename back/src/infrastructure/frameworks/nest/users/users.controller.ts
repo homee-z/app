@@ -22,8 +22,8 @@ import {
   IUserSessionRepository,
   USER_SESSION_REPOSITORY,
 } from '../../../../application/repositories/user-session.repository.interface';
-import { UpdateProfileDto } from './update-profile.dto';
-import { DeleteAccountDto } from './delete-account.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 
 const authCookieOptions = {
   httpOnly: true,

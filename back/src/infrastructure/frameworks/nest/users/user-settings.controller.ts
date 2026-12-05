@@ -25,11 +25,11 @@ import {
   RemovePushSubscriptionUsecase,
 } from '../../../../application/usecases/users/push-subscription.usecase';
 import { SendPushNotificationUsecase } from '../../../../application/usecases/users/send-push-notification.usecase';
-import { UpdateNotificationPreferencesDto } from './notification-preferences.dto';
+import { UpdateNotificationPreferencesDto } from './dto/notification-preferences.dto';
 import {
   RegisterPushSubscriptionDto,
   RemovePushSubscriptionDto,
-} from './push-subscription.dto';
+} from './dto/push-subscription.dto';
 
 const AVATAR_UPLOAD_LIMIT = 5 * 1024 * 1024;
 
