@@ -52,6 +52,7 @@ export class RemindersController {
       title: dto.title,
       remindAt: new Date(dto.remindAt),
       recurrence: dto.recurrence,
+      notifyBeforeMinutes: dto.notifyBeforeMinutes,
       recipientIds: dto.recipientIds,
     });
   }
@@ -71,6 +72,8 @@ export class RemindersController {
       remindAt: dto.remindAt ? new Date(dto.remindAt) : undefined,
       recurrence: dto.recurrence,
       recipientIds: dto.recipientIds,
+      notifyBeforeMinutes: dto.notifyBeforeMinutes,
+      isPaused: dto.isPaused,
       isCompleted: dto.isCompleted,
     });
   }

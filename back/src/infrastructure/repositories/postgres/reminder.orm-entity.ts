@@ -45,6 +45,12 @@ export class ReminderOrmEntity {
   @Column({ name: 'recipient_ids', type: 'uuid', array: true })
   recipientIds: string[];
 
+  @Column({ name: 'notify_before_minutes', type: 'integer', default: 0 })
+  notifyBeforeMinutes: number;
+
+  @Column({ name: 'is_paused', type: 'boolean', default: false })
+  isPaused: boolean;
+
   @Column({ name: 'is_completed', type: 'boolean', default: false })
   isCompleted: boolean;
 

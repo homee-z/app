@@ -75,6 +75,22 @@ describe('DispatchDueRemindersUseCase', () => {
     });
   });
 
+  it('sends early when the reminder asks to be notified ahead', async () => {
+    const early = reminder('early', '2026-12-08T20:00:00Z');
+    early.update({ notifyBeforeMinutes: 60 });
+    await reminders.save(early);
+
+    expect(await useCase.execute()).toEqual({ sent: 1, failed: 0 });
+  });
+
+  it('does not send a paused reminder', async () => {
+    const paused = reminder('paused', '2026-12-08T19:00:00Z');
+    paused.update({ isPaused: true });
+    await reminders.save(paused);
+
+    expect(await useCase.execute()).toEqual({ sent: 0, failed: 0 });
+  });
+
   it('completes a one-time reminder so it is not sent twice', async () => {
     await reminders.save(reminder('once', '2026-12-08T19:00:00Z'));
 

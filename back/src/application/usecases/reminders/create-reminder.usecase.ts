@@ -20,6 +20,7 @@ export interface CreateReminderCommand {
   title: string;
   remindAt: Date;
   recurrence?: ReminderRecurrence;
+  notifyBeforeMinutes?: number;
   // Absent ou vide : le rappel est pour son créateur.
   recipientIds?: string[];
 }
@@ -43,7 +44,7 @@ export class CreateReminderUseCase {
 
     if (command.remindAt.getTime() <= this.now().getTime()) {
       throw new InvalidReminderException(
-        'La date du rappel doit être dans le futur.',
+        'Choisissez une date qui n’est pas encore passée.',
       );
     }
 
@@ -63,6 +64,7 @@ export class CreateReminderUseCase {
       title: command.title,
       remindAt: command.remindAt,
       recurrence: command.recurrence,
+      notifyBeforeMinutes: command.notifyBeforeMinutes,
       recipientIds,
     });
 

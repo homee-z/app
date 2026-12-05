@@ -158,6 +158,20 @@ describe('Reminders use cases', () => {
       ).rejects.toThrow(ForbiddenError);
     });
 
+    it('pauses a reminder and changes its notice', async () => {
+      const { id } = await createAs('alice');
+
+      const result = await update.execute({
+        userId: 'alice',
+        householdId: HOUSEHOLD,
+        reminderId: id,
+        isPaused: true,
+        notifyBeforeMinutes: 60,
+      });
+
+      expect(result).toMatchObject({ isPaused: true, notifyBeforeMinutes: 60 });
+    });
+
     it('refuses a new date in the past', async () => {
       const { id } = await createAs('alice');
 

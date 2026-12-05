@@ -17,6 +17,8 @@ export interface ReminderSummary {
   remindAt: Date;
   recurrence: ReminderRecurrence;
   recipientIds: string[];
+  notifyBeforeMinutes: number;
+  isPaused: boolean;
   isCompleted: boolean;
   lastSentAt: Date | null;
   createdAt: Date;
@@ -31,6 +33,8 @@ export function toReminderSummary(reminder: ReminderEntity): ReminderSummary {
     remindAt: reminder.remindAt,
     recurrence: reminder.recurrence,
     recipientIds: [...reminder.recipientIds],
+    notifyBeforeMinutes: reminder.notifyBeforeMinutes,
+    isPaused: reminder.isPaused,
     isCompleted: reminder.isCompleted,
     lastSentAt: reminder.lastSentAt,
     createdAt: reminder.createdAt,

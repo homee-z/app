@@ -2,12 +2,15 @@ import { DomainError } from '../errors/domain.error';
 
 export const REMINDER_TITLE_MAX = 200;
 export const REMINDER_RECIPIENTS_MAX = 50;
+// « Prévenir … avant » : jusqu'à 4 semaines avant l'échéance.
+export const REMINDER_NOTIFY_BEFORE_MAX = 4 * 7 * 24 * 60;
 
 export const REMINDER_RECURRENCES = [
   'none',
   'daily',
   'weekly',
   'monthly',
+  'yearly',
 ] as const;
 export type ReminderRecurrence = (typeof REMINDER_RECURRENCES)[number];
 
@@ -26,6 +29,8 @@ export interface ReminderProps {
   remindAt: Date;
   recurrence?: ReminderRecurrence;
   recipientIds: string[];
+  notifyBeforeMinutes?: number;
+  isPaused?: boolean;
   isCompleted?: boolean;
   lastSentAt?: Date | null;
   createdAt?: Date;
@@ -36,6 +41,8 @@ export interface UpdateReminderParams {
   remindAt?: Date;
   recurrence?: ReminderRecurrence;
   recipientIds?: string[];
+  notifyBeforeMinutes?: number;
+  isPaused?: boolean;
   isCompleted?: boolean;
 }
 
@@ -47,19 +54,25 @@ export function nextOccurrence(
   const next = new Date(date);
   if (recurrence === 'daily') {
     next.setUTCDate(next.getUTCDate() + 1);
-  } else if (recurrence === 'weekly') {
-    next.setUTCDate(next.getUTCDate() + 7);
-  } else {
-    // Le 31 janvier devient le 28 (ou 29) février, pas le 3 mars.
-    const day = next.getUTCDate();
-    next.setUTCDate(1);
-    next.setUTCMonth(next.getUTCMonth() + 1);
-    const lastDay = new Date(
-      Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
-    ).getUTCDate();
-    next.setUTCDate(Math.min(day, lastDay));
+    return next;
   }
-  return next;
+  if (recurrence === 'weekly') {
+    next.setUTCDate(next.getUTCDate() + 7);
+    return next;
+  }
+  return addMonths(next, recurrence === 'monthly' ? 1 : 12);
+}
+
+// Le 31 janvier devient le 28 (ou 29) février, pas le 3 mars ; le 29 février devient le 28 l'année suivante.
+function addMonths(date: Date, months: number): Date {
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  const lastDay = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return date;
 }
 
 export class ReminderEntity {
@@ -70,6 +83,8 @@ export class ReminderEntity {
   public remindAt: Date;
   public recurrence: ReminderRecurrence;
   public recipientIds: string[];
+  public notifyBeforeMinutes: number;
+  public isPaused: boolean;
   public isCompleted: boolean;
   public lastSentAt: Date | null;
   public readonly createdAt: Date;
@@ -79,6 +94,8 @@ export class ReminderEntity {
     this.validateRemindAt(props.remindAt);
     const recurrence = props.recurrence ?? 'none';
     this.validateRecurrence(recurrence);
+    const notifyBefore = props.notifyBeforeMinutes ?? 0;
+    this.validateNotifyBefore(notifyBefore);
 
     this.id = props.id;
     this.householdId = props.householdId;
@@ -87,12 +104,14 @@ export class ReminderEntity {
     this.remindAt = props.remindAt;
     this.recurrence = recurrence;
     this.recipientIds = this.normalizeRecipients(props.recipientIds);
+    this.notifyBeforeMinutes = notifyBefore;
+    this.isPaused = props.isPaused ?? false;
     this.isCompleted = props.isCompleted ?? false;
     this.lastSentAt = props.lastSentAt ?? null;
     this.createdAt = props.createdAt ?? new Date();
   }
 
-  update(params: UpdateReminderParams): void {
+  update(params: UpdateReminderParams, now: Date = new Date()): void {
     if (params.title !== undefined) {
       this.validateTitle(params.title);
       this.title = params.title.trim();
@@ -110,13 +129,34 @@ export class ReminderEntity {
       // Reprogrammer un rappel le réactive.
       this.isCompleted = false;
     }
+    if (params.notifyBeforeMinutes !== undefined) {
+      this.validateNotifyBefore(params.notifyBeforeMinutes);
+      this.notifyBeforeMinutes = params.notifyBeforeMinutes;
+    }
     if (params.isCompleted !== undefined) {
       this.isCompleted = params.isCompleted;
     }
+    if (params.isPaused !== undefined) {
+      const resumed = this.isPaused && !params.isPaused;
+      this.isPaused = params.isPaused;
+      // Un rappel récurrent remis en route ne rattrape pas les échéances passées pendant la pause.
+      if (resumed && params.remindAt === undefined) this.skipMissed(now);
+    }
+  }
+
+  // Moment où les destinataires sont prévenus : l'échéance moins le délai « Prévenir … avant ».
+  notifyAt(): Date {
+    return new Date(
+      this.remindAt.getTime() - this.notifyBeforeMinutes * 60_000,
+    );
   }
 
   isDue(now: Date): boolean {
-    return !this.isCompleted && this.remindAt.getTime() <= now.getTime();
+    return (
+      !this.isCompleted &&
+      !this.isPaused &&
+      this.notifyAt().getTime() <= now.getTime()
+    );
   }
 
   // Après l'envoi : un rappel unique est terminé, un rappel récurrent passe à la prochaine échéance future
@@ -127,11 +167,15 @@ export class ReminderEntity {
       this.isCompleted = true;
       return;
     }
-    let next = nextOccurrence(this.remindAt, this.recurrence);
-    while (next.getTime() <= now.getTime()) {
-      next = nextOccurrence(next, this.recurrence);
+    this.remindAt = nextOccurrence(this.remindAt, this.recurrence);
+    this.skipMissed(now);
+  }
+
+  private skipMissed(now: Date): void {
+    if (this.recurrence === 'none') return;
+    while (this.notifyAt().getTime() <= now.getTime()) {
+      this.remindAt = nextOccurrence(this.remindAt, this.recurrence);
     }
-    this.remindAt = next;
   }
 
   private validateTitle(title: string): void {
@@ -152,6 +196,18 @@ export class ReminderEntity {
   private validateRecurrence(recurrence: string): void {
     if (!(REMINDER_RECURRENCES as readonly string[]).includes(recurrence)) {
       throw new InvalidReminderException('La répétition est invalide.');
+    }
+  }
+
+  private validateNotifyBefore(minutes: number): void {
+    if (
+      !Number.isInteger(minutes) ||
+      minutes < 0 ||
+      minutes > REMINDER_NOTIFY_BEFORE_MAX
+    ) {
+      throw new InvalidReminderException(
+        'Le délai de prévenance doit être compris entre 0 et 4 semaines.',
+      );
     }
   }
 

@@ -21,6 +21,8 @@ export interface UpdateReminderCommand {
   remindAt?: Date;
   recurrence?: ReminderRecurrence;
   recipientIds?: string[];
+  notifyBeforeMinutes?: number;
+  isPaused?: boolean;
   isCompleted?: boolean;
 }
 
@@ -51,7 +53,7 @@ export class UpdateReminderUseCase {
       command.remindAt.getTime() <= this.now().getTime()
     ) {
       throw new InvalidReminderException(
-        'La date du rappel doit être dans le futur.',
+        'Choisissez une date qui n’est pas encore passée.',
       );
     }
     if (command.recipientIds !== undefined) {
@@ -62,13 +64,18 @@ export class UpdateReminderUseCase {
       );
     }
 
-    reminder.update({
-      title: command.title,
-      remindAt: command.remindAt,
-      recurrence: command.recurrence,
-      recipientIds: command.recipientIds,
-      isCompleted: command.isCompleted,
-    });
+    reminder.update(
+      {
+        title: command.title,
+        remindAt: command.remindAt,
+        recurrence: command.recurrence,
+        recipientIds: command.recipientIds,
+        notifyBeforeMinutes: command.notifyBeforeMinutes,
+        isPaused: command.isPaused,
+        isCompleted: command.isCompleted,
+      },
+      this.now(),
+    );
 
     await this.reminderRepository.update(reminder);
     return toReminderSummary(reminder);

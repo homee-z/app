@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThanOrEqual, Repository } from 'typeorm';
-import { ReminderEntity } from '../../../domain/entities/reminder.entity';
+import { Repository } from 'typeorm';
+import {
+  REMINDER_NOTIFY_BEFORE_MAX,
+  ReminderEntity,
+} from '../../../domain/entities/reminder.entity';
 import { ReminderRepositoryInterface } from '../../../application/repositories/reminder.repository.interface';
 import { ReminderOrmEntity } from './reminder.orm-entity';
 
@@ -31,11 +34,22 @@ export class ReminderPostgresRepository implements ReminderRepositoryInterface {
   }
 
   public async findDue(now: Date, limit: number): Promise<ReminderEntity[]> {
-    const orms = await this.repo.find({
-      where: { isCompleted: false, remindAt: LessThanOrEqual(now) },
-      order: { remindAt: 'ASC' },
-      take: limit,
-    });
+    // Prévenu à remind_at - délai. La première condition borne la recherche pour profiter de l'index.
+    const horizon = new Date(
+      now.getTime() + REMINDER_NOTIFY_BEFORE_MAX * 60_000,
+    );
+    const orms = await this.repo
+      .createQueryBuilder('reminder')
+      .where('reminder.is_completed = false')
+      .andWhere('reminder.is_paused = false')
+      .andWhere('reminder.remind_at <= :horizon', { horizon })
+      .andWhere(
+        "reminder.remind_at - reminder.notify_before_minutes * interval '1 minute' <= :now",
+        { now },
+      )
+      .orderBy('reminder.remind_at', 'ASC')
+      .take(limit)
+      .getMany();
     return orms.map((orm) => this.toDomain(orm));
   }
 
@@ -56,6 +70,8 @@ export class ReminderPostgresRepository implements ReminderRepositoryInterface {
       remindAt: orm.remindAt,
       recurrence: orm.recurrence,
       recipientIds: orm.recipientIds,
+      notifyBeforeMinutes: orm.notifyBeforeMinutes,
+      isPaused: orm.isPaused,
       isCompleted: orm.isCompleted,
       lastSentAt: orm.lastSentAt,
       createdAt: orm.createdAt,
@@ -71,6 +87,8 @@ export class ReminderPostgresRepository implements ReminderRepositoryInterface {
     orm.remindAt = reminder.remindAt;
     orm.recurrence = reminder.recurrence;
     orm.recipientIds = reminder.recipientIds;
+    orm.notifyBeforeMinutes = reminder.notifyBeforeMinutes;
+    orm.isPaused = reminder.isPaused;
     orm.isCompleted = reminder.isCompleted;
     orm.lastSentAt = reminder.lastSentAt;
     return orm;

@@ -10,6 +10,8 @@ const clone = (reminder: ReminderEntity): ReminderEntity =>
     remindAt: new Date(reminder.remindAt),
     recurrence: reminder.recurrence,
     recipientIds: [...reminder.recipientIds],
+    notifyBeforeMinutes: reminder.notifyBeforeMinutes,
+    isPaused: reminder.isPaused,
     isCompleted: reminder.isCompleted,
     lastSentAt: reminder.lastSentAt ? new Date(reminder.lastSentAt) : null,
     createdAt: new Date(reminder.createdAt),

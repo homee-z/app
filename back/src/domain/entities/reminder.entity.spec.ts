@@ -95,6 +95,51 @@ describe('ReminderEntity', () => {
 
     expect(reminder.isCompleted).toBe(false);
   });
+
+  it('notifies ahead of time with notifyBeforeMinutes', () => {
+    const reminder = new ReminderEntity(props({ notifyBeforeMinutes: 60 }));
+
+    expect(reminder.notifyAt()).toEqual(new Date('2026-12-08T18:00:00Z'));
+    expect(reminder.isDue(new Date('2026-12-08T17:59:59Z'))).toBe(false);
+    expect(reminder.isDue(new Date('2026-12-08T18:00:00Z'))).toBe(true);
+  });
+
+  it('rejects a negative or too long notice', () => {
+    expect(
+      () => new ReminderEntity(props({ notifyBeforeMinutes: -1 })),
+    ).toThrow(InvalidReminderException);
+    expect(
+      () => new ReminderEntity(props({ notifyBeforeMinutes: 5 * 7 * 24 * 60 })),
+    ).toThrow(InvalidReminderException);
+  });
+
+  it('moves a recurring reminder until its next notice is in the future', () => {
+    const reminder = new ReminderEntity(
+      props({ recurrence: 'daily', notifyBeforeMinutes: 24 * 60 }),
+    );
+
+    // Prévenu la veille (7 déc. 19 h) pour le 8 : la suivante est le 9, prévenue le 8 à 19 h.
+    reminder.markSent(new Date('2026-12-07T19:00:30Z'));
+
+    expect(reminder.remindAt).toEqual(new Date('2026-12-09T19:00:00Z'));
+  });
+
+  it('is never due while paused', () => {
+    const reminder = new ReminderEntity(props({ isPaused: true }));
+
+    expect(reminder.isDue(new Date('2026-12-10T00:00:00Z'))).toBe(false);
+  });
+
+  it('skips the dates missed during a pause when resumed', () => {
+    const reminder = new ReminderEntity(
+      props({ recurrence: 'weekly', isPaused: true }),
+    );
+
+    reminder.update({ isPaused: false }, new Date('2026-12-20T12:00:00Z'));
+
+    expect(reminder.isPaused).toBe(false);
+    expect(reminder.remindAt).toEqual(new Date('2026-12-22T19:00:00Z'));
+  });
 });
 
 describe('nextOccurrence', () => {
@@ -115,6 +160,15 @@ describe('nextOccurrence', () => {
   it('keeps the last day of the month for short months', () => {
     expect(nextOccurrence(new Date('2027-01-31T08:00:00Z'), 'monthly')).toEqual(
       new Date('2027-02-28T08:00:00Z'),
+    );
+  });
+
+  it('repeats every year, 29 February becoming 28', () => {
+    expect(nextOccurrence(new Date('2026-12-08T19:00:00Z'), 'yearly')).toEqual(
+      new Date('2027-12-08T19:00:00Z'),
+    );
+    expect(nextOccurrence(new Date('2028-02-29T08:00:00Z'), 'yearly')).toEqual(
+      new Date('2029-02-28T08:00:00Z'),
     );
   });
 
