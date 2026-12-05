@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "homeez-cookie-consent";
@@ -25,12 +26,15 @@ function getServerSnapshot() {
 }
 
 export default function CookieBanner() {
+  const pathname = usePathname();
   const shouldShow = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
     getServerSnapshot,
   );
   const [acknowledged, setAcknowledged] = useState(false);
+
+  if (pathname === "/welcome" || pathname === "/offline") return null;
 
   const visible = shouldShow && !acknowledged;
 
@@ -49,8 +53,8 @@ export default function CookieBanner() {
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-4">
       <div className="flex w-full max-w-[640px] flex-col gap-3 rounded-2xl bg-ink px-5 py-4 text-white shadow-[0_8px_24px_rgba(0,0,0,0.2)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[13.5px] leading-5 text-white/90">
-          homeez utilise uniquement des cookies strictement nécessaires au
-          fonctionnement du service (connexion, foyer actif). En savoir plus
+          Homee&apos;z utilise uniquement des cookies strictement nécessaires au
+          fonctionnement et à la sécurité de votre connexion. En savoir plus
           dans notre{" "}
           <Link href="/politique-cookies" className="font-semibold underline">
             politique de cookies

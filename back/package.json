@@ -18,7 +18,10 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/infrastructure/database/data-source.ts -p",
+    "migration:run": "typeorm-ts-node-commonjs migration:run -d src/infrastructure/database/data-source.ts",
+    "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/infrastructure/database/data-source.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.10",
@@ -33,6 +36,7 @@
     "@nestjs/websockets": "^11.2.11",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/qrcode": "^1.5.6",
+    "@types/web-push": "3.6.4",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
@@ -48,7 +52,8 @@
     "rxjs": "^7.8.1",
     "socket.io": "^4.8.4",
     "typeorm": "^1.1.1",
-    "validator": "^13.15.35"
+    "validator": "^13.15.35",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",

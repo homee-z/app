@@ -15,7 +15,7 @@ export default function CguPage() {
             href="/"
             className="font-heading text-xl font-extrabold text-ink"
           >
-            home<span className="text-brand">ez</span>
+            Homee<span className="text-brand">&apos;z</span>
           </Link>
           <Link
             href="/"
@@ -36,11 +36,12 @@ export default function CguPage() {
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
               Les présentes conditions générales d&apos;utilisation (CGU)
-              régissent l&apos;accès et l&apos;utilisation du service homeez,
-              une application permettant à un foyer de gérer collectivement
-              ses corvées, ses listes de courses, son calendrier, son budget
-              et ses échanges. Elles s&apos;appliquent à tout utilisateur
-              créant un compte sur l&apos;application.
+              régissent l&apos;accès et l&apos;utilisation du service
+              Homee&apos;z, une application permettant aux foyers et colocations
+              de gérer collectivement leur calendrier, leurs corvées, leurs
+              listes de courses, leur budget, leurs rappels et leur messagerie
+              familiale. Elles s&apos;appliquent à tout utilisateur créant un
+              compte sur l&apos;application.
             </p>
           </section>
 
@@ -49,7 +50,7 @@ export default function CguPage() {
               2. Acceptation des conditions
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              La création d&apos;un compte sur homeez implique
+              La création d&apos;un compte sur Homee&apos;z implique
               l&apos;acceptation pleine et entière des présentes CGU. Si vous
               n&apos;acceptez pas tout ou partie de ces conditions, vous ne
               devez pas utiliser le service.
@@ -61,11 +62,14 @@ export default function CguPage() {
               3. Accès au service et création de compte
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              L&apos;accès à homeez nécessite la création d&apos;un compte
-              personnel, puis la création ou l&apos;adhésion à un foyer via
-              un code d&apos;invitation. Chaque utilisateur est responsable
-              de la confidentialité de ses identifiants et de l&apos;ensemble
-              des actions effectuées depuis son compte.
+              L&apos;accès à Homee&apos;z nécessite la création d&apos;un compte
+              personnel (par e-mail ou via Google OAuth), puis la création ou
+              l&apos;adhésion à un foyer via un code d&apos;invitation. Pour
+              les utilisateurs mineurs de moins de 15 ans, l&apos;inscription et
+              l&apos;usage doivent se faire avec l&apos;accord d&apos;un
+              représentant légal. Chaque utilisateur est responsable de la
+              confidentialité de ses identifiants et des actions effectuées
+              depuis son compte.
             </p>
           </section>
 
@@ -74,12 +78,12 @@ export default function CguPage() {
               4. Rôles au sein d&apos;un foyer
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Un foyer comprend un ou plusieurs membres, répartis selon
-              trois rôles : administrateur (créateur du foyer, qui peut
-              gérer les membres et les paramètres du foyer), membre (accès
-              complet aux fonctionnalités du foyer) et invité (accès en
-              lecture seule). L&apos;administrateur est responsable de la
-              gestion des membres de son foyer.
+              Un foyer comprend un ou plusieurs membres, répartis selon trois
+              rôles : administrateur (créateur ou gestionnaire du foyer, qui
+              peut gérer les membres et les paramètres du foyer), membre (accès
+              aux fonctionnalités du foyer) et invité (accès limité).
+              L&apos;administrateur est responsable de la gestion des membres de
+              son foyer.
             </p>
           </section>
 
@@ -89,8 +93,8 @@ export default function CguPage() {
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
               L&apos;utilisateur s&apos;engage à fournir des informations
-              exactes lors de son inscription, à ne pas utiliser le service
-              à des fins illicites, et à ne pas porter atteinte au bon
+              exactes lors de son inscription, à ne pas utiliser le service à
+              des fins illicites, et à ne pas porter atteinte au bon
               fonctionnement de l&apos;application ou aux droits des autres
               utilisateurs.
             </p>
@@ -101,11 +105,12 @@ export default function CguPage() {
               6. Propriété intellectuelle
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              L&apos;ensemble des éléments du service (interface, logo,
-              textes, code source) reste la propriété de ses auteurs. Les
-              contenus ajoutés par les utilisateurs (corvées, messages,
-              listes, lignes budgétaires) leur appartiennent et ne sont
-              utilisés par homeez que pour le fonctionnement du service.
+              L&apos;ensemble des éléments du service (interface, logo, textes,
+              code source) reste la propriété de l&apos;équipe Homee&apos;z, dans
+              le respect des licences open source applicables. Les contenus
+              ajoutés par les utilisateurs (corvées, messages, listes, recettes,
+              lignes budgétaires) leur appartiennent et ne sont utilisés par
+              Homee&apos;z que pour le fonctionnement du service.
             </p>
           </section>
 
@@ -114,10 +119,10 @@ export default function CguPage() {
               7. Disponibilité du service
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              homeez est un projet développé dans un cadre académique et
+              Homee&apos;z est un projet développé dans un cadre académique et
               fourni « en l&apos;état », sans garantie de disponibilité
-              continue. Des interruptions, notamment pour maintenance,
-              peuvent survenir sans préavis.
+              continue. Des interruptions, notamment pour maintenance, peuvent
+              survenir sans préavis.
             </p>
           </section>
 
@@ -126,7 +131,7 @@ export default function CguPage() {
               8. Responsabilité
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              homeez ne saurait être tenu responsable des dommages directs
+              Homee&apos;z ne saurait être tenu responsable des dommages directs
               ou indirects résultant de l&apos;utilisation ou de
               l&apos;impossibilité d&apos;utiliser le service, ni du contenu
               publié par les utilisateurs au sein de leur foyer.
@@ -138,16 +143,23 @@ export default function CguPage() {
               9. Données personnelles
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Le traitement des données personnelles est décrit dans notre{" "}
+              Le traitement des données personnelles est détaillé dans notre{" "}
+              <Link
+                href="/politique-confidentialite"
+                className="font-semibold text-ink underline"
+              >
+                politique de confidentialité
+              </Link>{" "}
+              et notre{" "}
               <Link
                 href="/politique-cookies"
                 className="font-semibold text-ink underline"
               >
                 politique de cookies
               </Link>
-              . Conformément au RGPD, chaque utilisateur peut demander
-              l&apos;accès, la rectification ou la suppression de ses
-              données en nous contactant.
+              . Conformément au RGPD, chaque utilisateur peut consulter, modifier
+              ou supprimer ses données directement depuis son compte ou en nous
+              contactant.
             </p>
           </section>
 
@@ -175,8 +187,15 @@ export default function CguPage() {
               12. Contact
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Pour toute question relative aux présentes CGU, vous pouvez
-              nous écrire à [email de contact].
+              Pour toute question relative aux présentes CGU, vous pouvez écrire
+              à l&apos;équipe Homee&apos;z à{" "}
+              <a
+                href="mailto:contact@home-ez.app"
+                className="font-semibold text-ink underline"
+              >
+                contact@home-ez.app
+              </a>
+              .
             </p>
           </section>
         </div>

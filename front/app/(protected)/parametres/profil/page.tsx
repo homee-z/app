@@ -7,6 +7,10 @@ import {
   deleteAvatar,
   getNotificationPreferences,
   getProfile,
+  getPushPublicKey,
+  registerPushSubscription,
+  removePushSubscription,
+  sendTestPushNotification,
   updateNotificationPreferences,
   updateProfile,
   uploadAvatar,
@@ -14,6 +18,10 @@ import {
 import { type NotificationPreferences, type UserProfile } from '@/types/user.types';
 import { HouseholdsCard } from './households-card';
 import { UnauthorizedError } from '@/lib/errors';
+import {
+  subscribeDeviceToPush,
+  unsubscribeDeviceFromPush,
+} from '@/lib/pwa/push';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
@@ -44,6 +52,9 @@ export default function ProfilPage() {
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
   const [prefsError, setPrefsError] = useState<string | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushTesting, setPushTesting] = useState(false);
+  const [pushStatus, setPushStatus] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const fill = (p: UserProfile) => {
@@ -107,16 +118,75 @@ export default function ProfilPage() {
   };
 
   const togglePref = async (key: keyof NotificationPreferences) => {
-    if (!prefs) return;
+    if (!prefs || (key === 'pushEnabled' && pushBusy)) return;
     const previous = prefs;
+    const nextValue = !prefs[key];
     setPrefsError(null);
-    setPrefs({ ...prefs, [key]: !prefs[key] });
+    setPushStatus(null);
+    setPrefs({ ...prefs, [key]: nextValue });
+
     try {
-      setPrefs(await updateNotificationPreferences({ [key]: !previous[key] }));
+      if (key === 'pushEnabled') {
+        setPushBusy(true);
+        if (nextValue) {
+          const { publicKey } = await getPushPublicKey();
+          if (!publicKey) {
+            throw new Error(
+              "Les notifications push ne sont pas encore configurées sur le serveur.",
+            );
+          }
+          const subscription = await subscribeDeviceToPush(publicKey);
+          await registerPushSubscription(subscription);
+          setPushStatus('Notifications push activées sur cet appareil.');
+        } else {
+          const endpoint = await unsubscribeDeviceFromPush();
+          if (endpoint) {
+            await removePushSubscription(endpoint);
+          }
+          setPushStatus('Notifications push désactivées.');
+        }
+      }
+
+      setPrefs(await updateNotificationPreferences({ [key]: nextValue }));
     } catch (err) {
       setPrefs(previous);
       if (err instanceof UnauthorizedError) return handleError(err);
-      setPrefsError("Impossible d'enregistrer ce réglage. Réessayez.");
+      setPrefsError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Impossible d'enregistrer ce réglage. Réessayez.",
+      );
+    } finally {
+      if (key === 'pushEnabled') setPushBusy(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    if (pushTesting) return;
+    setPrefsError(null);
+    setPushStatus(null);
+    setPushTesting(true);
+
+    try {
+      const res = await sendTestPushNotification();
+      if (!res.configured) {
+        setPrefsError(
+          "Les clés VAPID ne sont pas configurées sur le serveur.",
+        );
+      } else if (res.sent === 0) {
+        setPrefsError(
+          "Aucun appareil actif trouvé. Désactivez puis réactivez « Notifications push » sur cet appareil.",
+        );
+      } else {
+        setPushStatus(
+          `Notification test envoyée (${res.sent} appareil${res.sent > 1 ? 's' : ''}).`,
+        );
+      }
+    } catch (err) {
+      if (err instanceof UnauthorizedError) return handleError(err);
+      setPrefsError("Impossible d'envoyer la notification test.");
+    } finally {
+      setPushTesting(false);
     }
   };
 
@@ -300,7 +370,7 @@ export default function ProfilPage() {
                   role="switch"
                   aria-checked={on}
                   aria-labelledby={`pref-${key}`}
-                  disabled={!prefs}
+                  disabled={!prefs || (key === 'pushEnabled' && pushBusy)}
                   onClick={() => togglePref(key)}
                   className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] transition-colors disabled:opacity-50 ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}
                 >
@@ -309,6 +379,23 @@ export default function ProfilPage() {
               </div>
             );
           })}
+          {prefs?.pushEnabled && (
+            <div className="pt-1">
+              <button
+                type="button"
+                disabled={pushTesting || pushBusy}
+                onClick={() => void handleTestPush()}
+                className="rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink-strong transition-colors hover:bg-surface-alt disabled:opacity-50"
+              >
+                {pushTesting ? 'Envoi…' : 'Envoyer une notification test'}
+              </button>
+            </div>
+          )}
+          {pushStatus && (
+            <p role="status" className="text-[13px] text-ink">
+              {pushStatus}
+            </p>
+          )}
           {prefsError && (
             <p role="alert" className="text-[13px] text-danger">
               {prefsError}

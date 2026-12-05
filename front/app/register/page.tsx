@@ -226,7 +226,7 @@ export default function RegisterPage() {
                 </Link>{' '}
                 et la{' '}
                 <Link
-                  href="/mentions-legales"
+                  href="/politique-confidentialite"
                   className="font-bold text-brand-dark hover:underline"
                 >
                   politique de confidentialité

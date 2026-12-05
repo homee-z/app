@@ -15,7 +15,7 @@ export default function PolitiqueCookiesPage() {
             href="/"
             className="font-heading text-xl font-extrabold text-ink"
           >
-            home<span className="text-brand">ez</span>
+            Homee<span className="text-brand">&apos;z</span>
           </Link>
           <Link
             href="/"
@@ -35,37 +35,45 @@ export default function PolitiqueCookiesPage() {
               Qu&apos;est-ce qu&apos;un cookie ?
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Un cookie est un petit fichier déposé sur votre appareil lors
-              de votre navigation. Il permet notamment de vous reconnaître
-              d&apos;une page à l&apos;autre et de conserver certaines
-              informations entre vos visites.
+              Un cookie est un petit fichier déposé sur votre appareil lors de
+              votre navigation. Il permet notamment de maintenir votre session
+              ouverte et de sécuriser vos échanges entre les pages de
+              l&apos;application.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="font-heading text-lg font-bold text-ink">
-              Les cookies utilisés par homeez
+              Les cookies et traceurs utilisés par Homee&apos;z
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              homeez utilise uniquement des cookies strictement nécessaires
-              au fonctionnement du service, qui ne requièrent pas votre
-              consentement préalable :
+              Homee&apos;z utilise uniquement des traceurs strictement
+              nécessaires au fonctionnement et à la sécurité du service, qui ne
+              requièrent pas de consentement préalable :
             </p>
             <ul className="list-disc pl-5 text-[14.5px] leading-6 text-muted">
               <li>
-                un cookie d&apos;authentification, qui vous maintient
-                connecté entre deux visites ;
+                <strong>Cookies de session et d&apos;authentification</strong> :
+                indispensables pour identifier votre session, sécuriser vos
+                échanges et maintenir votre connexion active sans avoir à vous
+                reconnecter à chaque page ;
               </li>
               <li>
-                un cookie indiquant le foyer actif, pour vous présenter les
-                bonnes données dès votre arrivée sur l&apos;application.
+                <strong>Cookies temporaires de sécurité</strong> : utilisés
+                uniquement pendant quelques minutes le temps de finaliser une
+                vérification en deux étapes ou une connexion via Google ;
+              </li>
+              <li>
+                <strong>Préférence d&apos;affichage locale</strong> : mémorise
+                uniquement le fait que vous avez fermé le bandeau
+                d&apos;information sur les cookies.
               </li>
             </ul>
             <p className="text-[14.5px] leading-6 text-muted">
-              Aucun cookie de mesure d&apos;audience ou publicitaire
-              n&apos;est déposé à ce jour. Si un outil d&apos;analyse
-              d&apos;audience respectueux de la vie privée venait à être mis
-              en place, cette page serait mise à jour en conséquence.
+              Aucun cookie publicitaire ou de pistage n&apos;est déposé. Pour
+              la mesure d&apos;audience technique éventuelle, Homee&apos;z
+              intègre Plausible Analytics, configuré sans dépôt de cookies
+              conformément aux recommandations de la CNIL.
             </p>
           </section>
 
@@ -74,10 +82,10 @@ export default function PolitiqueCookiesPage() {
               Durée de conservation
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Le cookie d&apos;authentification est conservé pour la durée
-              de votre session, renouvelée automatiquement tant que vous
-              restez actif. Le cookie de foyer actif est conservé jusqu&apos;à
-              votre déconnexion ou votre changement de foyer.
+              Les cookies de session restent actifs jusqu&apos;à 7 jours maximum
+              (ou sont supprimés dès que vous vous déconnectez). Les cookies
+              temporaires liés à une vérification en cours expirent
+              automatiquement au bout de quelques minutes.
             </p>
           </section>
 
@@ -86,12 +94,20 @@ export default function PolitiqueCookiesPage() {
               Gestion des cookies
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Ces cookies étant strictement nécessaires au fonctionnement du
-              service, ils ne peuvent pas être désactivés depuis
-              l&apos;application : les désactiver depuis votre navigateur
-              vous empêchera de rester connecté. Vous pouvez à tout moment
-              supprimer les cookies déjà déposés depuis les paramètres de
-              votre navigateur.
+              Ces cookies étant indispensables à l&apos;authentification et à la
+              sécurité du compte, ils ne peuvent pas être désactivés depuis
+              l&apos;application : les bloquer dans votre navigateur vous
+              empêchera de rester connecté. Vous pouvez à tout moment vous
+              déconnecter ou supprimer ces cookies depuis les paramètres de
+              votre navigateur. Pour en savoir plus sur vos données, consultez
+              notre{" "}
+              <Link
+                href="/politique-confidentialite"
+                className="font-semibold text-ink underline"
+              >
+                politique de confidentialité
+              </Link>
+              .
             </p>
           </section>
 
@@ -100,8 +116,15 @@ export default function PolitiqueCookiesPage() {
               Contact
             </h2>
             <p className="text-[14.5px] leading-6 text-muted">
-              Pour toute question relative à cette politique, vous pouvez
-              nous écrire à [email de contact].
+              Pour toute question relative à cette politique, vous pouvez écrire
+              à{" "}
+              <a
+                href="mailto:contact@home-ez.app"
+                className="font-semibold text-ink underline"
+              >
+                contact@home-ez.app
+              </a>
+              .
             </p>
           </section>
         </div>
