@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "homeez-cookie-consent";
@@ -25,12 +26,15 @@ function getServerSnapshot() {
 }
 
 export default function CookieBanner() {
+  const pathname = usePathname();
   const shouldShow = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
     getServerSnapshot,
   );
   const [acknowledged, setAcknowledged] = useState(false);
+
+  if (pathname === "/welcome" || pathname === "/offline") return null;
 
   const visible = shouldShow && !acknowledged;
 
