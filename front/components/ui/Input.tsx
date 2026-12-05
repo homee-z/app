@@ -16,7 +16,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {(label || rightLabelAction) && (
           <div className="flex items-center justify-between text-[13.5px]">
             {label && (
-              <label htmlFor={id} className="font-semibold text-text-main">
+              <label htmlFor={id} className="font-semibold text-ink-strong">
                 {label}
               </label>
             )}
@@ -27,15 +27,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           id={id}
-          className={`w-full bg-surface-muted border-[1.5px] rounded-xl px-4 py-3 text-[15px] text-text-main placeholder:text-text-subtle focus:outline-none focus:border-brand focus:bg-surface transition-all ${
-            error ? 'border-red-400' : 'border-border'
+          className={`w-full bg-surface border-[1.5px] rounded-xl px-4 py-[13px] text-[15px] leading-[22px] text-ink-strong placeholder:text-ink-faint focus:outline-none focus:border-brand focus:bg-white transition-all ${
+            error ? 'border-danger' : 'border-line'
           } ${className}`}
           {...props}
         />
 
-        {error && <span className="text-xs text-red-600 font-medium">{error}</span>}
+        {error && <span className="text-xs text-danger font-medium">{error}</span>}
         {helperText && !error && (
-          <span className="text-[12.5px] text-text-muted">{helperText}</span>
+          <span className="text-[12.5px] text-ink-soft">{helperText}</span>
         )}
       </div>
     );

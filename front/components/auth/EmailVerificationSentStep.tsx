@@ -18,7 +18,18 @@ export function EmailVerificationSentStep({
 }: EmailVerificationSentStepProps) {
   return (
     <div className="flex flex-col items-center text-center gap-4">
-      <h1 className="font-extrabold text-[26px] sm:text-[28px] text-ink leading-tight">
+      <div className="relative size-[104px] flex items-center justify-center mb-1">
+        <div
+          className="absolute inset-0 bg-brand-tint rounded-tl-[33px] rounded-tr-[80px] rounded-bl-[81px] rounded-br-[31px]"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 size-11 bg-white border-2 border-brand rounded-md flex items-center justify-center">
+          <svg className="size-5 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+      </div>
+      <h1 className="font-display font-extrabold text-[24px] sm:text-[28px] text-ink leading-tight">
         Confirmez votre adresse email
       </h1>
       <p className="text-[15px] text-ink-soft leading-relaxed">

@@ -38,18 +38,18 @@ export function PasswordCriteria({ value }: PasswordCriteriaProps) {
   ];
 
   return (
-    <div className="p-3 bg-surface-muted rounded-xl border border-border text-[12.5px] flex flex-col gap-1.5">
-      <p className="font-semibold text-text-main mb-0.5">Exigences de sécurité :</p>
+    <div className="p-3 bg-surface rounded-xl border border-line text-[12.5px] flex flex-col gap-1.5">
+      <p className="font-semibold text-ink-strong mb-0.5">Exigences de sécurité :</p>
       {criteria.map((item, idx) => (
         <div key={idx} className="flex items-center gap-2">
           <span
             className={
-              item.valid ? 'text-green-600 font-bold' : 'text-neutral-400'
+              item.valid ? 'text-success font-bold' : 'text-ink-faint'
             }
           >
             {item.valid ? '✓' : '○'}
           </span>
-          <span className={item.valid ? 'text-text-main' : 'text-text-muted'}>
+          <span className={item.valid ? 'text-ink-strong' : 'text-ink-soft'}>
             {item.label}
           </span>
         </div>

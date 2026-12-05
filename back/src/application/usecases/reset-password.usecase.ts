@@ -1,8 +1,7 @@
 import { Email } from '../../domain/value-objects/email.value-object';
-import { escapeHtml } from '../../domain/utils/html-escape';
 import { IUserRepository } from '../repositories/user.repository.interface';
 import { IPasswordHasher } from '../services/password-hasher.interface';
-import { IMailSender } from '../services/mail-sender.interface';
+import { IAuthMailer } from '../services/auth-mailer.interface';
 import { validatePasswordPolicy } from '../utils/password-policy';
 import {
   InvalidOrExpiredTokenException,
@@ -20,7 +19,7 @@ export class ResetPasswordUseCase {
   constructor(
     private readonly userRepository: IUserRepository,
     private readonly passwordHasher: IPasswordHasher,
-    private readonly mailSender?: IMailSender,
+    private readonly authMailer?: IAuthMailer,
   ) {}
 
   public async execute(
@@ -53,11 +52,11 @@ export class ResetPasswordUseCase {
 
     await this.userRepository.update(user);
 
-    if (this.mailSender) {
-      await this.mailSender.sendMail({
+    if (this.authMailer) {
+      await this.authMailer.sendPasswordChangedAlert({
         to: user.email.getValue(),
-        subject: 'Alerte sécurité : Votre mot de passe a été modifié',
-        html: `<p>Bonjour ${escapeHtml(user.firstName)},</p><p>Votre mot de passe Homee-z a été modifié avec succès.</p>`,
+        firstName: user.firstName,
+        source: 'reset',
       });
     }
 

@@ -119,5 +119,61 @@ describe('VerifyMagicLinkUseCase', () => {
       }),
     ).rejects.toThrow(AccountLockedException);
   });
+
+  it('devrait valider la connexion avec un code à 6 chiffres et invalider le lien magique', async () => {
+    const user = new User({
+      id: 'usr-code',
+      email: new Email('code@homeez.fr'),
+      passwordHash: 'hashed_pwd',
+      firstName: 'Karen',
+      lastName: 'ESGI',
+      role: 'member',
+      isVerified: true,
+      twoFactorEnabled: false,
+      failedLoginAttempts: 2,
+    });
+    user.setMagicLinkToken('magic-token-code', '482910');
+    await userRepository.save(user);
+
+    const result = await useCase.execute({
+      email: 'code@homeez.fr',
+      code: '482910',
+    });
+
+    expect(result.userId).toBe('usr-code');
+    expect(user.failedLoginAttempts).toBe(0);
+    expect(user.magicLinkTokenHash).toBeNull();
+
+    await expect(
+      useCase.execute({ email: 'code@homeez.fr', tokenId: 'magic-token-code' }),
+    ).rejects.toThrow(InvalidOrExpiredTokenException);
+  });
+
+  it('devrait brûler le code après 5 tentatives erronées', async () => {
+    const user = new User({
+      id: 'usr-brute',
+      email: new Email('brute@homeez.fr'),
+      passwordHash: 'hashed_pwd',
+      firstName: 'Karen',
+      lastName: 'ESGI',
+      role: 'member',
+      isVerified: true,
+      twoFactorEnabled: false,
+    });
+    user.setMagicLinkToken('magic-token-brute', '654321');
+    await userRepository.save(user);
+
+    for (let i = 0; i < 4; i++) {
+      await expect(
+        useCase.execute({ email: 'brute@homeez.fr', code: '000000' }),
+      ).rejects.toThrow(InvalidOrExpiredTokenException);
+      expect(user.magicLinkTokenHash).not.toBeNull();
+    }
+
+    await expect(
+      useCase.execute({ email: 'brute@homeez.fr', code: '000000' }),
+    ).rejects.toThrow(InvalidOrExpiredTokenException);
+    expect(user.magicLinkTokenHash).toBeNull();
+  });
 });
 

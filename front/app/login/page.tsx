@@ -36,6 +36,7 @@ function LoginContent() {
   const [resendLoading, setResendLoading] = useState(false);
   const [tempToken, setTempToken] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [magicCode, setMagicCode] = useState('');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -90,6 +91,7 @@ function LoginContent() {
         throw new Error('Veuillez renseigner votre adresse email.');
       }
       await authApi.requestMagicLink(email);
+      setMagicCode('');
       setMode('magic-sent');
     } catch (err: unknown) {
       if (err instanceof ApiError || err instanceof Error) {
@@ -107,7 +109,9 @@ function LoginContent() {
     setResendStatus(null);
     try {
       await authApi.requestMagicLink(email);
-      setResendStatus('Lien renvoyé avec succès !');
+      setMagicCode('');
+      setError(null);
+      setResendStatus('Lien et code renvoyés avec succès !');
     } catch (err: unknown) {
       setResendStatus(
         err instanceof Error ? err.message : 'Erreur lors du renvoi',
@@ -117,21 +121,40 @@ function LoginContent() {
     }
   };
 
+  const handleMagicCodeSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      await authApi.verifyMagicLinkCode(email, magicCode);
+      router.push('/dashboard');
+    } catch (err: unknown) {
+      if (err instanceof ApiError || err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Code de connexion invalide ou expiré');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <AuthLayout>
       {mode === 'login' && (
         <>
-          <div className="flex flex-col gap-2 mb-7">
-            <h1 className="font-extrabold text-[28px] sm:text-[32px] leading-tight text-ink">
+          <div className="flex flex-col gap-1.5 lg:gap-2 mb-5 lg:mb-6">
+            <h1 className="font-display font-extrabold text-[26px] lg:text-[32px] leading-[1.2] text-ink">
               Content de vous revoir
             </h1>
-            <p className="text-[15px] text-ink-soft">
+            <p className="text-[14.5px] lg:text-[15px] leading-[23px] text-ink-soft">
               Connectez-vous pour retrouver votre foyer.
             </p>
           </div>
 
           {error && (
-            <div role="alert" className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div role="alert" className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm">
               {error}
             </div>
           )}
@@ -148,31 +171,39 @@ function LoginContent() {
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <Input
-              id="password"
-              label="Mot de passe"
-              type="password"
-              required
-              autoComplete="current-password"
-              placeholder="••••••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              rightLabelAction={
-                <Link
-                  href="/forgot-password"
-                  className="font-bold text-brand-dark hover:text-brand transition-colors"
-                >
-                  Mot de passe oublié ?
-                </Link>
-              }
-            />
+            <div className="flex flex-col gap-1.5">
+              <Input
+                id="password"
+                label="Mot de passe"
+                type="password"
+                required
+                autoComplete="current-password"
+                placeholder="••••••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                rightLabelAction={
+                  <Link
+                    href="/forgot-password"
+                    className="hidden sm:inline font-bold text-brand-dark hover:text-brand transition-colors"
+                  >
+                    Mot de passe oublié ?
+                  </Link>
+                }
+              />
+              <Link
+                href="/forgot-password"
+                className="sm:hidden w-fit text-[13.5px] font-bold text-brand-dark hover:underline"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
 
             <label className="flex items-center gap-2.5 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="size-5 rounded-md border-[1.5px] border-line text-brand focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand"
+                className="size-5 rounded-[6px] border-[1.5px] border-ink-faint text-brand focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand"
               />
               <span className="text-[14px] text-ink-strong">Se souvenir de moi</span>
             </label>
@@ -182,7 +213,7 @@ function LoginContent() {
             </Button>
           </form>
 
-          <div className="flex items-center gap-3 my-6">
+          <div className="flex items-center gap-3 my-5 lg:my-6">
             <div className="flex-1 h-px bg-line" />
             <span className="text-[13px] text-ink-soft font-normal">ou</span>
             <div className="flex-1 h-px bg-line" />
@@ -199,14 +230,12 @@ function LoginContent() {
                 setMode('magic-request');
               }}
             >
-              <svg className="size-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <span>Recevoir un lien de connexion par email</span>
+              <span className="hidden sm:inline">Recevoir un lien de connexion par email</span>
+              <span className="sm:hidden">Recevoir un lien de connexion</span>
             </Button>
           </div>
 
-          <p className="mt-8 text-center text-[14.5px] text-ink-soft">
+          <p className="mt-6 text-center text-[14.5px] text-ink-soft">
             Pas encore de compte ?{' '}
             <Link href="/register" className="font-bold text-brand-dark hover:underline">
               Créer un compte
@@ -247,12 +276,18 @@ function LoginContent() {
       {mode === 'magic-sent' && (
         <MagicLinkSentStep
           email={email}
+          code={magicCode}
+          onCodeChange={setMagicCode}
+          onCodeSubmit={handleMagicCodeSubmit}
+          error={error}
+          loading={loading}
           resendStatus={resendStatus}
           resendLoading={resendLoading}
           onResend={handleResendMagicLink}
           onBack={() => {
             setError(null);
             setResendStatus(null);
+            setMagicCode('');
             setMode('login');
           }}
         />

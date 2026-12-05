@@ -1,6 +1,6 @@
 import { RequestMagicLinkUseCase } from './request-magic-link.usecase';
 import { IUserRepository } from '../repositories/user.repository.interface';
-import { IMailSender, SendMailOptions } from '../services/mail-sender.interface';
+import { IAuthMailer } from '../services/auth-mailer.interface';
 import { User } from '../../domain/entities/user.entity';
 import { Email } from '../../domain/value-objects/email.value-object';
 import {
@@ -31,23 +31,39 @@ class InMemoryUserRepository implements IUserRepository {
   }
 }
 
-class FakeMailSender implements IMailSender {
-  public sentMails: SendMailOptions[] = [];
+class FakeAuthMailer implements IAuthMailer {
+  public sentMagicLinks: Array<{
+    to: string;
+    firstName: string;
+    magicLinkUrl: string;
+    code: string;
+  }> = [];
 
-  async sendMail(options: SendMailOptions): Promise<void> {
-    this.sentMails.push(options);
+  async sendEmailVerification(): Promise<void> {}
+
+  async sendMagicLink(params: {
+    to: string;
+    firstName: string;
+    magicLinkUrl: string;
+    code: string;
+  }): Promise<void> {
+    this.sentMagicLinks.push(params);
   }
+
+  async sendPasswordReset(): Promise<void> {}
+  async sendPasswordChangedAlert(): Promise<void> {}
+  async sendTwoFactorEnabledAlert(): Promise<void> {}
 }
 
 describe('RequestMagicLinkUseCase', () => {
   let useCase: RequestMagicLinkUseCase;
   let userRepository: InMemoryUserRepository;
-  let mailSender: FakeMailSender;
+  let authMailer: FakeAuthMailer;
 
   beforeEach(() => {
     userRepository = new InMemoryUserRepository();
-    mailSender = new FakeMailSender();
-    useCase = new RequestMagicLinkUseCase(userRepository, mailSender);
+    authMailer = new FakeAuthMailer();
+    useCase = new RequestMagicLinkUseCase(userRepository, authMailer);
   });
 
   it('devrait envoyer un email contenant le lien magique à un utilisateur existant', async () => {
@@ -74,9 +90,10 @@ describe('RequestMagicLinkUseCase', () => {
     expect(result.userId).toBe('usr-1');
     expect(result.email).toBe('karen@homeez.fr');
     expect(user.magicLinkTokenHash).toBeTruthy();
-    expect(mailSender.sentMails).toHaveLength(1);
-    expect(mailSender.sentMails[0].to).toBe('karen@homeez.fr');
-    expect(mailSender.sentMails[0].html).toContain('http://localhost:3000/auth/verify?token=fake_token');
+    expect(authMailer.sentMagicLinks).toHaveLength(1);
+    expect(authMailer.sentMagicLinks[0].to).toBe('karen@homeez.fr');
+    expect(authMailer.sentMagicLinks[0].magicLinkUrl).toBe('http://localhost:3000/auth/verify?token=fake_token');
+    expect(authMailer.sentMagicLinks[0].code).toMatch(/^\d{6}$/);
   });
 
   it('devrait lever UserNotFoundException si l email n existe pas', async () => {
@@ -88,7 +105,7 @@ describe('RequestMagicLinkUseCase', () => {
       }),
     ).rejects.toThrow(UserNotFoundException);
 
-    expect(mailSender.sentMails).toHaveLength(0);
+    expect(authMailer.sentMagicLinks).toHaveLength(0);
   });
 
   it('devrait bloquer la demande si le compte est verrouillé', async () => {
@@ -115,7 +132,7 @@ describe('RequestMagicLinkUseCase', () => {
       }),
     ).rejects.toThrow(AccountLockedException);
 
-    expect(mailSender.sentMails).toHaveLength(0);
+    expect(authMailer.sentMagicLinks).toHaveLength(0);
   });
 });
 

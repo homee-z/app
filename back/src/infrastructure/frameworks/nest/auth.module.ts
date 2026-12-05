@@ -7,6 +7,8 @@ import { UsersModule } from './users/users.module';
 import { InMemoryUserRepository } from '../../repositories/in-memory/user.in-memory.repository';
 import { BcryptPasswordHasher } from '../../services/bcrypt-password-hasher';
 import { NodemailerMailSender } from '../../services/nodemailer-mail-sender';
+import { BrevoMailSender } from '../../services/brevo-mail-sender';
+import { HomeezAuthMailer } from '../../services/homeez-auth-mailer';
 import { OtplibTwoFactorService } from '../../services/otplib-two-factor.service';
 import { UserSessionOrmEntity } from '../../repositories/postgres/user-session.orm-entity';
 import { PostgresUserSessionRepository } from '../../repositories/postgres/user-session.postgres.repository';
@@ -32,6 +34,10 @@ import {
   IMailSender,
   MAIL_SENDER,
 } from '../../../application/services/mail-sender.interface';
+import {
+  AUTH_MAILER,
+  IAuthMailer,
+} from '../../../application/services/auth-mailer.interface';
 import {
   ITwoFactorService,
   TWO_FACTOR_SERVICE,
@@ -117,7 +123,17 @@ import { GoogleStrategy } from './strategies/google.strategy';
     },
     {
       provide: MAIL_SENDER,
-      useClass: NodemailerMailSender,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): IMailSender => {
+        if (config.get<string>('BREVO_API_KEY')?.trim()) {
+          return new BrevoMailSender(config);
+        }
+        return new NodemailerMailSender(config);
+      },
+    },
+    {
+      provide: AUTH_MAILER,
+      useClass: HomeezAuthMailer,
     },
     {
       provide: TWO_FACTOR_SERVICE,
@@ -136,9 +152,9 @@ import { GoogleStrategy } from './strategies/google.strategy';
       useFactory: (
         userRepo: IUserRepository,
         hasher: IPasswordHasher,
-        mailSender: IMailSender,
-      ) => new RegisterUserUseCase(userRepo, hasher, mailSender),
-      inject: [USER_REPOSITORY, PASSWORD_HASHER, MAIL_SENDER],
+        authMailer: IAuthMailer,
+      ) => new RegisterUserUseCase(userRepo, hasher, authMailer),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, AUTH_MAILER],
     },
     {
       provide: VerifyEmailUseCase,
@@ -148,9 +164,9 @@ import { GoogleStrategy } from './strategies/google.strategy';
     },
     {
       provide: RequestEmailVerificationUseCase,
-      useFactory: (userRepo: IUserRepository, mailSender: IMailSender) =>
-        new RequestEmailVerificationUseCase(userRepo, mailSender),
-      inject: [USER_REPOSITORY, MAIL_SENDER],
+      useFactory: (userRepo: IUserRepository, authMailer: IAuthMailer) =>
+        new RequestEmailVerificationUseCase(userRepo, authMailer),
+      inject: [USER_REPOSITORY, AUTH_MAILER],
     },
     {
       provide: LoginUserUseCase,
@@ -166,9 +182,9 @@ import { GoogleStrategy } from './strategies/google.strategy';
     },
     {
       provide: RequestMagicLinkUseCase,
-      useFactory: (userRepo: IUserRepository, mailSender: IMailSender) =>
-        new RequestMagicLinkUseCase(userRepo, mailSender),
-      inject: [USER_REPOSITORY, MAIL_SENDER],
+      useFactory: (userRepo: IUserRepository, authMailer: IAuthMailer) =>
+        new RequestMagicLinkUseCase(userRepo, authMailer),
+      inject: [USER_REPOSITORY, AUTH_MAILER],
     },
     {
       provide: VerifyMagicLinkUseCase,
@@ -178,18 +194,18 @@ import { GoogleStrategy } from './strategies/google.strategy';
     },
     {
       provide: RequestPasswordResetUseCase,
-      useFactory: (userRepo: IUserRepository, mailSender: IMailSender) =>
-        new RequestPasswordResetUseCase(userRepo, mailSender),
-      inject: [USER_REPOSITORY, MAIL_SENDER],
+      useFactory: (userRepo: IUserRepository, authMailer: IAuthMailer) =>
+        new RequestPasswordResetUseCase(userRepo, authMailer),
+      inject: [USER_REPOSITORY, AUTH_MAILER],
     },
     {
       provide: ResetPasswordUseCase,
       useFactory: (
         userRepo: IUserRepository,
         hasher: IPasswordHasher,
-        mailSender: IMailSender,
-      ) => new ResetPasswordUseCase(userRepo, hasher, mailSender),
-      inject: [USER_REPOSITORY, PASSWORD_HASHER, MAIL_SENDER],
+        authMailer: IAuthMailer,
+      ) => new ResetPasswordUseCase(userRepo, hasher, authMailer),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, AUTH_MAILER],
     },
     {
       provide: ChangePasswordUseCase,
@@ -197,19 +213,19 @@ import { GoogleStrategy } from './strategies/google.strategy';
         userRepo: IUserRepository,
         hasher: IPasswordHasher,
         twoFactorService: ITwoFactorService,
-        mailSender: IMailSender,
+        authMailer: IAuthMailer,
       ) =>
         new ChangePasswordUseCase(
           userRepo,
           hasher,
           twoFactorService,
-          mailSender,
+          authMailer,
         ),
       inject: [
         USER_REPOSITORY,
         PASSWORD_HASHER,
         TWO_FACTOR_SERVICE,
-        MAIL_SENDER,
+        AUTH_MAILER,
       ],
     },
     {
@@ -243,9 +259,9 @@ import { GoogleStrategy } from './strategies/google.strategy';
       useFactory: (
         userRepo: IUserRepository,
         twoFactorService: ITwoFactorService,
-        mailSender: IMailSender,
-      ) => new EnableTwoFactorUseCase(userRepo, twoFactorService, mailSender),
-      inject: [USER_REPOSITORY, TWO_FACTOR_SERVICE, MAIL_SENDER],
+        authMailer: IAuthMailer,
+      ) => new EnableTwoFactorUseCase(userRepo, twoFactorService, authMailer),
+      inject: [USER_REPOSITORY, TWO_FACTOR_SERVICE, AUTH_MAILER],
     },
     {
       provide: DisableTwoFactorUseCase,
