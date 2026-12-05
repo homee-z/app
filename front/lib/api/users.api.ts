@@ -32,3 +32,32 @@ export const updateNotificationPreferences = (changes: Partial<NotificationPrefe
     method: 'PATCH',
     body: JSON.stringify(changes),
   });
+
+export interface PushSubscriptionPayload {
+  endpoint: string;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+
+export const getPushPublicKey = () =>
+  request<{ publicKey: string | null }>('/users/me/push-subscriptions/public-key');
+
+export const registerPushSubscription = (subscription: PushSubscriptionPayload) =>
+  request<void>('/users/me/push-subscriptions', {
+    method: 'POST',
+    body: JSON.stringify(subscription),
+  });
+
+export const removePushSubscription = (endpoint: string) =>
+  request<void>('/users/me/push-subscriptions', {
+    method: 'DELETE',
+    body: JSON.stringify({ endpoint }),
+  });
+
+export const sendTestPushNotification = () =>
+  request<{ configured: boolean; sent: number; removed: number }>(
+    '/users/me/push-subscriptions/test',
+    { method: 'POST' },
+  );
