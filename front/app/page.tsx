@@ -4,6 +4,8 @@ import Link from "next/link";
 import ContactForm from "./_components/ContactForm";
 import EssentialsShowcase from "./_components/EssentialsShowcase";
 import FeaturesGallery from "./_components/FeaturesGallery";
+import PwaInstallSection from "./_components/PwaInstallSection";
+import UsageSlider from "./_components/UsageSlider";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://home-ez.app";
 
@@ -45,51 +47,6 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
-
-const usageProfiles = [
-  {
-    id: "famille",
-    badge: "Famille & recomposée",
-    title: "Coordonnez parents, enfants et agendas croisés",
-    summary:
-      "Idéal quand il faut gérer l'école, les activités, les gardes alternées ou les rendez-vous médicaux sans rien laisser passer.",
-    rolesNote: "Rôles Administrateur (parents), Membre & Invité",
-    points: [
-      "Un planning commun visible par tous les adultes et grands enfants",
-      "Des corvées attribuées clairement pour responsabiliser chacun",
-      "Des rappels partagés pour les papiers d'école et affaires à prévoir",
-    ],
-    ctaLabel: "Créer notre espace famille",
-  },
-  {
-    id: "colocation",
-    badge: "Colocation",
-    title: "Partagez le quotidien de l'appart sans prise de tête",
-    summary:
-      "Conçu pour garder une bonne ambiance à la maison : qui fait le ménage cette semaine, qui rachète quoi et combien on dépense ensemble.",
-    rolesNote: "Équilibre entre colocataires sans relances gênantes",
-    points: [
-      "Listes de courses partagées pour les produits communs",
-      "Suivi simple du budget mensuel et des factures de la coloc",
-      "Messagerie dédiée pour prévenir des visites ou imprévus",
-    ],
-    ctaLabel: "Lancer notre colocation",
-  },
-  {
-    id: "solo",
-    badge: "En solo",
-    title: "Centralisez votre maison et vos routines au même endroit",
-    summary:
-      "Pas besoin de vivre à plusieurs pour alléger votre charge mentale : pilotez votre semaine, vos courses et vos comptes depuis une seule interface.",
-    rolesNote: "Évolutif : invitez un proche ponctuellement si besoin",
-    points: [
-      "Agenda personnel, tâches de la semaine et rappels du matin",
-      "Suivi de votre budget mensuel et de vos listes de courses",
-      "Possibilité d'ouvrir un accès limité via le rôle Invité",
-    ],
-    ctaLabel: "Commencer mon espace perso",
-  },
-];
 
 const faqItems = [
   {
@@ -257,75 +214,8 @@ export default function HomePage() {
           <FeaturesGallery />
         </section>
 
-        {/* Nouvelle section complète : distinctions Famille / Famille recomposée, Colocation et Usage seul */}
-        <section
-          id="usages"
-          className="border-t border-[#ECE8E0]/80 bg-white"
-        >
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 md:py-20">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div className="max-w-[680px]">
-                <p className="text-xs font-extrabold uppercase tracking-widest text-[#a9501f]">
-                  À chacun son organisation
-                </p>
-                <h2 className="mt-2 font-heading text-[28px] font-extrabold leading-tight text-ink md:text-[36px]">
-                  Une appli qui s&apos;adapte à votre foyer, pas l&apos;inverse
-                </h2>
-                <p className="mt-3 text-[15.5px] leading-relaxed text-muted">
-                  Famille nombreuse ou recomposée, colocation ou quotidien en solo : retrouvez les mêmes outils
-                  essentiels, ajustés à votre mode de vie.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {usageProfiles.map((profile) => (
-                <article
-                  key={profile.id}
-                  className="hover-lift flex flex-col justify-between gap-6 rounded-3xl border border-[#E7E1D7] bg-[#FAF8F4] p-7 shadow-2xs"
-                >
-                  <div className="flex flex-col gap-4">
-                    <span className="inline-flex w-fit rounded-full bg-brand-soft px-3.5 py-1 text-xs font-extrabold text-[#a9501f]">
-                      {profile.badge}
-                    </span>
-
-                    <h3 className="font-heading text-xl font-extrabold leading-snug text-ink">
-                      {profile.title}
-                    </h3>
-
-                    <p className="text-[14.5px] leading-relaxed text-muted">
-                      {profile.summary}
-                    </p>
-
-                    <ul className="mt-1 flex flex-col gap-2.5 text-[14px] text-ink">
-                      {profile.points.map((point) => (
-                        <li key={point} className="flex items-start gap-2.5">
-                          <span
-                            aria-hidden="true"
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand"
-                          />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="flex flex-col gap-4 border-t border-[#E7E1D7] pt-5">
-                    <p className="text-xs font-semibold text-muted">
-                      {profile.rolesNote}
-                    </p>
-                    <Link
-                      href="/register"
-                      className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#a9501f]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#a9501f] transition-colors hover:bg-[#a9501f] hover:text-white ${focusRing}`}
-                    >
-                      {profile.ctaLabel} →
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Grand slider immersif : Famille / Famille recomposée, Colocation et Usage seul */}
+        <UsageSlider />
 
         {/* Section SEO : les 6 essentiels alternés gauche/droite avec visuels variés */}
         <section
@@ -439,6 +329,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <PwaInstallSection />
 
         {/* Fin 3 : Formulaire de contact */}
         <section

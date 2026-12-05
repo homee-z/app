@@ -18,7 +18,7 @@ function PhoneMockup({
 }) {
   return (
     <div
-      className={`hover-lift flex aspect-[10/16] w-[236px] flex-col justify-between rounded-[32px] border-[6px] border-[#20241b] bg-white p-3.5 shadow-[0_24px_48px_rgba(32,36,27,0.18)] ${className}`}
+      className={`hover-lift flex aspect-[6/13] w-[200px] flex-col justify-between rounded-[32px] border-[6px] border-[#20241b] bg-white p-3 shadow-[0_24px_48px_rgba(32,36,27,0.18)] ${className}`}
     >
       <div className="mx-auto mb-2.5 h-1.5 w-14 shrink-0 rounded-full bg-[#E5DFD5]" />
       <div className="flex flex-1 flex-col justify-between">{children}</div>
@@ -379,7 +379,7 @@ function MessagingVisual() {
   return (
     <div
       aria-hidden="true"
-      className="relative mx-auto w-full max-w-[660px] pb-4 lg:pb-16"
+      className="relative mx-auto w-full max-w-[660px] pb-4 lg:pb-20"
     >
       {/* Wireframe PC / Navigateur */}
       <div className="hover-lift overflow-hidden rounded-2xl border border-[#E5DFD5] bg-white shadow-[0_18px_40px_rgba(32,36,27,0.08)]">
@@ -494,7 +494,7 @@ function MessagingVisual() {
         </div>
       </div>
 
-      {/* Téléphone superposé avec le même ratio exact 10/16 */}
+      {/* Téléphone superposé avec le même ratio exact 19,5:9 (6/13) */}
       <PhoneMockup className="mx-auto mt-6 lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
         <div>
           <div className="flex items-center justify-between border-b border-[#F2EFE8] pb-2">
