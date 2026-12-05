@@ -35,6 +35,49 @@
   --success-soft: #eaf4ea;
   --success-wash: #f4faf4;
 
+  /* Anciennement orange-50/700, ink-600/200, red-50, green-50, amber-50/500 */
+  --brand-pale: #fbeee6;
+  --brand-deepest: #6e3610;
+  --ink-muted: #5c5748;
+  --ink-subtle: #a39d92;
+  --danger-tint: #f7e6e6;
+  --success-tint: #e7f1ec;
+  --warning: #a86b12;
+  --warning-soft: #fbf1de;
+  --skeleton: #f1eee8;
+
+  /* Teintes complémentaires (anciens hex codés en dur dans les pages) */
+  --surface-light: #fcfbf8;
+  --surface-warm: #faf8f4;
+  --surface-cream: #faf7f2;
+  --surface-muted: #f1efe9;
+  --line-warm: #e7e1d7;
+  --line-sand: #e5dfd5;
+  --line-stone: #dfd8ce;
+  --line-taupe: #d8d0c5;
+  --line-linen: #eae4da;
+  --line-cream: #efeae2;
+  --line-mist: #efece5;
+  --line-pale: #f2efe8;
+  --line-contrast: #767676;
+  --brand-blush: #fbe9df;
+  --brand-press: #94441a;
+  --danger-vivid: #b91c1c;
+  --danger-vivid-dark: #991b1b;
+  --danger-wash: #fef2f2;
+  --success-bright: #2f7a4a;
+  --success-pale: #e3f1e6;
+  --success-mist: #e8efea;
+  --success-mid: #4f8a5b;
+  --success-deep: #2f5e3d;
+  --success-ink: #20422a;
+
+  /* Palette des catégories (graphiques du budget) */
+  --chart-blue: #3a5a8a;
+  --chart-violet: #8a5ac1;
+  --chart-olive: #8a7a2f;
+  --chart-teal: #2f8a8a;
+
   --avatar-1: #c1622a;
   --avatar-2: #2f6f4e;
   --avatar-3: #5b3e8c;
@@ -79,10 +122,68 @@
   --font-display: var(--font-jakarta), system-ui, sans-serif;
   --font-heading: var(--font-jakarta-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-brand-pale: var(--brand-pale);
+  --color-brand-deepest: var(--brand-deepest);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-danger-tint: var(--danger-tint);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-skeleton: var(--skeleton);
+  --color-surface-light: var(--surface-light);
+  --color-surface-warm: var(--surface-warm);
+  --color-surface-cream: var(--surface-cream);
+  --color-surface-muted: var(--surface-muted);
+  --color-line-warm: var(--line-warm);
+  --color-line-sand: var(--line-sand);
+  --color-line-stone: var(--line-stone);
+  --color-line-taupe: var(--line-taupe);
+  --color-line-linen: var(--line-linen);
+  --color-line-cream: var(--line-cream);
+  --color-line-mist: var(--line-mist);
+  --color-line-pale: var(--line-pale);
+  --color-line-contrast: var(--line-contrast);
+  --color-brand-blush: var(--brand-blush);
+  --color-brand-press: var(--brand-press);
+  --color-danger-vivid: var(--danger-vivid);
+  --color-danger-vivid-dark: var(--danger-vivid-dark);
+  --color-danger-wash: var(--danger-wash);
+  --color-success-bright: var(--success-bright);
+  --color-success-pale: var(--success-pale);
+  --color-success-mist: var(--success-mist);
+  --color-success-mid: var(--success-mid);
+  --color-success-deep: var(--success-deep);
+  --color-success-ink: var(--success-ink);
+  --color-chart-blue: var(--chart-blue);
+  --color-chart-violet: var(--chart-violet);
+  --color-chart-olive: var(--chart-olive);
+  --color-chart-teal: var(--chart-teal);
+
+  --breakpoint-ds-sm: 390px;
+  --breakpoint-ds-md: 768px;   /* à confirmer dans Figma */
+  --breakpoint-ds-lg: 1440px;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+@utility skeleton {
+  background-color: var(--color-skeleton);
+  background-image: linear-gradient(90deg, var(--color-skeleton), var(--color-surface), var(--color-skeleton));
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 /* Dark mode désactivé temporairement, pour tester les pages en thème clair.
-   À réactiver (ou supprimer) quand le design aura une version sombre.
+À réactiver (ou supprimer) quand le design aura une version sombre.
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
@@ -169,7 +270,7 @@ body {
   inline-size: 1.125rem;
   block-size: 1.125rem;
   flex-shrink: 0;
-  background-color: #a9501f;
+  background-color: var(--brand-dark);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
     no-repeat center / contain;
   rotate: -90deg;
