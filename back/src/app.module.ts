@@ -14,6 +14,7 @@ import { HouseholdsModule } from './infrastructure/frameworks/nest/households/ho
 import { MessagesModule } from './infrastructure/frameworks/nest/messages/messages.module';
 import { BudgetModule } from './infrastructure/frameworks/nest/budget/budget.module';
 import { RemindersModule } from './infrastructure/frameworks/nest/reminders/reminders.module';
+import { ChoresModule } from './infrastructure/frameworks/nest/chores/chores.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { RemindersModule } from './infrastructure/frameworks/nest/reminders/remi
     MessagesModule,
     BudgetModule,
     RemindersModule,
+    ChoresModule,
     ThrottlerModule.forRoot([
       {
         name: 'default',
