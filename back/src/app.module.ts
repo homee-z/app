@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './infrastructure/frameworks/nest/database/database.module';
@@ -12,9 +13,11 @@ import { ShoppingListsModule } from './infrastructure/frameworks/nest/shopping-l
 import { HouseholdsModule } from './infrastructure/frameworks/nest/households/households.module';
 import { MessagesModule } from './infrastructure/frameworks/nest/messages/messages.module';
 import { BudgetModule } from './infrastructure/frameworks/nest/budget/budget.module';
+import { RemindersModule } from './infrastructure/frameworks/nest/reminders/reminders.module';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env', '../.env'],
@@ -27,6 +30,7 @@ import { BudgetModule } from './infrastructure/frameworks/nest/budget/budget.mod
     HouseholdsModule,
     MessagesModule,
     BudgetModule,
+    RemindersModule,
     ThrottlerModule.forRoot([
       {
         name: 'default',

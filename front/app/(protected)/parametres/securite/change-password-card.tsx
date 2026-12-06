@@ -9,10 +9,8 @@ import {
 } from '@/components/auth/PasswordCriteria';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Card, CardTitle } from '@/components/ui/Card';
 
-const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle =
-  'font-display font-extrabold text-[15px] text-ink sm:text-base';
 
 interface ChangePasswordCardProps {
   twoFactorEnabled: boolean;
@@ -98,11 +96,11 @@ export function ChangePasswordCard({
   };
 
   return (
-    <section className={`${card} space-y-5`}>
+    <Card breakpoint="sm" className="space-y-5">
       <div className="border-b border-line-soft pb-3">
-        <h2 className={cardTitle}>
+        <CardTitle breakpoint="sm">
           {hasPassword ? 'Modifier le mot de passe' : 'Définir un mot de passe'}
-        </h2>
+        </CardTitle>
         <p className="mt-0.5 text-[13px] text-ink-faint">
           {hasPassword
             ? `Confirmez votre identité avec votre mot de passe actuel${twoFactorEnabled ? ' et votre code 2FA' : ''}. Tous vos autres appareils seront déconnectés.`
@@ -201,7 +199,7 @@ export function ChangePasswordCard({
           </Button>
         </div>
       </form>
-    </section>
+    </Card>
   );
 }
 

@@ -11,8 +11,12 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.84.0",
+    "@sentry/nextjs": "^11.22.0",
     "next": "16.3.5",
     "react": "19.2.8",
+    "react-day-picker": "^9.14.0",
     "react-dom": "19.2.8"
   },
   "devDependencies": {

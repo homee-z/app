@@ -4,7 +4,7 @@ import { Email } from '../../domain/value-objects/email.value-object';
 import { InMemoryUserRepository } from '../../infrastructure/repositories/in-memory/user.in-memory.repository';
 import { IPasswordHasher } from '../services/password-hasher.interface';
 import { ITwoFactorService } from '../services/two-factor-service.interface';
-import { IMailSender, SendMailOptions } from '../services/mail-sender.interface';
+import { IAuthMailer } from '../services/auth-mailer.interface';
 import {
   AccountLockedException,
   InvalidTwoFactorCodeException,
@@ -35,30 +35,45 @@ class MockTwoFactorService implements ITwoFactorService {
   }
 }
 
-class MockMailSender implements IMailSender {
-  public sent: SendMailOptions[] = [];
-  async sendMail(options: SendMailOptions): Promise<void> {
-    this.sent.push(options);
+class MockAuthMailer implements IAuthMailer {
+  public sentAlerts: Array<{
+    to: string;
+    firstName: string;
+    source: 'reset' | 'settings';
+  }> = [];
+
+  async sendEmailVerification(): Promise<void> {}
+  async sendMagicLink(): Promise<void> {}
+  async sendPasswordReset(): Promise<void> {}
+
+  async sendPasswordChangedAlert(params: {
+    to: string;
+    firstName: string;
+    source: 'reset' | 'settings';
+  }): Promise<void> {
+    this.sentAlerts.push(params);
   }
+
+  async sendTwoFactorEnabledAlert(): Promise<void> {}
 }
 
 describe('ChangePasswordUseCase', () => {
   let userRepo: InMemoryUserRepository;
   let hasher: MockPasswordHasher;
   let twoFactorService: MockTwoFactorService;
-  let mailSender: MockMailSender;
+  let authMailer: MockAuthMailer;
   let useCase: ChangePasswordUseCase;
 
   beforeEach(() => {
     userRepo = new InMemoryUserRepository();
     hasher = new MockPasswordHasher();
     twoFactorService = new MockTwoFactorService();
-    mailSender = new MockMailSender();
+    authMailer = new MockAuthMailer();
     useCase = new ChangePasswordUseCase(
       userRepo,
       hasher,
       twoFactorService,
-      mailSender,
+      authMailer,
     );
   });
 
@@ -88,8 +103,9 @@ describe('ChangePasswordUseCase', () => {
     expect(updated?.passwordChangedAt.getTime()).toBeGreaterThan(
       oldDate.getTime(),
     );
-    expect(mailSender.sent).toHaveLength(1);
-    expect(mailSender.sent[0].to).toBe('karen@homeez.fr');
+    expect(authMailer.sentAlerts).toHaveLength(1);
+    expect(authMailer.sentAlerts[0].to).toBe('karen@homeez.fr');
+    expect(authMailer.sentAlerts[0].source).toBe('settings');
   });
 
   it('refuse un mot de passe actuel incorrect et verrouille après 5 tentatives', async () => {

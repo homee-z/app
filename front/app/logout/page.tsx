@@ -1,17 +1,14 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { authApi } from '@/lib/api/auth.api';
+import { useLogout } from '@/hooks/useLogout';
 
 export default function LogoutPage() {
-  const router = useRouter();
+  const logout = useLogout();
 
   useEffect(() => {
-    authApi.logout().finally(() => {
-      router.push('/login');
-    });
-  }, [router]);
+    void logout();
+  }, [logout]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface">

@@ -2,28 +2,43 @@ import { User } from '../../domain/entities/user.entity';
 import { Email } from '../../domain/value-objects/email.value-object';
 import { UserInMemoryRepository } from '../../infrastructure/repositories/in-memory/user.in-memory.repository';
 import { RequestPasswordResetUseCase } from './request-password-reset.usecase';
-import { IMailSender, SendMailOptions } from '../services/mail-sender.interface';
+import { IAuthMailer } from '../services/auth-mailer.interface';
 import {
   AccountLockedException,
   UserNotFoundException,
 } from '../exceptions/auth.exceptions';
 
-class MockMailSender implements IMailSender {
-  public sentMails: SendMailOptions[] = [];
-  async sendMail(options: SendMailOptions): Promise<void> {
-    this.sentMails.push(options);
+class MockAuthMailer implements IAuthMailer {
+  public sentResets: Array<{
+    to: string;
+    firstName: string;
+    resetPasswordUrl: string;
+  }> = [];
+
+  async sendEmailVerification(): Promise<void> {}
+  async sendMagicLink(): Promise<void> {}
+
+  async sendPasswordReset(params: {
+    to: string;
+    firstName: string;
+    resetPasswordUrl: string;
+  }): Promise<void> {
+    this.sentResets.push(params);
   }
+
+  async sendPasswordChangedAlert(): Promise<void> {}
+  async sendTwoFactorEnabledAlert(): Promise<void> {}
 }
 
 describe('RequestPasswordResetUseCase', () => {
   let useCase: RequestPasswordResetUseCase;
   let userRepo: UserInMemoryRepository;
-  let mailSender: MockMailSender;
+  let authMailer: MockAuthMailer;
 
   beforeEach(async () => {
     userRepo = new UserInMemoryRepository();
-    mailSender = new MockMailSender();
-    useCase = new RequestPasswordResetUseCase(userRepo, mailSender);
+    authMailer = new MockAuthMailer();
+    useCase = new RequestPasswordResetUseCase(userRepo, authMailer);
 
     const user = new User({
       id: 'usr-1',
@@ -48,9 +63,9 @@ describe('RequestPasswordResetUseCase', () => {
     const savedUser = await userRepo.findById('usr-1');
     expect(savedUser?.passwordResetTokenHash).toBeTruthy();
     expect(result.userId).toBe('usr-1');
-    expect(mailSender.sentMails).toHaveLength(1);
-    expect(mailSender.sentMails[0].to).toBe('karen@homeez.fr');
-    expect(mailSender.sentMails[0].html).toContain('http://localhost:3000/reset-password?token=xyz123');
+    expect(authMailer.sentResets).toHaveLength(1);
+    expect(authMailer.sentResets[0].to).toBe('karen@homeez.fr');
+    expect(authMailer.sentResets[0].resetPasswordUrl).toBe('http://localhost:3000/reset-password?token=xyz123');
   });
 
   it('devrait lever UserNotFoundException si email inconnu', async () => {

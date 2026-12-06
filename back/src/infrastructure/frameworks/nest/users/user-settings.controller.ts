@@ -24,11 +24,12 @@ import {
   RegisterPushSubscriptionUsecase,
   RemovePushSubscriptionUsecase,
 } from '../../../../application/usecases/users/push-subscription.usecase';
-import { UpdateNotificationPreferencesDto } from './notification-preferences.dto';
+import { SendPushNotificationUsecase } from '../../../../application/usecases/users/send-push-notification.usecase';
+import { UpdateNotificationPreferencesDto } from './dto/notification-preferences.dto';
 import {
   RegisterPushSubscriptionDto,
   RemovePushSubscriptionDto,
-} from './push-subscription.dto';
+} from './dto/push-subscription.dto';
 
 const AVATAR_UPLOAD_LIMIT = 5 * 1024 * 1024;
 
@@ -44,6 +45,7 @@ export class UserSettingsController {
     private readonly updateNotifications: UpdateNotificationPreferencesUsecase,
     private readonly registerPush: RegisterPushSubscriptionUsecase,
     private readonly removePush: RemovePushSubscriptionUsecase,
+    private readonly sendPush: SendPushNotificationUsecase,
   ) {}
 
   @Post('avatar')
@@ -103,5 +105,18 @@ export class UserSettingsController {
     @Body() dto: RemovePushSubscriptionDto,
   ) {
     await this.removePush.execute(user.sub, dto.endpoint);
+  }
+
+  @Post('push-subscriptions/test')
+  sendTestPush(@CurrentUser() user: Me) {
+    return this.sendPush.execute(
+      user.sub,
+      {
+        title: "Homee'z",
+        body: 'Les notifications push sont bien activées sur cet appareil.',
+        url: '/parametres/profil',
+      },
+      { ignorePreference: true },
+    );
   }
 }

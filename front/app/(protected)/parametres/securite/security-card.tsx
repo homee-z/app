@@ -10,9 +10,8 @@ import {
 import { frenchError } from '@/lib/errors';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Card, CardTitle } from '@/components/ui/Card';
 
-const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display font-extrabold text-[15px] text-ink sm:text-base';
 const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
 
 const ACTION_LABELS: Record<string, string> = {
@@ -333,10 +332,10 @@ export function SecurityCard({
 
   return (
     <section className="flex flex-col gap-6">
-      <div className={`${card} space-y-5`}>
+      <Card as="div" breakpoint="sm" className="space-y-5">
         <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
-            <h2 className={cardTitle}>Connexion via Google</h2>
+            <CardTitle breakpoint="sm">Connexion via Google</CardTitle>
             <p className="mt-0.5 text-[13px] text-ink-faint">
               Associez votre compte Google pour vous connecter plus rapidement.
             </p>
@@ -460,12 +459,12 @@ export function SecurityCard({
             </Button>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className={`${card} space-y-5`}>
+      <Card as="div" breakpoint="sm" className="space-y-5">
         <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
-            <h2 className={cardTitle}>Double Authentification (2FA)</h2>
+            <CardTitle breakpoint="sm">Double Authentification (2FA)</CardTitle>
             <p className="mt-0.5 text-[13px] text-ink-faint">
               Sécurisez votre compte avec une application TOTP (Google Authenticator, Authy).
             </p>
@@ -636,12 +635,12 @@ export function SecurityCard({
             </div>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className={`${card} space-y-4`}>
+      <Card as="div" breakpoint="sm" className="space-y-4">
         <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
-            <h2 className={cardTitle}>Mes Appareils Connectés</h2>
+            <CardTitle breakpoint="sm">Mes Appareils Connectés</CardTitle>
             <p className="mt-0.5 text-[13px] text-ink-faint">
               Sessions actives sur votre compte Homee-z.
             </p>
@@ -695,7 +694,7 @@ export function SecurityCard({
                     type="button"
                     onClick={() => handleRevokeSession(sess.id)}
                     disabled={revokingId === sess.id}
-                    className="text-xs font-bold text-danger border border-danger-line hover:bg-red-50 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-bold text-danger border border-danger-line hover:bg-danger-tint rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {revokingId === sess.id ? 'Déconnexion…' : 'Déconnecter'}
                   </button>
@@ -704,11 +703,11 @@ export function SecurityCard({
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className={`${card} space-y-4`}>
+      <Card as="div" breakpoint="sm" className="space-y-4">
         <div className="border-b border-line-soft pb-3">
-          <h2 className={cardTitle}>Journal d&apos;Activité & Sécurité</h2>
+          <CardTitle breakpoint="sm">Journal d&apos;Activité & Sécurité</CardTitle>
           <p className="mt-0.5 text-[13px] text-ink-faint">
             Historique des derniers événements de sécurité sur votre compte.
           </p>
@@ -740,7 +739,7 @@ export function SecurityCard({
             ))}
           </div>
         )}
-      </div>
+      </Card>
     </section>
   );
 }

@@ -36,7 +36,7 @@ export class NodemailerMailSender implements IMailSender {
     if (this.transporter) {
       await this.transporter.sendMail({
         from:
-          this.config.get<string>('MAIL_FROM') ?? '"Homee-z" <noreply@homeez.fr>',
+          this.config.get<string>('MAIL_FROM') ?? '"Homee-z" <noreply@home-ez.app>',
         to: options.to,
         subject: options.subject,
         html: options.html,

@@ -1,50 +1,90 @@
-'use client';
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Spinner } from "@/components/ui/loading/Spinner";
 
-import { ButtonHTMLAttributes, ReactNode } from 'react';
+type Variant =
+    | "primary"
+    | "secondary"
+    | "outline"
+    | "danger"
+    | "danger-secondary"
+    | "danger-outline"
+    | "danger-light"
+    | "danger-ghost"
+    | "link"
+    | "link-brand"
+    | "link-danger"
+    | "link-success";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger';
-  loading?: boolean;
-  children: ReactNode;
-}
+type Size = "md" | "form" | "compact" | "sm" | "xs" | "mini" | "text";
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+    variant?: Variant;
+    size?: Size;
+    fullWidth?: boolean;
+    icon?: ReactNode;
+    loading?: boolean;
+    loadingLabel?: string;
+};
+
+const VARIANTS: Record<Variant, string> = {
+    primary: "bg-brand text-white hover:bg-brand-darker",
+    secondary: "border-[1.5px] border-line bg-white text-ink-strong hover:bg-surface",
+    outline: "border border-line bg-white text-ink-strong hover:bg-surface",
+    danger: "bg-danger text-white hover:bg-danger-dark",
+    "danger-secondary": "border-[1.5px] border-danger bg-white text-danger hover:bg-danger-tint",
+    "danger-outline": "border border-danger bg-white text-danger hover:bg-danger-soft",
+    "danger-light": "border border-danger-line bg-white text-danger hover:bg-danger-soft",
+    "danger-ghost": "bg-transparent text-danger hover:bg-danger-tint",
+    link: "text-ink-faint hover:text-ink",
+    "link-brand": "text-brand hover:underline",
+    "link-danger": "text-danger",
+    "link-success": "text-success-dark",
+};
+
+const GHOST_SIZE = "rounded-xl px-1 py-2 text-[14px]";
+
+const SIZES: Record<Size, string> = {
+    md: [
+        "rounded-xl h-12 px-6 text-[15px]",
+        "ds-sm:h-auto ds-sm:px-[18px] ds-sm:py-[11px] ds-sm:text-[14px]",
+        "ds-md:px-[22px] ds-md:py-3",
+        "ds-lg:px-7 ds-lg:py-[15px] ds-lg:text-[15.5px]",
+    ].join(" "),
+    form: "rounded-xl px-[22px] py-3 text-[14px] disabled:opacity-50",
+    compact: "rounded-xl px-[18px] py-[11px] text-[13.5px] disabled:opacity-50",
+    sm: "rounded-xl px-[18px] py-[11px] text-[13px] lg:text-[13.5px] disabled:opacity-50",
+    xs: "rounded-[10px] px-4 py-2 text-[13px] disabled:opacity-50",
+    mini: "rounded-[9px] px-3 py-2 text-xs disabled:opacity-60",
+    text: "",
+};
 
 export function Button({
-  variant = 'primary',
-  loading = false,
-  disabled,
-  children,
-  className = '',
-  ...props
+    variant = "primary",
+    size = "md",
+    fullWidth = size === "md",
+    icon,
+    loading = false,
+    loadingLabel,
+    type = "button",
+    disabled,
+    children,
+    className = "",
+    ...rest
 }: ButtonProps) {
-  const baseStyles =
-    'w-full font-semibold text-[15px] py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
+    const sizeClass = variant === "danger-ghost" && size === "md" ? GHOST_SIZE : SIZES[size];
 
-  const variants = {
-    primary:
-      'bg-brand hover:bg-brand-hover active:bg-brand-active text-white font-bold text-[16px] shadow-sm hover:shadow',
-    secondary:
-      'bg-surface hover:bg-neutral-50 border-[1.5px] border-border text-text-main',
-    danger:
-      'bg-danger hover:bg-danger-dark active:bg-danger-darker text-white font-bold text-[16px] shadow-sm hover:shadow',
-  };
-
-  return (
-    <button
-      disabled={disabled || loading}
-      className={`${baseStyles} ${variants[variant]} ${className}`}
-      {...props}
-    >
-      {loading ? (
-        <>
-          <svg className="size-4 animate-spin text-current" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          <span>Chargement...</span>
-        </>
-      ) : (
-        children
-      )}
-    </button>
-  );
+    return (
+        <button
+        type={type}
+        disabled={disabled || loading}
+        aria-busy={loading}
+        className={`inline-flex items-center justify-center gap-2 font-bold transition-colors ${fullWidth ? "w-full" : ""} ${VARIANTS[variant]} ${sizeClass} ${
+            loading ? "cursor-wait opacity-80" : "cursor-pointer disabled:cursor-not-allowed"
+        } ${className}`}
+        {...rest}
+        >
+        {loading ? <Spinner tone={variant === "secondary" || variant === "outline" ? "brand" : "current"} /> : icon}
+        {loading ? (loadingLabel ?? children) : children}
+        </button>
+    );
 }

@@ -1,10 +1,9 @@
 import { randomUUID } from 'crypto';
 import { User, UserRole } from '../../domain/entities/user.entity';
 import { Email } from '../../domain/value-objects/email.value-object';
-import { escapeHtml } from '../../domain/utils/html-escape';
 import { IUserRepository } from '../repositories/user.repository.interface';
 import { IPasswordHasher } from '../services/password-hasher.interface';
-import { IMailSender } from '../services/mail-sender.interface';
+import { IAuthMailer } from '../services/auth-mailer.interface';
 import { validatePasswordPolicy } from '../utils/password-policy';
 import { UserAlreadyExistsException } from '../exceptions/auth.exceptions';
 
@@ -31,7 +30,7 @@ export class RegisterUserUseCase {
   constructor(
     private readonly userRepository: IUserRepository,
     private readonly passwordHasher: IPasswordHasher,
-    private readonly mailSender?: IMailSender,
+    private readonly authMailer?: IAuthMailer,
   ) {}
 
   public async execute(command: RegisterUserCommand): Promise<RegisterUserResult> {
@@ -66,24 +65,11 @@ export class RegisterUserUseCase {
 
     await this.userRepository.save(user);
 
-    if (this.mailSender && command.verificationUrl) {
-      const safeFirstName = escapeHtml(user.firstName);
-      const safeUrl = escapeHtml(command.verificationUrl);
-      await this.mailSender.sendMail({
+    if (this.authMailer && command.verificationUrl) {
+      await this.authMailer.sendEmailVerification({
         to: user.email.getValue(),
-        subject: 'Confirmez votre adresse email Homee-z',
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
-            <h2 style="color: #111827;">Bienvenue ${safeFirstName},</h2>
-            <p style="color: #374151; font-size: 16px;">Merci d'avoir créé votre compte Homee-z. Cliquez sur le bouton ci-dessous pour confirmer votre adresse email :</p>
-            <p style="margin: 30px 0;">
-              <a href="${safeUrl}" style="background-color: #c1622a; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
-                Confirmer mon adresse email
-              </a>
-            </p>
-            <p style="color: #6b7280; font-size: 14px;">Ou copiez ce lien dans votre navigateur :<br /><a href="${safeUrl}">${safeUrl}</a></p>
-          </div>
-        `,
+        firstName: user.firstName,
+        verificationUrl: command.verificationUrl,
       });
     }
 
