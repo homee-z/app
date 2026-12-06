@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from '../auth.module';
+import { AuthModule } from '../auth/auth.module';
 import { HouseholdsModule } from '../households/households.module';
 import { MessageOrmEntity } from '../../../repositories/postgres/message.orm-entity';
 import { MessagePostgresRepository } from '../../../repositories/postgres/message.postgres.repository';

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
 import { UnauthorizedError } from '@/lib/errors';
 import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/modal/Modal';
 
 
 export function DeleteAccountCard() {
@@ -43,16 +45,27 @@ export function DeleteAccountCard() {
           Cette action est définitive et supprime toutes vos données.
         </p>
       </div>
-      {!confirmDelete ? (
-        <button
-          type="button"
-          onClick={() => setConfirmDelete(true)}
-          className="w-full rounded-xl border border-danger bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-danger sm:w-fit"
-        >
-          Supprimer le compte
-        </button>
-      ) : (
-        <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => setConfirmDelete(true)}
+        className="w-full rounded-xl border border-danger bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-danger sm:w-fit"
+      >
+        Supprimer le compte
+      </button>
+
+      <Modal
+        open={confirmDelete}
+        onClose={() => {
+          setConfirmDelete(false);
+          setDeletePassword('');
+          setError(null);
+        }}
+        title="Supprimer le compte"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-[13.5px] text-ink-soft">
+            Cette action est définitive et supprime toutes vos données.
+          </p>
           <Input
             variant="compact"
             id="deletePassword"
@@ -68,29 +81,31 @@ export function DeleteAccountCard() {
               {error}
             </p>
           )}
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <button
+          <div className="flex gap-2.5">
+            <Button
               type="button"
-              onClick={handleDelete}
-              disabled={!deletePassword}
-              className="rounded-xl bg-danger px-[18px] py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50"
-            >
-              Oui, supprimer définitivement
-            </button>
-            <button
-              type="button"
+              variant="secondary"
+              className="flex-1"
               onClick={() => {
                 setConfirmDelete(false);
                 setDeletePassword('');
                 setError(null);
               }}
-              className="rounded-xl border border-line px-[18px] py-[11px] text-[13.5px] font-bold text-ink-strong"
             >
               Annuler
-            </button>
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              className="flex-1"
+              onClick={handleDelete}
+              disabled={!deletePassword}
+            >
+              Supprimer
+            </Button>
           </div>
         </div>
-      )}
+      </Modal>
     </section>
   );
 }

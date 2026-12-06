@@ -24,9 +24,9 @@ import {
   InvalidTwoFactorCodeException,
   UserNotFoundException,
 } from '../../../../application/exceptions/auth.exceptions';
-import { AuthenticateTwoFactorDto } from '../dto/authenticate-2fa.dto';
-import { EnableTwoFactorDto } from '../dto/enable-2fa.dto';
-import { DisableTwoFactorDto } from '../dto/disable-2fa.dto';
+import { AuthenticateTwoFactorDto } from './dto/authenticate-2fa.dto';
+import { EnableTwoFactorDto } from './dto/enable-2fa.dto';
+import { DisableTwoFactorDto } from './dto/disable-2fa.dto';
 import { AuthGuard } from '../guards/auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { AuthSessionService } from '../services/auth-session.service';
