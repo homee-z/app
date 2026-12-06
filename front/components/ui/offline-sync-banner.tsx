@@ -42,7 +42,7 @@ export function OfflineSyncBanner() {
           <button
             type="button"
             onClick={() => void syncNow()}
-            className="rounded-lg bg-brand px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]"
+            className="rounded-lg bg-brand px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
           >
             Synchroniser maintenant
           </button>

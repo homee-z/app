@@ -19,3 +19,9 @@ export interface HouseholdMember {
     status: HouseholdMemberStatus;
     joinedAt: string;
 }
+
+export type Member = { 
+    id: string; 
+    firstName: string; 
+    role: HouseholdRole 
+}
