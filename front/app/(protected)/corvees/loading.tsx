@@ -1,5 +1,5 @@
-"use client"
+import { Loader } from "@/components/ui/loading/Loader";
 
 export default function Loading() {
-    return <p>Chargement…</p>;
+    return <Loader />;
 }

@@ -89,7 +89,7 @@ export function KanbanBoard({ columns, members, currentUserId, canEdit, isAdmin,
             chore={chore}
             assigneeName={assigneeName(chore.assignedToId)}
             isMe={chore.assignedToId === currentUserId}
-            hasReminder={false}
+            hasReminder={chore.reminder !== null}
             canEdit={canEdit}
             canChangeStatus={canMove(chore)}
             onOpen={onOpen}

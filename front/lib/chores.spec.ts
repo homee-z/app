@@ -1,4 +1,4 @@
-import { applyChoreChange, CHORE_TAGS, collectTags, tagOptions, dayToIso, dueLabel, filterChores, groupByStatus, NO_FILTERS, toDayString } from "./chores";
+import { applyChoreChange, CHORE_TAGS, collectTags, tagOptions, dayToIso, dueLabel, filterChores, groupByStatus, NO_FILTERS, notifyAt, reminderAt, reminderTime, toDayString } from "./chores";
 import { describe, it, expect } from "@jest/globals";
 import type { Chore } from "@/types/chore-types";
 
@@ -12,6 +12,7 @@ const chore = (overrides: Partial<Chore> = {}): Chore => ({
     status: "todo",
     dueDate: "2026-12-10T12:00:00.000Z",
     tags: ["Extérieur"],
+    reminder: null,
     createdAt: "2026-12-01T10:00:00.000Z",
     ...overrides,
 });
@@ -129,5 +130,20 @@ describe("tags", () => {
 
     it("offers the default tags first, then the custom ones", () => {
         expect(tagOptions(chores)).toEqual([...CHORE_TAGS, "cuisine", "Jardin"]);
+    });
+});
+
+describe("reminder helpers", () => {
+    it("builds the reminder time on the chore day and reads it back", () => {
+        const iso = reminderAt("2026-12-10", "08:30");
+
+        expect(toDayString(iso)).toBe("2026-12-10");
+        expect(reminderTime(iso)).toBe("08:30");
+    });
+
+    it("notifies the chosen number of days before", () => {
+        const remindAt = reminderAt("2026-12-10", "09:00");
+
+        expect(notifyAt({ remindAt, notifyBeforeMinutes: 1440 }).toISOString()).toBe(reminderAt("2026-12-09", "09:00"));
     });
 });

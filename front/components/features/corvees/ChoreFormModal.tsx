@@ -3,19 +3,28 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Calendar, Link, X } from "lucide-react";
+import { Bell, Calendar, Link, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { TagToggle } from "@/components/ui/tag/TagToggle";
 import { useDismiss } from "@/hooks/useDismiss";
-import { CHORE_STATUSES, dayToIso, STATUS_LABEL, toDayString } from "@/lib/chores";
+import {
+    CHORE_STATUSES,
+    dayToIso,
+    DEFAULT_REMINDER_TIME,
+    notifyAt,
+    REMINDER_OFFSETS,
+    reminderAt,
+    reminderTime,
+    STATUS_LABEL,
+    toDayString,
+} from "@/lib/chores";
 import { frenchError } from "@/lib/errors";
-import type { Chore, ChoreStatus, CreateChoreInput } from "@/types/chore-types";
+import type { Chore, ChoreReminder, ChoreStatus, CreateChoreInput } from "@/types/chore-types";
 import type { Member } from "@/types/household-types";
 import type { ShoppingList } from "@/types/shopping-list-types";
 
 const NAME_MAX = 100;
-const REMINDER_OPTIONS = ["Le jour même", "La veille", "2 jours avant"];
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -69,6 +78,9 @@ export function ChoreFormModal({
     const [status, setStatus] = useState<ChoreStatus>(chore?.status ?? initialStatus);
     const [shoppingListId, setShoppingListId] = useState<string | null>(linkedList?.id ?? null);
     const [pickingList, setPickingList] = useState(false);
+    const [reminderOn, setReminderOn] = useState(chore?.reminder != null);
+    const [notifyBefore, setNotifyBefore] = useState(chore?.reminder?.notifyBeforeMinutes ?? 0);
+    const [time, setTime] = useState(chore?.reminder ? reminderTime(chore.reminder.remindAt) : DEFAULT_REMINDER_TIME);
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
 
@@ -102,12 +114,23 @@ export function ChoreFormModal({
         const trimmed = name.trim();
         if (!trimmed) return setError("Donnez un nom à la corvée.");
         if (!dueDate) return setError("Choisissez une date.");
+        if (reminderOn && !time) return setError("Choisissez l’heure du rappel.");
+
+        const reminder: ChoreReminder | null = reminderOn
+            ? { remindAt: reminderAt(dueDate, time), notifyBeforeMinutes: notifyBefore }
+            : null;
+        const rescheduled =
+            reminder !== null &&
+            (reminder.remindAt !== chore?.reminder?.remindAt || reminder.notifyBeforeMinutes !== chore?.reminder?.notifyBeforeMinutes);
+        if (reminder && rescheduled && notifyAt(reminder) <= new Date()) {
+            return setError("L’heure du rappel est déjà passée.");
+        }
 
         setError(null);
         setSaving(true);
         try {
             await onSubmit({
-                input: { name: trimmed, assignedToId, dueDate: dayToIso(dueDate), tags },
+                input: { name: trimmed, assignedToId, dueDate: dayToIso(dueDate), tags, reminder },
                 status,
                 shoppingListId,
             });
@@ -319,20 +342,38 @@ export function ChoreFormModal({
                         </div>
                     </Field>
 
-                    <div inert aria-disabled="true" className="flex flex-col gap-3 rounded-xl border border-line-soft bg-surface p-3.5 opacity-60">
+                    <div className="flex flex-col gap-3 rounded-xl border border-line-soft bg-surface p-3.5">
                         <div className="flex items-center justify-between">
-                            <span>
+                            <span id={`${titleId}-reminder`}>
                                 <span className="block text-[13.5px] font-semibold text-ink">Rappel</span>
                                 <span className="hidden text-[12.5px] text-ink-soft lg:block">Notifier la personne assignée</span>
                             </span>
-                            <Switch checked={false} onChange={() => undefined} aria-label="Rappel" />
+                            <Switch checked={reminderOn} onChange={setReminderOn} aria-labelledby={`${titleId}-reminder`} />
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            {REMINDER_OPTIONS.map((option) => (
-                                <TagToggle key={option} selected={false} onToggle={() => undefined}>
-                                    {option}
-                                </TagToggle>
-                            ))}
+                        <div className={`flex flex-col gap-3 ${reminderOn ? "" : "opacity-50"}`} inert={!reminderOn}>
+                            <div role="group" aria-label="Quand envoyer le rappel" className="flex flex-wrap gap-2">
+                                {REMINDER_OFFSETS.map((option) => (
+                                    <TagToggle
+                                        key={option.minutes}
+                                        selected={notifyBefore === option.minutes}
+                                        onToggle={() => setNotifyBefore(option.minutes)}
+                                    >
+                                        {option.label}
+                                    </TagToggle>
+                                ))}
+                            </div>
+                            <label className="flex items-center justify-between gap-3 text-[13px] font-semibold text-ink">
+                                <span className="flex items-center gap-2">
+                                    <Bell size={15} strokeWidth={2.25} className="text-ink-faint" aria-hidden />
+                                    Heure
+                                </span>
+                                <input
+                                    type="time"
+                                    value={time}
+                                    onChange={(event) => setTime(event.target.value)}
+                                    className="h-10 rounded-[10px] border border-line bg-white px-3 text-[14px] font-medium text-ink-strong"
+                                />
+                            </label>
                         </div>
                     </div>
 

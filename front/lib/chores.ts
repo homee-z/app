@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, endOfWeek, format, isWithinInterval, parseISO, startOfWeek } from "date-fns";
 import { fr } from "date-fns/locale";
-import type { Chore, ChoreChange, ChoreStatus } from "@/types/chore-types";
+import type { Chore, ChoreChange, ChoreReminder, ChoreStatus } from "@/types/chore-types";
 
 export const CHORE_STATUSES: ChoreStatus[] = ["todo", "in_progress", "done"];
 
@@ -42,6 +42,21 @@ export type DueLabel = { text: string; short: string; tone: "late" | "soon" | "d
 export const toDayString = (iso: string) => format(parseISO(iso), "yyyy-MM-dd");
 
 export const dayToIso = (day: string) => new Date(`${day}T12:00:00`).toISOString();
+
+export const REMINDER_OFFSETS = [
+    { minutes: 0, label: "Le jour même" },
+    { minutes: 1440, label: "La veille" },
+    { minutes: 2880, label: "2 jours avant" },
+];
+
+export const DEFAULT_REMINDER_TIME = "09:00";
+
+export const reminderAt = (day: string, time: string) => new Date(`${day}T${time}:00`).toISOString();
+
+export const reminderTime = (iso: string) => format(parseISO(iso), "HH:mm");
+
+export const notifyAt = (reminder: ChoreReminder) =>
+    new Date(new Date(reminder.remindAt).getTime() - reminder.notifyBeforeMinutes * 60_000);
 
 export function hasActiveFilters(filters: ChoreFilters): boolean {
     return filters.memberId !== null || filters.tags.length > 0 || filters.period !== null;
