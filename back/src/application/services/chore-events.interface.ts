@@ -2,6 +2,11 @@ import { ChoreStatusValue } from '../../domain/value-objects/chore-status.value-
 
 export const CHORE_EVENTS = Symbol('CHORE_EVENTS');
 
+export interface ChoreReminderView {
+  remindAt: Date;
+  notifyBeforeMinutes: number;
+}
+
 export interface ChoreEventData {
   id: string;
   householdId: string;
@@ -12,6 +17,7 @@ export interface ChoreEventData {
   status: ChoreStatusValue;
   dueDate: Date;
   tags: string[];
+  reminder: ChoreReminderView | null;
   createdAt: Date;
 }
 

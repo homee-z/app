@@ -4,6 +4,8 @@ import { AuthModule } from '../auth.module';
 import { HouseholdsModule } from '../households/households.module';
 import { ChoreOrmEntity } from '../../../repositories/postgres/chore.orm-entity';
 import { ChorePostgresRepository } from '../../../repositories/postgres/chore.postgres.repository';
+import { ReminderOrmEntity } from '../../../repositories/postgres/reminder.orm-entity';
+import { ReminderPostgresRepository } from '../../../repositories/postgres/reminder.postgres.repository';
 import { ChoreStreamService } from '../../../services/chore-stream.service';
 import {
   CHORE_REPOSITORY,
@@ -17,6 +19,11 @@ import {
   CHORE_EVENTS,
   ChoreEventsInterface,
 } from '../../../../application/services/chore-events.interface';
+import {
+  REMINDER_REPOSITORY,
+  ReminderRepositoryInterface,
+} from '../../../../application/repositories/reminder.repository.interface';
+import { ChoreReminders } from '../../../../application/usecases/chores/chore-reminders';
 import { CreateChoreUseCase } from '../../../../application/usecases/chores/create-chore.usecase';
 import { UpdateChoreUseCase } from '../../../../application/usecases/chores/update-chore.usecase';
 import { DeleteChoreUseCase } from '../../../../application/usecases/chores/delete-chore.usecase';
@@ -29,9 +36,16 @@ type Chores = ChoreRepositoryInterface;
 type Members = HouseholdMemberRepositoryInterface;
 type Events = ChoreEventsInterface;
 
+const CHORE_DEPS = [
+  CHORE_REPOSITORY,
+  HOUSEHOLD_MEMBER_REPOSITORY,
+  CHORE_EVENTS,
+  ChoreReminders,
+];
+
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChoreOrmEntity]),
+    TypeOrmModule.forFeature([ChoreOrmEntity, ReminderOrmEntity]),
     AuthModule,
     HouseholdsModule,
   ],
@@ -39,36 +53,59 @@ type Events = ChoreEventsInterface;
   providers: [
     { provide: CHORE_REPOSITORY, useClass: ChorePostgresRepository },
     ChoreStreamService,
+    { provide: REMINDER_REPOSITORY, useClass: ReminderPostgresRepository },
+    {
+      provide: ChoreReminders,
+      useFactory: (reminders: ReminderRepositoryInterface) =>
+        new ChoreReminders(reminders),
+      inject: [REMINDER_REPOSITORY],
+    },
     { provide: CHORE_EVENTS, useExisting: ChoreStreamService },
     {
       provide: CreateChoreUseCase,
-      useFactory: (repo: Chores, members: Members, events: Events) =>
-        new CreateChoreUseCase(repo, members, events),
-      inject: [CHORE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY, CHORE_EVENTS],
+      useFactory: (
+        repo: Chores,
+        members: Members,
+        events: Events,
+        reminders: ChoreReminders,
+      ) => new CreateChoreUseCase(repo, members, events, reminders),
+      inject: CHORE_DEPS,
     },
     {
       provide: UpdateChoreUseCase,
-      useFactory: (repo: Chores, members: Members, events: Events) =>
-        new UpdateChoreUseCase(repo, members, events),
-      inject: [CHORE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY, CHORE_EVENTS],
+      useFactory: (
+        repo: Chores,
+        members: Members,
+        events: Events,
+        reminders: ChoreReminders,
+      ) => new UpdateChoreUseCase(repo, members, events, reminders),
+      inject: CHORE_DEPS,
     },
     {
       provide: DeleteChoreUseCase,
-      useFactory: (repo: Chores, members: Members, events: Events) =>
-        new DeleteChoreUseCase(repo, members, events),
-      inject: [CHORE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY, CHORE_EVENTS],
+      useFactory: (
+        repo: Chores,
+        members: Members,
+        events: Events,
+        reminders: ChoreReminders,
+      ) => new DeleteChoreUseCase(repo, members, events, reminders),
+      inject: CHORE_DEPS,
     },
     {
       provide: UpdateChoreStatusUseCase,
-      useFactory: (repo: Chores, members: Members, events: Events) =>
-        new UpdateChoreStatusUseCase(repo, members, events),
-      inject: [CHORE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY, CHORE_EVENTS],
+      useFactory: (
+        repo: Chores,
+        members: Members,
+        events: Events,
+        reminders: ChoreReminders,
+      ) => new UpdateChoreStatusUseCase(repo, members, events, reminders),
+      inject: CHORE_DEPS,
     },
     {
       provide: ListChoresUseCase,
-      useFactory: (repo: Chores, members: Members) =>
-        new ListChoresUseCase(repo, members),
-      inject: [CHORE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY],
+      useFactory: (repo: Chores, members: Members, reminders: ChoreReminders) =>
+        new ListChoresUseCase(repo, members, reminders),
+      inject: [CHORE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY, ChoreReminders],
     },
     {
       provide: WatchChoresUseCase,

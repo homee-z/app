@@ -49,6 +49,7 @@ export class ChorePostgresRepository implements ChoreRepositoryInterface {
       status: new ChoreStatus(orm.status),
       dueDate: orm.dueDate,
       tags: orm.tags,
+      reminderId: orm.reminderId,
       createdAt: orm.createdAt,
     });
   }
@@ -64,6 +65,7 @@ export class ChorePostgresRepository implements ChoreRepositoryInterface {
     orm.status = chore.status.value;
     orm.dueDate = chore.dueDate;
     orm.tags = chore.tags;
+    orm.reminderId = chore.reminderId;
     orm.createdAt = chore.createdAt;
     return orm;
   }

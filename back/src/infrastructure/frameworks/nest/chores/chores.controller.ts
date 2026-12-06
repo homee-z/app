@@ -23,12 +23,21 @@ import { WatchChoresUseCase } from '../../../../application/usecases/chores/watc
 import { CreateChoreDto } from './dto/create-chore.dto';
 import { UpdateChoreDto } from './dto/update-chore.dto';
 import { UpdateChoreStatusDto } from './dto/update-chore-status.dto';
+import { ChoreReminderDto } from './dto/chore-reminder.dto';
 
 type AuthUser = { sub: string };
 
 const uuid = new ParseUUIDPipe();
 
 export const STREAM_HEARTBEAT_MS = 25_000;
+
+const toReminder = (dto: ChoreReminderDto | null | undefined) =>
+  dto
+    ? {
+        remindAt: new Date(dto.remindAt),
+        notifyBeforeMinutes: dto.notifyBeforeMinutes,
+      }
+    : dto;
 
 @Controller('households/:householdId/chores')
 @UseGuards(AuthGuard)
@@ -99,6 +108,7 @@ export class ChoresController {
       description: dto.description,
       dueDate: new Date(dto.dueDate),
       tags: dto.tags,
+      reminder: toReminder(dto.reminder),
     });
   }
 
@@ -118,6 +128,7 @@ export class ChoresController {
       dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
       tags: dto.tags,
       assignedToId: dto.assignedToId,
+      reminder: toReminder(dto.reminder),
     });
   }
 

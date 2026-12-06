@@ -13,6 +13,7 @@ import {
 } from '../../../domain/value-objects/chore-status.value-object';
 import { CHORE_NAME_MAX } from '../../../domain/entities/chore.entity';
 import { HouseholdOrmEntity } from './household.orm-entity';
+import { ReminderOrmEntity } from './reminder.orm-entity';
 import { UserOrmEntity } from './user.orm-entity';
 
 @Entity('chores')
@@ -50,6 +51,9 @@ export class ChoreOrmEntity {
   @Column({ type: 'text', array: true, default: '{}' })
   tags: string[];
 
+  @Column({ name: 'reminder_id', type: 'uuid', nullable: true })
+  reminderId: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
@@ -73,4 +77,11 @@ export class ChoreOrmEntity {
     foreignKeyConstraintName: 'FK_chores_assigned_to_id',
   })
   assignedTo?: UserOrmEntity;
+
+  @ManyToOne(() => ReminderOrmEntity, { onDelete: 'SET NULL' })
+  @JoinColumn({
+    name: 'reminder_id',
+    foreignKeyConstraintName: 'FK_chores_reminder_id',
+  })
+  reminder?: ReminderOrmEntity | null;
 }

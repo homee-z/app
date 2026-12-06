@@ -5,12 +5,14 @@ import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { InvalidChoreStatusException } from '../../../domain/value-objects/chore-status.value-object';
 import { HouseholdMemberInMemoryRepository } from '../../../infrastructure/repositories/in-memory/household-member.in-memory.repository';
 import { ChoreInMemoryRepository } from '../../../infrastructure/repositories/in-memory/chore.in-memory.repository';
+import { ReminderInMemoryRepository } from '../../../infrastructure/repositories/in-memory/reminder.in-memory.repository';
 import { ChoreStreamService } from '../../../infrastructure/services/chore-stream.service';
 import {
   ChoreEvent,
   ChoreEventListener,
   ChoreEventsInterface,
 } from '../../services/chore-events.interface';
+import { ChoreReminders } from './chore-reminders';
 import { CreateChoreUseCase } from './create-chore.usecase';
 import { DeleteChoreUseCase } from './delete-chore.usecase';
 import { ListChoresUseCase } from './list-chores.usecase';
@@ -20,6 +22,8 @@ import { WatchChoresUseCase } from './watch-chores.usecase';
 
 const HOUSEHOLD = 'household-1';
 const DUE = new Date('2026-12-10T18:00:00Z');
+const NOW = new Date('2026-12-06T10:00:00Z');
+const REMIND_AT = new Date('2026-12-10T08:00:00Z');
 
 const member = (
   userId: string,
@@ -51,6 +55,8 @@ describe('Chores use cases', () => {
   let chores: ChoreInMemoryRepository;
   let members: HouseholdMemberInMemoryRepository;
   let events: RecordingChoreEvents;
+  let reminderRepo: ReminderInMemoryRepository;
+  let reminders: ChoreReminders;
   let create: CreateChoreUseCase;
   let update: UpdateChoreUseCase;
   let updateStatus: UpdateChoreStatusUseCase;
@@ -61,11 +67,18 @@ describe('Chores use cases', () => {
     chores = new ChoreInMemoryRepository();
     members = new HouseholdMemberInMemoryRepository();
     events = new RecordingChoreEvents();
-    create = new CreateChoreUseCase(chores, members, events);
-    update = new UpdateChoreUseCase(chores, members, events);
-    updateStatus = new UpdateChoreStatusUseCase(chores, members, events);
-    remove = new DeleteChoreUseCase(chores, members, events);
-    list = new ListChoresUseCase(chores, members);
+    reminderRepo = new ReminderInMemoryRepository();
+    reminders = new ChoreReminders(reminderRepo, () => NOW);
+    create = new CreateChoreUseCase(chores, members, events, reminders);
+    update = new UpdateChoreUseCase(chores, members, events, reminders);
+    updateStatus = new UpdateChoreStatusUseCase(
+      chores,
+      members,
+      events,
+      reminders,
+    );
+    remove = new DeleteChoreUseCase(chores, members, events, reminders);
+    list = new ListChoresUseCase(chores, members, reminders);
 
     await members.save(member('admin', 'admin'));
     await members.save(member('alice'));
@@ -357,11 +370,192 @@ describe('Chores use cases', () => {
     });
   });
 
+  describe('reminder', () => {
+    const remindAs = (
+      userId: string,
+      reminder: { remindAt: Date; notifyBeforeMinutes: number } | null,
+    ) =>
+      create.execute({
+        userId,
+        householdId: HOUSEHOLD,
+        assignedToId: 'bob',
+        name: 'Faire la vaisselle',
+        dueDate: DUE,
+        reminder,
+      });
+
+    it('creates a reminder for the assignee', async () => {
+      const result = await remindAs('alice', {
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 1440,
+      });
+
+      expect(result.reminder).toEqual({
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 1440,
+      });
+      const [saved] = await reminderRepo.findByHousehold(HOUSEHOLD);
+      expect(saved.title).toBe('Corvée : Faire la vaisselle');
+      expect(saved.recipientIds).toEqual(['bob']);
+      expect(saved.createdById).toBe('alice');
+      expect((await chores.findById(result.id))?.reminderId).toBe(saved.id);
+    });
+
+    it('has no reminder by default', async () => {
+      const result = await createAs('alice');
+
+      expect(result.reminder).toBeNull();
+      expect(await reminderRepo.findByHousehold(HOUSEHOLD)).toHaveLength(0);
+    });
+
+    it('refuses a reminder time already passed', async () => {
+      await expect(
+        remindAs('alice', {
+          remindAt: new Date('2026-12-06T09:00:00Z'),
+          notifyBeforeMinutes: 0,
+        }),
+      ).rejects.toThrow("L'heure du rappel est déjà passée.");
+      await expect(
+        remindAs('alice', { remindAt: REMIND_AT, notifyBeforeMinutes: 7200 }),
+      ).rejects.toThrow(InvalidChoreException);
+      expect(await chores.findByHousehold(HOUSEHOLD)).toHaveLength(0);
+    });
+
+    it('reschedules, follows the assignee and removes the reminder', async () => {
+      const created = await remindAs('alice', {
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 0,
+      });
+
+      const moved = await update.execute({
+        userId: 'alice',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        assignedToId: 'alice',
+        reminder: { remindAt: REMIND_AT, notifyBeforeMinutes: 2880 },
+      });
+      expect(moved.reminder?.notifyBeforeMinutes).toBe(2880);
+      const [saved] = await reminderRepo.findByHousehold(HOUSEHOLD);
+      expect(saved.recipientIds).toEqual(['alice']);
+
+      const cleared = await update.execute({
+        userId: 'alice',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        reminder: null,
+      });
+      expect(cleared.reminder).toBeNull();
+      expect(await reminderRepo.findByHousehold(HOUSEHOLD)).toHaveLength(0);
+    });
+
+    it('keeps an unchanged reminder even once its time has passed', async () => {
+      const created = await remindAs('alice', {
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 0,
+      });
+      const late = new ChoreReminders(
+        reminderRepo,
+        () => new Date('2026-12-11T00:00:00Z'),
+      );
+      const lateUpdate = new UpdateChoreUseCase(chores, members, events, late);
+
+      const result = await lateUpdate.execute({
+        userId: 'alice',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        name: 'Vaisselle',
+        reminder: { remindAt: REMIND_AT, notifyBeforeMinutes: 0 },
+      });
+
+      expect(result.reminder).not.toBeNull();
+      const [saved] = await reminderRepo.findByHousehold(HOUSEHOLD);
+      expect(saved.title).toBe('Corvée : Vaisselle');
+      expect(saved.isCompleted).toBe(true);
+    });
+
+    it('completes the reminder with the chore and reopens it', async () => {
+      const created = await remindAs('alice', {
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 0,
+      });
+      const setStatus = (status: string) =>
+        updateStatus.execute({
+          userId: 'bob',
+          householdId: HOUSEHOLD,
+          choreId: created.id,
+          status,
+        });
+
+      await setStatus('done');
+      expect(
+        (await reminderRepo.findByHousehold(HOUSEHOLD))[0].isCompleted,
+      ).toBe(true);
+
+      await setStatus('todo');
+      expect(
+        (await reminderRepo.findByHousehold(HOUSEHOLD))[0].isCompleted,
+      ).toBe(false);
+    });
+
+    it('lists the chores with their reminder', async () => {
+      await remindAs('alice', { remindAt: REMIND_AT, notifyBeforeMinutes: 0 });
+      await createAs('alice');
+
+      const result = await list.execute({
+        userId: 'bob',
+        householdId: HOUSEHOLD,
+      });
+
+      expect(
+        result.map((c) => c.reminder?.notifyBeforeMinutes ?? null),
+      ).toEqual([0, null]);
+    });
+
+    it('forgets a reminder deleted from the reminders page', async () => {
+      const created = await remindAs('alice', {
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 0,
+      });
+      const [saved] = await reminderRepo.findByHousehold(HOUSEHOLD);
+      await reminderRepo.delete(saved.id);
+
+      const result = await update.execute({
+        userId: 'alice',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        name: 'Vaisselle',
+      });
+
+      expect(result.reminder).toBeNull();
+      expect((await chores.findById(created.id))?.reminderId).toBeNull();
+    });
+
+    it('deletes the reminder with the chore', async () => {
+      const created = await remindAs('alice', {
+        remindAt: REMIND_AT,
+        notifyBeforeMinutes: 0,
+      });
+
+      await remove.execute({
+        userId: 'alice',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+      });
+
+      expect(await reminderRepo.findByHousehold(HOUSEHOLD)).toHaveLength(0);
+    });
+  });
+
   describe('watch', () => {
     it('forwards the events of the household to an active member', async () => {
       const stream = new ChoreStreamService();
       const watch = new WatchChoresUseCase(members, stream);
-      const createWithStream = new CreateChoreUseCase(chores, members, stream);
+      const createWithStream = new CreateChoreUseCase(
+        chores,
+        members,
+        stream,
+        reminders,
+      );
       const onEvent = jest.fn();
 
       const unsubscribe = await watch.execute({
