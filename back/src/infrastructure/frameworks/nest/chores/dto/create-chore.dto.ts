@@ -7,13 +7,16 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import {
   CHORE_DESCRIPTION_MAX,
   CHORE_NAME_MAX,
   CHORE_TAGS_MAX,
   CHORE_TAG_MAX,
 } from '../../../../../domain/entities/chore.entity';
+import { ChoreReminderDto } from './chore-reminder.dto';
 
 export class CreateChoreDto {
   @IsString()
@@ -38,4 +41,9 @@ export class CreateChoreDto {
   @IsString({ each: true })
   @MaxLength(CHORE_TAG_MAX, { each: true })
   tags?: string[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ChoreReminderDto)
+  reminder?: ChoreReminderDto | null;
 }

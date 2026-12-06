@@ -4,6 +4,7 @@ import { ChoreRepositoryInterface } from '../../repositories/chore.repository.in
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { ChoreEventsInterface } from '../../services/chore-events.interface';
 import { requireActiveMember } from '../households/household-access';
+import { ChoreReminders } from './chore-reminders';
 
 export interface DeleteChoreCommand {
   userId: string;
@@ -16,6 +17,7 @@ export class DeleteChoreUseCase {
     private readonly choreRepository: ChoreRepositoryInterface,
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
     private readonly choreEvents: ChoreEventsInterface,
+    private readonly choreReminders: ChoreReminders,
   ) {}
 
   public async execute(command: DeleteChoreCommand): Promise<void> {
@@ -37,6 +39,7 @@ export class DeleteChoreUseCase {
     }
 
     await this.choreRepository.delete(chore.id);
+    await this.choreReminders.remove(chore);
 
     this.choreEvents.publish({
       type: 'deleted',

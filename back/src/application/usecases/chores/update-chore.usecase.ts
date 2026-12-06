@@ -1,11 +1,18 @@
 import { InvalidChoreException } from '../../../domain/entities/chore.entity';
 import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
-import { ChoreStatusValue } from '../../../domain/value-objects/chore-status.value-object';
 import { ChoreRepositoryInterface } from '../../repositories/chore.repository.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
-import { ChoreEventsInterface } from '../../services/chore-events.interface';
+import {
+  ChoreEventData,
+  ChoreEventsInterface,
+} from '../../services/chore-events.interface';
 import { requireActiveMember } from '../households/household-access';
+import {
+  ChoreReminderInput,
+  ChoreReminders,
+  toChoreData,
+} from './chore-reminders';
 
 export interface UpdateChoreCommand {
   userId: string;
@@ -16,26 +23,17 @@ export interface UpdateChoreCommand {
   dueDate?: Date;
   tags?: string[];
   assignedToId?: string;
+  reminder?: ChoreReminderInput | null;
 }
 
-export interface UpdateChoreResult {
-  id: string;
-  householdId: string;
-  createdById: string;
-  assignedToId: string;
-  name: string;
-  description: string;
-  status: ChoreStatusValue;
-  dueDate: Date;
-  tags: string[];
-  createdAt: Date;
-}
+export type UpdateChoreResult = ChoreEventData;
 
 export class UpdateChoreUseCase {
   constructor(
     private readonly choreRepository: ChoreRepositoryInterface,
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
     private readonly choreEvents: ChoreEventsInterface,
+    private readonly choreReminders: ChoreReminders,
   ) {}
 
   public async execute(
@@ -75,20 +73,14 @@ export class UpdateChoreUseCase {
       assignedToId: command.assignedToId,
     });
 
+    const reminder = await this.choreReminders.apply(
+      chore,
+      command.userId,
+      command.reminder,
+    );
     await this.choreRepository.update(chore);
 
-    const result: UpdateChoreResult = {
-      id: chore.id,
-      householdId: chore.householdId,
-      createdById: chore.createdById,
-      assignedToId: chore.assignedToId,
-      name: chore.name,
-      description: chore.description,
-      status: chore.status.value,
-      dueDate: chore.dueDate,
-      tags: [...chore.tags],
-      createdAt: chore.createdAt,
-    };
+    const result = toChoreData(chore, reminder);
 
     this.choreEvents.publish({
       type: 'updated',
