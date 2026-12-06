@@ -5,6 +5,7 @@ export const CHORE_NAME_MAX = 100;
 export const CHORE_DESCRIPTION_MAX = 1000;
 export const CHORE_TAGS_MAX = 10;
 export const CHORE_TAG_MAX = 30;
+export const CHORE_REMINDER_OFFSETS = [0, 1440, 2880] as const;
 
 export class InvalidChoreException extends DomainError {
   constructor(message: string) {
@@ -23,6 +24,7 @@ export interface ChoreProps {
   status?: ChoreStatus;
   dueDate: Date;
   tags?: string[];
+  reminderId?: string | null;
   createdAt?: Date;
 }
 
@@ -44,6 +46,7 @@ export class ChoreEntity {
   public status: ChoreStatus;
   public dueDate: Date;
   public tags: string[];
+  public reminderId: string | null;
   public readonly createdAt: Date;
 
   constructor(props: ChoreProps) {
@@ -60,6 +63,7 @@ export class ChoreEntity {
     this.status = props.status ?? ChoreStatus.todo();
     this.dueDate = props.dueDate;
     this.tags = this.normalizeTags(props.tags ?? []);
+    this.reminderId = props.reminderId ?? null;
     this.createdAt = props.createdAt ?? new Date();
   }
 
@@ -93,6 +97,10 @@ export class ChoreEntity {
 
   changeStatus(status: ChoreStatus): void {
     this.status = status;
+  }
+
+  setReminder(reminderId: string | null): void {
+    this.reminderId = reminderId;
   }
 
   reassign(userId: string): void {

@@ -10,6 +10,8 @@ import { ListChoresUseCase } from '../../../../application/usecases/chores/list-
 import { WatchChoresUseCase } from '../../../../application/usecases/chores/watch-chores.usecase';
 import { ChoreInMemoryRepository } from '../../../repositories/in-memory/chore.in-memory.repository';
 import { HouseholdMemberInMemoryRepository } from '../../../repositories/in-memory/household-member.in-memory.repository';
+import { ChoreReminders } from '../../../../application/usecases/chores/chore-reminders';
+import { ReminderInMemoryRepository } from '../../../repositories/in-memory/reminder.in-memory.repository';
 import { ChoreStreamService } from '../../../services/chore-stream.service';
 import { ChoresController, STREAM_HEARTBEAT_MS } from './chores.controller';
 
@@ -45,12 +47,13 @@ describe('ChoresController', () => {
     chores = new ChoreInMemoryRepository();
     members = new HouseholdMemberInMemoryRepository();
     stream = new ChoreStreamService();
+    const reminders = new ChoreReminders(new ReminderInMemoryRepository());
     controller = new ChoresController(
-      new CreateChoreUseCase(chores, members, stream),
-      new UpdateChoreUseCase(chores, members, stream),
-      new DeleteChoreUseCase(chores, members, stream),
-      new UpdateChoreStatusUseCase(chores, members, stream),
-      new ListChoresUseCase(chores, members),
+      new CreateChoreUseCase(chores, members, stream, reminders),
+      new UpdateChoreUseCase(chores, members, stream, reminders),
+      new DeleteChoreUseCase(chores, members, stream, reminders),
+      new UpdateChoreStatusUseCase(chores, members, stream, reminders),
+      new ListChoresUseCase(chores, members, reminders),
       new WatchChoresUseCase(members, stream),
     );
 

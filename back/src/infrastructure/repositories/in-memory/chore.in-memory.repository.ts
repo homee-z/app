@@ -13,6 +13,7 @@ const clone = (chore: ChoreEntity): ChoreEntity =>
     status: new ChoreStatus(chore.status.value),
     dueDate: new Date(chore.dueDate),
     tags: [...chore.tags],
+    reminderId: chore.reminderId,
     createdAt: new Date(chore.createdAt),
   });
 
