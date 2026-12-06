@@ -12,7 +12,7 @@ export const ALL_HOUSEHOLD = "__all__";
 
 type MemberSelectProps = {
     members: Member[];
-    value: string | null; // un id, ALL_HOUSEHOLD, ou null = personne
+    value: string | null;
     onChange: (value: string | null) => void;
     currentUserId?: string;
     label: string;
@@ -39,7 +39,6 @@ export function MemberSelect({ members, value, onChange, currentUserId, label, d
         m.firstName.toLowerCase().includes(query.trim().toLowerCase()),
     );
 
-    // Ce que le champ fermé affiche
     const selected = members.find((m) => m.id === value);
     const triggerAvatar = value === null ? <Avatar variant="unassigned" size={20} /> : value === ALL_HOUSEHOLD ? <Avatar variant="household" size={20} /> :
     <Avatar firstName={selected?.firstName} size={20} isMe={selected?.id === currentUserId} />;

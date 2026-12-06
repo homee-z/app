@@ -27,7 +27,6 @@ export function ConfirmDialog({
     onConfirm,
     onCancel,
 }: ConfirmDialogProps) {
-    // Pas de fermeture (Échap, fond, Annuler) tant que l'action tourne
     const handleCancel = () => {
         if (!loading) onCancel();
     };

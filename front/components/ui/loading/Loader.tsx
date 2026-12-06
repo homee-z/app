@@ -1,4 +1,3 @@
-// components/ui/Loader.tsx
 import { Spinner } from "@/components/ui/loading/Spinner";
 
 type LoaderProps = {

@@ -1,6 +1,5 @@
 "use client";
 
-/** Écran d'erreur commun aux sections de l'app (fichiers error.tsx de Next). */
 export function RouteError({ reset }: { reset: () => void }) {
     return (
         <div>

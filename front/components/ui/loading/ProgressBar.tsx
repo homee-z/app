@@ -1,13 +1,8 @@
 type ProgressBarProps = {
-    /** Valeur courante (sur `max`). */
     value: number;
-    /** Valeur maximale, 100 par défaut. Si 0, la barre est vide. */
     max?: number;
-    /** Couleur de remplissage CSS (ex. couleur de catégorie). Par défaut : orange de la marque. */
     color?: string;
-    /** Anime la largeur quand la valeur change. */
     animated?: boolean;
-    /** Nom accessible de la barre (ex. « Avancement de la liste Courses »). */
     label?: string;
     className?: string;
 };

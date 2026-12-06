@@ -1,4 +1,3 @@
-// components/ui/LoadingOverlay.tsx
 import { Spinner } from "@/components/ui/loading/Spinner";
 
 type LoadingOverlayProps = {

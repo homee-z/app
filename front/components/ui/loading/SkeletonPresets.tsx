@@ -2,7 +2,6 @@ import { Skeleton } from "@/components/ui/loading/Skeleton";
 
 const repeat = (count: number) => Array.from({ length: count }, (_, i) => i);
 
-// 1. Titre + paragraphe
 export function SkeletonText({ lines = 3 }: { lines?: number }) {
     return (
         <div className="flex flex-col gap-2.5">
@@ -14,7 +13,6 @@ export function SkeletonText({ lines = 3 }: { lines?: number }) {
     );
 }
 
-// 2. Liste (corvées, membres, courses)
 export function SkeletonList({ count = 3 }: { count?: number }) {
     return (
         <div className="divide-y divide-line rounded-2xl border border-line bg-white">
@@ -32,7 +30,6 @@ export function SkeletonList({ count = 3 }: { count?: number }) {
     );
 }
 
-// 3. Carte corvée / tâche
 export function SkeletonCard() {
     return (
         <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-4">
@@ -47,7 +44,6 @@ export function SkeletonCard() {
     );
 }
 
-// 4. Carte recette (image)
 export function SkeletonRecipeCard() {
     return (
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
@@ -60,7 +56,6 @@ export function SkeletonRecipeCard() {
     );
 }
 
-// 5. Lignes de tableau (budget)
 export function SkeletonTable({ rows = 3 }: { rows?: number }) {
     return (
         <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-4">
@@ -75,7 +70,6 @@ export function SkeletonTable({ rows = 3 }: { rows?: number }) {
     );
 }
 
-// 6. Statistique (KPI du dashboard)
 export function SkeletonStat() {
     return (
         <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-4">

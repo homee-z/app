@@ -35,7 +35,6 @@
   --success-soft: #eaf4ea;
   --success-wash: #f4faf4;
 
-  /* Anciennement orange-50/700, ink-600/200, red-50, green-50, amber-50/500 */
   --brand-pale: #fbeee6;
   --brand-deepest: #6e3610;
   --ink-muted: #5c5748;
@@ -46,7 +45,6 @@
   --warning-soft: #fbf1de;
   --skeleton: #f1eee8;
 
-  /* Teintes complémentaires (anciens hex codés en dur dans les pages) */
   --surface-light: #fcfbf8;
   --surface-warm: #faf8f4;
   --surface-cream: #faf7f2;
@@ -72,7 +70,6 @@
   --success-deep: #2f5e3d;
   --success-ink: #20422a;
 
-  /* Palette des catégories (graphiques du budget) */
   --chart-blue: #3a5a8a;
   --chart-violet: #8a5ac1;
   --chart-olive: #8a7a2f;
@@ -162,7 +159,7 @@
   --color-chart-teal: var(--chart-teal);
 
   --breakpoint-ds-sm: 390px;
-  --breakpoint-ds-md: 768px;   /* à confirmer dans Figma */
+  --breakpoint-ds-md: 768px;
   --breakpoint-ds-lg: 1440px;
 }
 
@@ -181,16 +178,6 @@
     animation: none;
   }
 }
-
-/* Dark mode désactivé temporairement, pour tester les pages en thème clair.
-À réactiver (ou supprimer) quand le design aura une version sombre.
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-*/
 
 html {
   @media (prefers-reduced-motion: no-preference) {

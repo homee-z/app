@@ -24,7 +24,6 @@ const MONTHS = [
   "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
 ];
 
-// Variables CSS de globals.css (mêmes valeurs qu'avant)
 const DOT_COLORS = [
   "var(--brand)",
   "var(--success-bright)",

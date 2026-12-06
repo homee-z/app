@@ -1,6 +1,6 @@
 type SkeletonProps = {
     className?: string;
-    round?: boolean; // arrondi complet : avatar, pastille
+    round?: boolean;
 };
 
 export function Skeleton({ className = "", round = false }: SkeletonProps) {

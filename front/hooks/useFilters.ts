@@ -3,7 +3,7 @@ import { useState } from "react";
 
 export type TaskStatus = "todo" | "inProgress" | "done" | "late";
 export type CalendarView = "week" | "month" | "list";
-export type DateRange = { from: string; to: string }; // "YYYY-MM-DD"
+export type DateRange = { from: string; to: string };
 
 export type Filters = {
     search: string;
@@ -33,11 +33,10 @@ export function useFilters(initial: Partial<Filters> = {}) {
     };
 
     const reset = () => {
-        // tout remettre à zéro SAUF la vue
         setFilters((prev) =>({...INITIAL_FILTERS, view : prev.view }));
     };
 
-    const activeCount = Number(filters.search.trim() !== "") + Number(filters.memberIds.length > 0) + Number(filters.statuses.length > 0) + Number(filters.period !== null); // nombre de filtres actifs, la vue exclue
+    const activeCount = Number(filters.search.trim() !== "") + Number(filters.memberIds.length > 0) + Number(filters.statuses.length > 0) + Number(filters.period !== null);
 
     return { filters, setFilter, clearFilter, reset, activeCount, hasActive: activeCount > 0 };
 }

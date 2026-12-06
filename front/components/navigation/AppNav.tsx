@@ -10,11 +10,8 @@ import { HouseholdName } from "@/components/navigation/HouseholdName";
 import { useLogout } from "@/hooks/useLogout";
 
 type NavItem = { href: string; label: string };
-/** Entrée de sous-menu : un lien (href) ou une action (onSelect). */
 type MenuItem = { label: string } & ({ href: string; onSelect?: never } | { onSelect: () => void; href?: never });
 
-// Maquette desktop : Corvées · Courses · Recettes · Plus ▾
-// Maquette mobile : Corvées · Courses · Recettes · Budget · Rappels
 const PRIMARY: NavItem[] = [
     { href: "/corvees", label: "Corvées" },
     { href: "/courses", label: "Courses" },
@@ -28,7 +25,6 @@ const MORE: NavItem[] = [
 const ITEM = "rounded-lg px-3.5 py-2 text-[13.5px] font-semibold";
 const itemTone = (active: boolean) => (active ? "bg-brand-pale text-brand" : "text-ink-soft");
 
-// Liste verticale du menu mobile de la maquette (bordure line, padding 10, écart 2)
 const PANEL = "flex flex-col items-start gap-0.5 border border-line bg-white p-2.5";
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -55,7 +51,6 @@ function NavLink({ item, pathname, onClick }: { item: NavItem; pathname: string;
     );
 }
 
-/** Sous-menu ouvert au clic (« Plus ▾ » et avatar), fermé au clic extérieur, sur Échap ou au choix d'un lien. */
 function Dropdown({
     id,
     label,
@@ -135,7 +130,6 @@ export function AppNav() {
 
     const logout = useLogout();
 
-    // Sous-menu de l'avatar
     const account: MenuItem[] = [
         { href: "/parametres/profil", label: "Paramètres" },
         { label: "Déconnexion", onSelect: () => void logout() },
@@ -143,7 +137,6 @@ export function AppNav() {
 
     return (
         <header className="border-b border-line bg-white">
-            {/* Desktop — maquette « Navigation — connectée desktop » */}
             <nav aria-label="Navigation principale" className="hidden items-center justify-between px-5 py-3.5 ds-md:flex">
                 <div className="flex items-center gap-6">
                     <Logo className="text-[18px]" />
@@ -179,7 +172,6 @@ export function AppNav() {
                 </div>
             </nav>
 
-            {/* Mobile — maquette « Navigation — mobile (burger ouvert) » */}
             <div ref={mobileRef} className="ds-md:hidden">
                 <div className="flex items-center justify-between px-5 py-3.5">
                     <Logo className="text-[17px]" onClick={closeMobile} />

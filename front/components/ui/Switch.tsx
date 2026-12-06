@@ -5,7 +5,6 @@ type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'r
   onChange: (checked: boolean) => void;
 };
 
-/** Interrupteur on/off. Lier un libellé avec aria-labelledby ou aria-label. */
 export function Switch({ checked, onChange, className = '', ...rest }: SwitchProps) {
   return (
     <button

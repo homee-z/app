@@ -9,7 +9,7 @@ type AvatarGroupProps = {
 
 export function AvatarGroup({ members, max = 5, currentUserId, size }: AvatarGroupProps) {
     const visible = members.slice(0, max);
-    const hidden = members.length - max; // combien de membres ne sont pas affichés
+    const hidden = members.length - max;
 
     return (
         <div

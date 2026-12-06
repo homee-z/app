@@ -47,7 +47,6 @@ export function Avatar({
         overflow: `${count} autres membres`
     }[variant];
 
-    // Une seule table pour les couleurs, sans classes construites dynamiquement
     const tone = {
         member: isMe ? "bg-brand text-white" : "bg-skeleton text-ink-muted",
         unassigned: "border border-dashed border-ink-faint bg-white text-ink-soft",

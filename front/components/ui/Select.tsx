@@ -1,7 +1,6 @@
 import { forwardRef, type SelectHTMLAttributes } from 'react';
 import { INLINE_FIELD } from '@/components/ui/Input';
 
-/** Liste déroulante au style des champs en ligne, avec chevron. La largeur se règle sur l'enveloppe via wrapperClassName. */
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement> & { wrapperClassName?: string }>(
   ({ className = '', wrapperClassName = '', children, ...props }, ref) => (
     <div className={`relative ${wrapperClassName}`.trim()}>

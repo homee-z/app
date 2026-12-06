@@ -7,17 +7,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string | null;
   helperText?: string;
   rightLabelAction?: ReactNode;
-  /**
-   * default : champs des pages d'auth.
-   * compact : champs des cartes de paramètres (bordure 1px, anneau orange au focus).
-   * field   : champ nu, sans libellé ni enveloppe (formulaires en ligne de budget, courses…). Penser à aria-label.
-   */
   variant?: 'default' | 'compact' | 'field';
-  /** Variante field uniquement. md : px 14 / py 12 / 14px. sm : px 12 / py 8, taille du texte en className. */
   fieldSize?: 'md' | 'sm';
 }
 
-/** Style des champs « nus » (input, select) des formulaires en ligne. */
 export const INLINE_FIELD = 'rounded-[10px] border-[1.5px] border-line bg-surface text-ink outline-none focus:border-brand';
 const INLINE_FIELD_SIZE = { md: 'px-3.5 py-3 text-[14px]', sm: 'px-3 py-2' };
 

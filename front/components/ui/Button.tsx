@@ -1,4 +1,3 @@
-// components/ui/Button.tsx
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "@/components/ui/loading/Spinner";
 
@@ -16,21 +15,11 @@ type Variant =
     | "link-danger"
     | "link-success";
 
-/**
- * md      : taille responsive de la maquette (pages d'auth) — pleine largeur par défaut
- * form    : bouton d'envoi des cartes (px 22, py 12, 14px)
- * compact : bouton d'action des en-têtes et cartes (px 18, py 11, 13.5px)
- * sm      : comme compact mais 13px sous lg
- * xs      : petit bouton d'édition en ligne (rayon 10, px 16, py 8, 13px)
- * mini    : petit bouton des listes (rayon 9, px 12, py 8, 12px)
- * text    : aucune taille imposée, pour les liens-boutons (la taille du texte se passe en className)
- */
 type Size = "md" | "form" | "compact" | "sm" | "xs" | "mini" | "text";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: Variant;
     size?: Size;
-    /** Prend toute la largeur du parent. Par défaut : oui en taille md, non pour les autres tailles. */
     fullWidth?: boolean;
     icon?: ReactNode;
     loading?: boolean;
@@ -38,24 +27,20 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS: Record<Variant, string> = {
-    // Maquette : pas de bordure sur les boutons pleins, bordure 1.5px sur les boutons contour
     primary: "bg-brand text-white hover:bg-brand-darker",
     secondary: "border-[1.5px] border-line bg-white text-ink-strong hover:bg-surface",
-    // Contour fin (1px) des cartes : budget, paramètres, partage d'invitation
     outline: "border border-line bg-white text-ink-strong hover:bg-surface",
     danger: "bg-danger text-white hover:bg-danger-dark",
     "danger-secondary": "border-[1.5px] border-danger bg-white text-danger hover:bg-danger-tint",
     "danger-outline": "border border-danger bg-white text-danger hover:bg-danger-soft",
     "danger-light": "border border-danger-line bg-white text-danger hover:bg-danger-soft",
     "danger-ghost": "bg-transparent text-danger hover:bg-danger-tint",
-    // Liens-boutons (Modifier, Supprimer, Annuler…) : texte seul
     link: "text-ink-faint hover:text-ink",
     "link-brand": "text-brand hover:underline",
     "link-danger": "text-danger",
     "link-success": "text-success-dark",
 };
 
-// Le bouton texte « Supprimer » est compact (padding 8/4, 14px) quel que soit l'écran
 const GHOST_SIZE = "rounded-xl px-1 py-2 text-[14px]";
 
 const SIZES: Record<Size, string> = {

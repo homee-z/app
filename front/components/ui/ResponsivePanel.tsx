@@ -21,10 +21,9 @@ export function ResponsivePanel({
     children,
     className = "ds-md:inset-x-0", 
 }: ResponsivePanelProps) {
-    // Bloque le défilement de la page, seulement quand le panneau est un bottom sheet
     useEffect(() => {
         if (!open) return;
-        if (!window.matchMedia("(max-width: 767px)").matches) return; // sous ds-md (768px)
+        if (!window.matchMedia("(max-width: 767px)").matches) return;
         const previous = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => {
@@ -36,7 +35,6 @@ export function ResponsivePanel({
 
     return (
         <>
-            {/* Fond sombre : mobile seulement */}
             <div
                 className="fixed inset-0 z-40 bg-ink/40 ds-md:hidden"
                 onClick={onClose}

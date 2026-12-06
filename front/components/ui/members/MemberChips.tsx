@@ -9,7 +9,7 @@ type MemberChipsProps = {
     onChange: (id: string) => void;
     currentUserId?: string;
     disabled?: boolean;
-    label: string; // pour les lecteurs d'écran : « Assigné à »
+    label: string;
 };
 
 export function MemberChips({
