@@ -1,29 +1,14 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { authApi } from '@/lib/api/auth.api';
-import { removePushSubscription } from '@/lib/api/users.api';
-import { clearOfflineSession } from '@/lib/offline/offline-sync';
-import { unsubscribeDeviceFromPush } from '@/lib/pwa/push';
+import { useLogout } from '@/hooks/useLogout';
 
 export default function LogoutPage() {
-  const router = useRouter();
+  const logout = useLogout();
 
   useEffect(() => {
-    const cleanupPush = unsubscribeDeviceFromPush()
-      .then((endpoint) => (endpoint ? removePushSubscription(endpoint) : undefined))
-      .catch(() => {});
-
-    cleanupPush
-      .then(() => authApi.logout())
-      .catch(() => {})
-      .finally(() => {
-        void clearOfflineSession().finally(() => {
-          router.push('/login');
-        });
-      });
-  }, [router]);
+    void logout();
+  }, [logout]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface">
