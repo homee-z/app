@@ -7,6 +7,7 @@ import { HouseholdProvider } from "@/components/context/HouseholdProvider";
 import { Household } from "@/types/household-types";
 import { getMyHouseholds } from "@/lib/households";
 import { OfflineSyncBanner } from "@/components/ui/offline-sync-banner";
+import { AppNav } from "@/components/navigation/AppNav";
 
 export default async function ProtectedLayout({
   children,
@@ -43,6 +44,7 @@ export default async function ProtectedLayout({
     <AuthProvider user={user}>
       <HouseholdProvider household={defaultHousehold}>
         <OfflineSyncBanner />
+        <AppNav />
         {children}
       </HouseholdProvider>
     </AuthProvider>
