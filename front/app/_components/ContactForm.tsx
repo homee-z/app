@@ -51,12 +51,12 @@ export default function ContactForm() {
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby="contact-heading"
-      className="flex flex-col gap-5 rounded-3xl border border-[#E7E1D7] bg-white p-6 shadow-xs sm:p-8"
+      className="flex flex-col gap-5 rounded-3xl border border-line-warm bg-white p-6 shadow-xs sm:p-8"
     >
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]"
+          className="rounded-xl border border-danger-vivid/30 bg-danger-wash px-4 py-3 text-sm font-medium text-danger-vivid-dark"
         >
           {error}
         </div>
@@ -65,7 +65,7 @@ export default function ContactForm() {
       {submitted && (
         <div
           role="status"
-          className="rounded-xl border border-[#4F8A5B]/30 bg-[#E8EFEA] px-4 py-3 text-sm font-medium text-[#20422A]"
+          className="rounded-xl border border-success-mid/30 bg-success-mist px-4 py-3 text-sm font-medium text-success-ink"
         >
           Votre messagerie vient de s&apos;ouvrir avec votre message prêt à
           l&apos;envoi vers{" "}
@@ -81,7 +81,7 @@ export default function ContactForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="contact-name" className="text-sm font-bold text-ink">
-          Nom ou prénom <span aria-hidden="true" className="text-[#a9501f]">*</span>
+          Nom ou prénom <span aria-hidden="true" className="text-brand-dark">*</span>
         </label>
         <input
           ref={nameRef}
@@ -97,14 +97,14 @@ export default function ContactForm() {
             if (error) setError(null);
           }}
           aria-invalid={Boolean(error && !name.trim())}
-          className="min-h-12 w-full rounded-xl border border-[#767676]/50 bg-[#FCFBF8] px-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]"
+          className="min-h-12 w-full rounded-xl border border-line-contrast/50 bg-surface-light px-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
           placeholder="Camille Martin"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="contact-email" className="text-sm font-bold text-ink">
-          Adresse e-mail <span aria-hidden="true" className="text-[#a9501f]">*</span>
+          Adresse e-mail <span aria-hidden="true" className="text-brand-dark">*</span>
         </label>
         <input
           ref={emailRef}
@@ -124,7 +124,7 @@ export default function ContactForm() {
             if (error) setError(null);
           }}
           aria-invalid={Boolean(error && !email.trim())}
-          className="min-h-12 w-full rounded-xl border border-[#767676]/50 bg-[#FCFBF8] px-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]"
+          className="min-h-12 w-full rounded-xl border border-line-contrast/50 bg-surface-light px-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
           placeholder="camille@exemple.fr"
         />
       </div>
@@ -138,7 +138,7 @@ export default function ContactForm() {
           name="subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="min-h-12 w-full rounded-xl border border-[#767676]/50 bg-[#FCFBF8] px-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]"
+          className="min-h-12 w-full rounded-xl border border-line-contrast/50 bg-surface-light px-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
         >
           <option value="Question générale">Question générale</option>
           <option value="Aide sur mon foyer">Aide sur mon foyer</option>
@@ -151,7 +151,7 @@ export default function ContactForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="contact-message" className="text-sm font-bold text-ink">
-          Message <span aria-hidden="true" className="text-[#a9501f]">*</span>
+          Message <span aria-hidden="true" className="text-brand-dark">*</span>
         </label>
         <textarea
           ref={messageRef}
@@ -167,7 +167,7 @@ export default function ContactForm() {
           }}
           aria-describedby="contact-message-help"
           aria-invalid={Boolean(error && message.trim().length < 10)}
-          className="w-full resize-y rounded-xl border border-[#767676]/50 bg-[#FCFBF8] p-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]"
+          className="w-full resize-y rounded-xl border border-line-contrast/50 bg-surface-light p-4 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
           placeholder="Expliquez-nous comment nous pouvons vous aider..."
         />
         <span id="contact-message-help" className="text-xs text-muted">
@@ -177,7 +177,7 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        className="hover-lift inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#a9501f] px-6 py-3.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#94441a] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#a9501f] sm:w-fit"
+        className="hover-lift inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-dark px-6 py-3.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-press focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark sm:w-fit"
       >
         Envoyer le message
       </button>
