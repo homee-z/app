@@ -4,10 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
 import { UnauthorizedError } from '@/lib/errors';
+import { Input } from '@/components/ui/Input';
 
-const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
-const field =
-  'w-full rounded-[10px] border border-line bg-surface px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-brand sm:text-[14.5px]';
 
 export function DeleteAccountCard() {
   const router = useRouter();
@@ -55,20 +53,16 @@ export function DeleteAccountCard() {
         </button>
       ) : (
         <div className="flex flex-col gap-3">
-          <div>
-            <label htmlFor="deletePassword" className={label}>
-              Confirmez avec votre mot de passe actuel
-            </label>
-            <input
-              id="deletePassword"
-              type="password"
-              className={field}
-              required
-              autoComplete="current-password"
-              value={deletePassword}
-              onChange={(e) => setDeletePassword(e.target.value)}
-            />
-          </div>
+          <Input
+            variant="compact"
+            id="deletePassword"
+            type="password"
+            label="Confirmez avec votre mot de passe actuel"
+            required
+            autoComplete="current-password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+          />
           {error && (
             <p role="alert" className="text-[13px] text-danger">
               {error}

@@ -22,6 +22,10 @@ import {
 } from '@/types/household-types';
 import { frenchError } from '@/lib/errors';
 import { InviteShare } from '@/components/households/InviteShare';
+import { Button } from '@/components/ui/Button';
+import { Card, CardTitle } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 
 const AVATAR_COLORS = ['var(--avatar-1)', 'var(--avatar-2)', 'var(--avatar-3)', 'var(--avatar-4)'];
 const ROLE_LABEL: Record<HouseholdRole, string> = {
@@ -29,11 +33,6 @@ const ROLE_LABEL: Record<HouseholdRole, string> = {
   member: 'Membre',
   guest: 'Invité',
 };
-
-const card = 'rounded-[18px] bg-white p-5 lg:rounded-[20px] lg:p-7';
-const title = 'font-display text-[15px] font-extrabold text-ink lg:text-[16px]';
-const btnOutline =
-  'rounded-[12px] border border-line bg-white px-[18px] py-[11px] text-[13px] font-bold text-ink-strong transition-colors hover:bg-surface disabled:opacity-50 lg:text-[13.5px]';
 
 function Avatar({ m, index }: { m: HouseholdMember; index: number }) {
   if (m.avatarUrl) {
@@ -176,10 +175,9 @@ function FoyerSettings() {
       </div>
 
       {adminHouseholds.length > 1 && (
-        <section className={`${card} flex flex-col gap-3`}>
-          <h2 className={title}>Foyer à gérer</h2>
-          <div className="relative">
-            <select
+        <Card className="flex flex-col gap-3">
+          <CardTitle>Foyer à gérer</CardTitle>
+          <Select
               value={household.id}
               aria-label="Foyer à gérer"
               onChange={(e) => {
@@ -188,23 +186,15 @@ function FoyerSettings() {
                 setInviteOpen(false);
                 router.replace(`/parametres/foyer?foyer=${e.target.value}`);
               }}
-              className="w-full appearance-none rounded-[10px] border-[1.5px] border-line bg-surface py-3 pl-3.5 pr-11 text-[14px] text-ink outline-none focus:border-brand lg:text-[14.5px]"
+              className="lg:text-[14.5px]"
             >
               {adminHouseholds.map((h) => (
                 <option key={h.id} value={h.id}>
                   {h.isDefault ? `${h.name} (par défaut)` : h.name}
                 </option>
               ))}
-            </select>
-            <svg
-              aria-hidden
-              viewBox="0 0 12 8"
-              className="pointer-events-none absolute right-4 top-1/2 h-2 w-3 -translate-y-1/2 text-ink-faint"
-            >
-              <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </section>
+          </Select>
+        </Card>
       )}
 
       {error && (
@@ -213,8 +203,8 @@ function FoyerSettings() {
         </p>
       )}
 
-      <section className={`${card} flex flex-col gap-3`}>
-        <h2 className={title}>Nom du foyer</h2>
+      <Card className="flex flex-col gap-3">
+        <CardTitle>Nom du foyer</CardTitle>
         <form
           className="flex flex-col gap-3 lg:flex-row"
           onSubmit={(e) => {
@@ -224,25 +214,25 @@ function FoyerSettings() {
             });
           }}
         >
-          <input
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={50}
             aria-label="Nom du foyer"
-            className="flex-1 rounded-[10px] border-[1.5px] border-line bg-surface px-3.5 py-3 text-[14px] text-ink outline-none focus:border-brand lg:text-[14.5px]"
+            variant="field" className="flex-1 lg:text-[14.5px]"
           />
-          <button
+          <Button
             type="submit"
             disabled={busy === 'name' || name.trim() === household.name || name.trim().length < 2}
-            className="rounded-[12px] bg-brand px-[22px] py-3 text-[14px] font-bold text-white hover:bg-brand-darker disabled:opacity-50"
+            size="form"
           >
             {busy === 'name' ? '…' : 'Enregistrer'}
-          </button>
+          </Button>
         </form>
-      </section>
+      </Card>
 
-      <section id="code" className={`${card} flex flex-col gap-3 lg:gap-3.5`}>
-        <h2 className={title}>Code d&apos;invitation</h2>
+      <Card id="code" className="flex flex-col gap-3 lg:gap-3.5">
+        <CardTitle>Code d&apos;invitation</CardTitle>
         <p className="hidden text-[13.5px] text-ink-faint lg:block">
           Partagez ce code pour inviter un nouveau membre à rejoindre le foyer.
         </p>
@@ -251,19 +241,19 @@ function FoyerSettings() {
             {code || '—'}
           </span>
           <div className="flex gap-2.5">
-            <button type="button" onClick={copy} disabled={!code} className={`${btnOutline} flex-1 lg:flex-none`}>
+            <Button variant="outline" size="sm" onClick={copy} disabled={!code} className="flex-1 lg:flex-none">
               {copied ? 'Copié ✓' : 'Copier'}
-            </button>
-            <button type="button" onClick={regenerate} disabled={busy === 'code'} className={`${btnOutline} flex-1 lg:flex-none`}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={regenerate} disabled={busy === 'code'} className="flex-1 lg:flex-none">
               {busy === 'code' ? '…' : 'Régénérer'}
-            </button>
+            </Button>
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className={`${card} flex flex-col gap-3.5 lg:gap-4`}>
+      <Card className="flex flex-col gap-3.5 lg:gap-4">
         <div className="flex items-center justify-between">
-          <h2 className={title}>Membres · {active.length}</h2>
+          <CardTitle>Membres · {active.length}</CardTitle>
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
@@ -272,13 +262,12 @@ function FoyerSettings() {
             + Inviter un membre
           </button>
         </div>
-        <button
-          type="button"
+        <Button
           onClick={() => setInviteOpen(true)}
-          className="rounded-[12px] bg-brand py-[11px] text-center text-[13.5px] font-bold text-white hover:bg-brand-darker lg:hidden"
+          size="compact" className="lg:hidden"
         >
           + Inviter un membre
-        </button>
+        </Button>
 
         <ul className="flex flex-col gap-2.5">
           {[...pending, ...active].map((m, i) => {
@@ -300,22 +289,20 @@ function FoyerSettings() {
 
                 {isPending ? (
                   <div className="flex gap-3">
-                    <button
-                      type="button"
+                    <Button
                       disabled={busy === m.userId}
                       onClick={() => run(m.userId, () => approveMember(household.id, m.userId))}
-                      className="text-[12.5px] font-bold text-success-dark disabled:opacity-50"
+                      variant="link-success" size="text" className="text-[12.5px] disabled:opacity-50"
                     >
                       Accepter
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
                       disabled={busy === m.userId}
                       onClick={() => run(m.userId, () => rejectMember(household.id, m.userId))}
-                      className="text-[12.5px] font-bold text-danger disabled:opacity-50"
+                      variant="link-danger" size="text" className="text-[12.5px] disabled:opacity-50"
                     >
                       Refuser
-                    </button>
+                    </Button>
                   </div>
                 ) : !isMe ? (
                   <div className="flex items-center gap-3">
@@ -335,22 +322,20 @@ function FoyerSettings() {
                       <option value="guest">Invité</option>
                     </select>
                     {confirmRemove === m.userId ? (
-                      <button
-                        type="button"
+                      <Button
                         disabled={busy === m.userId}
                         onClick={() => run(m.userId, () => removeMember(household.id, m.userId))}
-                        className="text-[12.5px] font-bold text-danger"
+                        variant="link-danger" size="text" className="text-[12.5px]"
                       >
                         Confirmer
-                      </button>
+                      </Button>
                     ) : (
-                      <button
-                        type="button"
+                      <Button
                         onClick={() => setConfirmRemove(m.userId)}
-                        className="text-[12.5px] font-bold text-danger"
+                        variant="link-danger" size="text" className="text-[12.5px]"
                       >
                         Retirer
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ) : (
@@ -360,7 +345,7 @@ function FoyerSettings() {
             );
           })}
         </ul>
-      </section>
+      </Card>
 
       <section className="flex flex-col gap-2.5 rounded-[18px] border border-danger-line bg-white p-5 lg:gap-4 lg:rounded-[20px] lg:p-7">
         <h2 className="font-display text-[14.5px] font-extrabold text-danger lg:text-[15.5px]">Supprimer le foyer</h2>
@@ -369,8 +354,7 @@ function FoyerSettings() {
         </p>
         {confirmDelete ? (
           <div className="flex gap-2.5">
-            <button
-              type="button"
+            <Button
               disabled={busy === 'delete'}
               onClick={async () => {
                 setBusy('delete');
@@ -384,22 +368,21 @@ function FoyerSettings() {
                   setConfirmDelete(false);
                 }
               }}
-              className="flex-1 rounded-[12px] bg-danger py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50 lg:flex-none lg:px-[18px]"
+              variant="danger" size="compact" className="flex-1 lg:flex-none"
             >
               {busy === 'delete' ? '…' : 'Confirmer'}
-            </button>
-            <button type="button" onClick={() => setConfirmDelete(false)} className={btnOutline}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(false)}>
               Annuler
-            </button>
+            </Button>
           </div>
         ) : (
-          <button
-            type="button"
+          <Button
             onClick={() => setConfirmDelete(true)}
-            className="rounded-[12px] border border-danger bg-white py-[11px] text-[13.5px] font-bold text-danger hover:bg-danger-soft lg:self-start lg:px-[18px]"
+            variant="danger-outline" size="compact" className="lg:self-start"
           >
             Supprimer le foyer
-          </button>
+          </Button>
         )}
       </section>
       {inviteOpen && (
@@ -422,14 +405,13 @@ function FoyerSettings() {
               demande ici.
             </p>
             <InviteShare code={code} householdName={household.name} />
-            <button
-              type="button"
+            <Button
               autoFocus
               onClick={() => setInviteOpen(false)}
-              className="text-[13px] font-bold text-ink-faint hover:text-ink"
+              variant="link" size="text" className="text-[13px]"
             >
               Fermer
-            </button>
+            </Button>
           </div>
         </div>
       )}

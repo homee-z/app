@@ -22,6 +22,10 @@ import {
   subscribeDeviceToPush,
   unsubscribeDeviceFromPush,
 } from '@/lib/pwa/push';
+import { Card, CardTitle } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/Switch';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
@@ -31,11 +35,6 @@ const NOTIFICATION_OPTIONS: { key: keyof NotificationPreferences; label: string 
   { key: 'choreReminders', label: 'Rappels de corvées' },
 ];
 
-const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display font-extrabold text-[15px] text-ink sm:text-base';
-const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
-const field =
-  'w-full rounded-[10px] border border-line bg-surface px-3.5 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:ring-brand sm:text-[14.5px]';
 
 export default function ProfilPage() {
   const router = useRouter();
@@ -259,7 +258,7 @@ export default function ProfilPage() {
           </div>
         )}
 
-        <section className={`${card} flex flex-col gap-3`}>
+        <Card breakpoint="sm" className="flex flex-col gap-3">
           <div className="flex items-center gap-3.5 sm:gap-5">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
               {profile?.avatarUrl ? (
@@ -292,14 +291,13 @@ export default function ProfilPage() {
                 {avatarBusy ? 'Envoi…' : 'Changer la photo'}
               </button>
               {profile?.avatarUrl && (
-                <button
-                  type="button"
+                <Button
                   onClick={onAvatarRemove}
                   disabled={avatarBusy}
-                  className="text-[12.5px] font-bold text-ink-faint underline disabled:opacity-50 sm:text-[13px]"
+                  variant="link" size="text" className="text-[12.5px] underline disabled:opacity-50 sm:text-[13px]"
                 >
                   Retirer
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -308,42 +306,29 @@ export default function ProfilPage() {
               {avatarError}
             </p>
           )}
-        </section>
+        </Card>
 
-        <form onSubmit={handleSubmit} className={`${card} flex flex-col gap-3.5 sm:gap-[18px]`}>
-          <h2 className={cardTitle}>Informations</h2>
+        <Card as="form" breakpoint="sm" onSubmit={handleSubmit} className="flex flex-col gap-3.5 sm:gap-[18px]">
+          <CardTitle breakpoint="sm">Informations</CardTitle>
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="firstName" className={label}>Prénom</label>
-              <input id="firstName" className={field} required maxLength={100}
-                value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="lastName" className={label}>Nom</label>
-              <input id="lastName" className={field} required maxLength={100}
-                value={lastName} onChange={(e) => setLastName(e.target.value)} />
-            </div>
+            <Input variant="compact" id="firstName" label="Prénom" required maxLength={100}
+              value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <Input variant="compact" id="lastName" label="Nom" required maxLength={100}
+              value={lastName} onChange={(e) => setLastName(e.target.value)} />
           </div>
-          <div>
-            <label htmlFor="email" className={label}>Adresse email</label>
-            <input id="email" type="email" className={field} required
-              value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
+          <Input variant="compact" id="email" type="email" label="Adresse email" required
+            value={email} onChange={(e) => setEmail(e.target.value)} />
           {isEmailChanged && (
-            <div>
-              <label htmlFor="currentPassword" className={label}>
-                Mot de passe actuel (requis pour modifier votre email)
-              </label>
-              <input
-                id="currentPassword"
-                type="password"
-                className={field}
-                required
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
+            <Input
+              variant="compact"
+              id="currentPassword"
+              type="password"
+              label="Mot de passe actuel (requis pour modifier votre email)"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
           )}
           <button
             type="submit"
@@ -352,12 +337,12 @@ export default function ProfilPage() {
           >
             {saving ? 'Enregistrement…' : 'Enregistrer'}
           </button>
-        </form>
+        </Card>
 
         {profile && <HouseholdsCard userId={profile.id} />}
 
-        <section className={`${card} space-y-3.5`}>
-          <h2 className={cardTitle}>Notifications</h2>
+        <Card breakpoint="sm" className="space-y-3.5">
+          <CardTitle breakpoint="sm">Notifications</CardTitle>
           {NOTIFICATION_OPTIONS.map(({ key, label }) => {
             const on = Boolean(prefs?.[key]);
             return (
@@ -365,17 +350,12 @@ export default function ProfilPage() {
                 <span id={`pref-${key}`} className="text-[13.5px] text-ink">
                   {label}
                 </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
+                <Switch
+                  checked={on}
                   aria-labelledby={`pref-${key}`}
                   disabled={!prefs || (key === 'pushEnabled' && pushBusy)}
-                  onClick={() => togglePref(key)}
-                  className={`flex h-[22px] w-[38px] items-center rounded-full p-[3px] transition-colors disabled:opacity-50 ${on ? 'justify-end bg-brand' : 'justify-start bg-line'}`}
-                >
-                  <span className="size-4 rounded-full bg-white" />
-                </button>
+                  onChange={() => togglePref(key)}
+                />
               </div>
             );
           })}
@@ -401,7 +381,7 @@ export default function ProfilPage() {
               {prefsError}
             </p>
           )}
-        </section>
+        </Card>
       </main>
     </div>
   );

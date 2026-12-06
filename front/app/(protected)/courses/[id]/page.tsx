@@ -15,8 +15,10 @@ import {
 import type { ShoppingList } from "@/types/shopping-list-types";
 import type { ShoppingItem } from "@/types/shopping-item-types";
 import { frenchError } from "@/lib/errors";
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 
-const card = "rounded-[18px] bg-white p-5 lg:rounded-[20px] lg:p-7";
 
 export default function ShoppingListDetailPage() {
   const params = useParams<{ id: string }>();
@@ -93,14 +95,14 @@ export default function ShoppingListDetailPage() {
   }
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-[#8a8577]">Chargement…</p>;
+    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
   }
 
   if (!list) {
     return (
-      <div className="min-h-screen bg-[#faf9f6] px-5 py-12">
-        <p className="text-[14px] text-[#b23a3a]">{error ?? "Liste introuvable."}</p>
-        <Link href="/courses" className="mt-3 inline-block text-[13.5px] font-bold text-[#c1622a]">
+      <div className="min-h-screen bg-surface px-5 py-12">
+        <p className="text-[14px] text-danger">{error ?? "Liste introuvable."}</p>
+        <Link href="/courses" className="mt-3 inline-block text-[13.5px] font-bold text-brand">
           ← Retour aux listes
         </Link>
       </div>
@@ -108,55 +110,55 @@ export default function ShoppingListDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
+    <div className="min-h-screen bg-surface">
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         <div className="flex flex-col gap-1">
-          <Link href="/courses" className="text-[13px] font-semibold text-[#8a8577]">
+          <Link href="/courses" className="text-[13px] font-semibold text-ink-faint">
             ← Listes de courses
           </Link>
-          <h1 className="font-display text-[21px] font-extrabold text-[#20241b] lg:text-[26px]">
+          <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
             {list.name}
           </h1>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-[12px] border border-[#f0d9d9] bg-white px-4 py-3 text-[13px] text-[#b23a3a]">
+          <p role="alert" className="rounded-[12px] border border-danger-line bg-white px-4 py-3 text-[13px] text-danger">
             {error}
           </p>
         )}
 
-        <section className={`${card} flex flex-col gap-3`}>
+        <Card className="flex flex-col gap-3">
           <form className="flex flex-col gap-3 lg:flex-row" onSubmit={handleAdd}>
-            <input
+            <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={100}
               placeholder="Nom de l'item"
               aria-label="Nom de l'item"
-              className="flex-1 rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a] lg:text-[14.5px]"
+              variant="field" className="flex-1 lg:text-[14.5px]"
             />
-            <input
+            <Input
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               maxLength={50}
               placeholder="Quantité (optionnel)"
               aria-label="Quantité"
-              className="rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3.5 py-3 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a] lg:w-[180px] lg:text-[14.5px]"
+              variant="field" className="lg:w-[180px] lg:text-[14.5px]"
             />
-            <button
+            <Button
               type="submit"
               disabled={busy === "add" || name.trim().length === 0}
-              className="rounded-[12px] bg-[#c1622a] px-[22px] py-3 text-[14px] font-bold text-white hover:bg-[#93481a] disabled:opacity-50"
+              size="form"
             >
               {busy === "add" ? "…" : "Ajouter un item"}
-            </button>
+            </Button>
           </form>
-        </section>
+        </Card>
 
         {items.length === 0 ? (
-          <section className={`${card} flex flex-col items-center gap-3 py-10 text-center`}>
-            <p className="text-[14px] text-[#8a8577]">Cette liste est vide</p>
-          </section>
+          <Card className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-[14px] text-ink-faint">Cette liste est vide</p>
+          </Card>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {items.map((item) => (
@@ -172,35 +174,34 @@ export default function ShoppingListDetailPage() {
                       void handleEdit(item.id);
                     }}
                   >
-                    <input
+                    <Input
                       autoFocus
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       maxLength={100}
                       aria-label="Nom de l'item"
-                      className="flex-1 rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3 py-2 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                      variant="field" fieldSize="sm" className="flex-1 text-[14px]"
                     />
-                    <input
+                    <Input
                       value={editQuantity}
                       onChange={(e) => setEditQuantity(e.target.value)}
                       maxLength={50}
                       aria-label="Quantité"
-                      className="w-[140px] rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-3 py-2 text-[14px] text-[#20241b] outline-none focus:border-[#c1622a]"
+                      variant="field" fieldSize="sm" className="w-[140px] text-[14px]"
                     />
-                    <button
+                    <Button
                       type="submit"
                       disabled={busy === item.id}
-                      className="rounded-[10px] bg-[#c1622a] px-4 py-2 text-[13px] font-bold text-white disabled:opacity-50"
+                      size="xs"
                     >
                       {busy === item.id ? "…" : "OK"}
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
                       onClick={() => setEditingId(null)}
-                      className="text-[12.5px] font-bold text-[#8a8577]"
+                      variant="link" size="text" className="text-[12.5px]"
                     >
                       Annuler
-                    </button>
+                    </Button>
                   </form>
                 ) : (
                   <>
@@ -210,47 +211,44 @@ export default function ShoppingListDetailPage() {
                       disabled={busy === item.id}
                       onChange={() => run(item.id, () => toggleShoppingItemChecked(household.id, listId, item.id))}
                       aria-label={`Cocher ${item.name}`}
-                      className="size-5 shrink-0 accent-[#c1622a]"
+                      className="size-5 shrink-0 accent-brand"
                     />
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`truncate text-[14px] font-bold ${item.isChecked ? "text-[#8a8577] line-through" : "text-[#20241b]"}`}
+                        className={`truncate text-[14px] font-bold ${item.isChecked ? "text-ink-faint line-through" : "text-ink"}`}
                       >
                         {item.name}
                       </p>
                       {item.quantity && (
-                        <p className="text-[12px] text-[#8a8577]">{item.quantity}</p>
+                        <p className="text-[12px] text-ink-faint">{item.quantity}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-3">
-                      <button
-                        type="button"
+                      <Button
                         onClick={() => {
                           setEditingId(item.id);
                           setEditName(item.name);
                           setEditQuantity(item.quantity ?? "");
                         }}
-                        className="text-[12.5px] font-bold text-[#8a8577]"
+                        variant="link" size="text" className="text-[12.5px]"
                       >
                         Modifier
-                      </button>
+                      </Button>
                       {confirmDelete === item.id ? (
-                        <button
-                          type="button"
+                        <Button
                           disabled={busy === item.id}
                           onClick={() => run(item.id, () => deleteShoppingItem(household.id, listId, item.id))}
-                          className="text-[12.5px] font-bold text-[#b23a3a]"
+                          variant="link-danger" size="text" className="text-[12.5px]"
                         >
                           Confirmer
-                        </button>
+                        </Button>
                       ) : (
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => setConfirmDelete(item.id)}
-                          className="text-[12.5px] font-bold text-[#b23a3a]"
+                          variant="link-danger" size="text" className="text-[12.5px]"
                         >
                           Supprimer
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </>
@@ -262,4 +260,4 @@ export default function ShoppingListDetailPage() {
       </main>
     </div>
   );
-}
+}

@@ -6,12 +6,10 @@ import { useRouter } from 'next/navigation';
 import { frenchError } from '@/lib/errors';
 import { listMyHouseholds, removeMember, setDefaultHousehold } from '@/lib/api/households.api';
 import { type Household } from '@/types/household-types';
+import { Card, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 
-const card = 'rounded-[18px] bg-white p-5 sm:rounded-[20px] sm:p-7';
-const cardTitle = 'font-display text-[15px] font-extrabold text-ink';
 const ROLE_LABEL = { admin: 'Admin', member: 'Membre', guest: 'Invité' } as const;
-const smallBtn =
-  'rounded-[9px] border bg-white px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60';
 
 export function HouseholdsCard({ userId }: { userId: string }) {
   const router = useRouter();
@@ -66,8 +64,8 @@ export function HouseholdsCard({ userId }: { userId: string }) {
   }
 
   return (
-    <section className={`${card} space-y-3.5`}>
-      <h2 className={cardTitle}>Vos foyers</h2>
+    <Card breakpoint="sm" className="space-y-3.5">
+      <CardTitle breakpoint={false}>Vos foyers</CardTitle>
 
       {error && <p className="text-[13px] text-danger">{error}</p>}
 
@@ -105,39 +103,36 @@ export function HouseholdsCard({ userId }: { userId: string }) {
 
               <div className="flex shrink-0 flex-wrap justify-end gap-2">
                 {!pending && !h.isDefault && (
-                  <button
-                    type="button"
+                  <Button
                     disabled={busyId === h.id}
                     onClick={() => makeDefault(h)}
-                    className={`${smallBtn} border-line text-ink-strong`}
+                    variant="outline" size="mini"
                   >
                     Définir par défaut
-                  </button>
+                  </Button>
                 )}
                 {pending ? (
-                  <button
-                    type="button"
+                  <Button
                     disabled={busyId === h.id}
                     onClick={() => leave(h)}
-                    className={`${smallBtn} border-line text-ink-strong`}
+                    variant="outline" size="mini"
                   >
                     Annuler la demande
-                  </button>
+                  </Button>
                 ) : h.role === 'admin' ? (
                   <Link
                     href={`/parametres/foyer?foyer=${h.id}`}
-                    className={`${smallBtn} border-line text-ink-strong`}
+                    className="rounded-[9px] border border-line bg-white px-3 py-2 text-xs font-bold text-ink-strong"
                   >
                     Gérer
                   </Link>
                 ) : (
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => setConfirmId(h.id)}
-                    className={`${smallBtn} border-danger-line text-danger`}
+                    variant="danger-light" size="mini"
                   >
                     Quitter
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -146,21 +141,19 @@ export function HouseholdsCard({ userId }: { userId: string }) {
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-line-soft pt-3">
                 <p className="text-[12.5px] text-ink-soft">Quitter « {h.name} » ?</p>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => setConfirmId(null)}
-                    className={`${smallBtn} border-line text-ink-strong`}
+                    variant="outline" size="mini"
                   >
                     Annuler
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     disabled={busyId === h.id}
                     onClick={() => leave(h)}
-                    className={`${smallBtn} border-danger text-danger`}
+                    variant="danger-outline" size="mini"
                   >
                     Confirmer
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -173,6 +166,6 @@ export function HouseholdsCard({ userId }: { userId: string }) {
           Créer ou rejoindre un autre foyer
         </Link>
       )}
-    </section>
+    </Card>
   );
 }
