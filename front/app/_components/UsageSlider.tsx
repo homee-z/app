@@ -210,12 +210,12 @@ export default function UsageSlider() {
       id="usages"
       aria-roledescription="carousel"
       aria-labelledby="usages-heading"
-      className="relative w-full border-t border-[#ECE8E0]/80 bg-white text-ink"
+      className="relative w-full border-t border-line-soft/80 bg-white text-ink"
     >
       {/* En-tête éditorial épuré */}
       <div className="mx-auto w-full max-w-[1200px] px-6 pb-8 pt-14 lg:pt-16">
         <div className="max-w-[660px]">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[#a9501f]">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">
             À chacun son organisation
           </p>
           <h2
@@ -235,7 +235,7 @@ export default function UsageSlider() {
       <div className="relative bg-ink">
         {/* Contrôles discrets Précédent / Suivant avant la piste dans l'ordre DOM */}
         <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 mx-auto flex w-full max-w-[1200px] justify-end px-6">
-          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-[#20241b]/50 p-1 backdrop-blur-sm">
+          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-ink/50 p-1 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => handleStep(-1)}
@@ -284,7 +284,7 @@ export default function UsageSlider() {
               {/* Voile chaleureux pour garantir la lisibilité du texte sans masquer les visages */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-[#20241b]/95 via-[#20241b]/70 to-[#20241b]/25 lg:bg-linear-to-r lg:from-[#20241b]/92 lg:via-[#20241b]/68 lg:to-[#20241b]/15"
+                className="absolute inset-0 bg-linear-to-t from-ink/95 via-ink/70 to-ink/25 lg:bg-linear-to-r lg:from-ink/92 lg:via-ink/68 lg:to-ink/15"
               />
 
               <div className="relative z-10 mx-auto flex h-full w-full max-w-[1200px] flex-col justify-end px-6 pb-20 pt-16 lg:justify-center lg:pb-20 lg:pt-12">
@@ -335,7 +335,7 @@ export default function UsageSlider() {
 
         {/* Marqueurs discrets en bas du slider (>= 28px de zone cliquable) */}
         <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 mx-auto flex w-full max-w-[1200px] items-center justify-between px-6">
-          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-[#20241b]/65 px-2.5 py-1 backdrop-blur-sm">
+          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-ink/65 px-2.5 py-1 backdrop-blur-sm">
             {USAGE_SLIDES.map((slide, index) => {
               const isCurrent = activeIndex === index;
               return (

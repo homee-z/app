@@ -124,7 +124,7 @@ export default function FeaturesGallery() {
             href={`#${feature.id}`}
             onMouseEnter={() => setActiveIndex(index)}
             onFocus={() => setActiveIndex(index)}
-            className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-brand-soft/40 p-4 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#a9501f] motion-safe:transition-[flex-grow,min-height,box-shadow] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-brand-soft/40 p-4 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark motion-safe:transition-[flex-grow,min-height,box-shadow] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isActive
                 ? "min-h-[280px] p-5 shadow-md lg:min-h-0 lg:flex-[2.6] lg:p-6"
                 : "min-h-[120px] opacity-90 hover:opacity-100 lg:min-h-0 lg:flex-1"
@@ -148,8 +148,8 @@ export default function FeaturesGallery() {
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
                 isActive
-                  ? "bg-gradient-to-t from-[#20241b]/85 via-[#20241b]/25 to-black/10"
-                  : "bg-gradient-to-t from-[#20241b]/80 via-[#20241b]/35 to-black/20"
+                  ? "bg-gradient-to-t from-ink/85 via-ink/25 to-black/10"
+                  : "bg-gradient-to-t from-ink/80 via-ink/35 to-black/20"
               }`}
             />
 
@@ -162,7 +162,7 @@ export default function FeaturesGallery() {
               </span>
 
               {isActive && (
-                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#a9501f] shadow-xs">
+                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-dark shadow-xs">
                   {feature.shortLabel}
                 </span>
               )}

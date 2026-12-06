@@ -29,15 +29,15 @@ export default function GlobalError({
 
   return (
     <html lang="fr">
-      <body className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-12 text-[#20241b] antialiased">
-        <main className="flex max-w-[460px] flex-col items-center gap-5 rounded-3xl border border-[#E7E1D7] bg-[#FAF8F4] p-8 text-center">
-          <p className="text-xl font-extrabold tracking-tight text-[#20241b]">
-            Homee<span className="text-[#c1622a]">&apos;z</span>
+      <body className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-12 text-ink antialiased">
+        <main className="flex max-w-[460px] flex-col items-center gap-5 rounded-3xl border border-line-warm bg-surface-warm p-8 text-center">
+          <p className="text-xl font-extrabold tracking-tight text-ink">
+            Homee<span className="text-brand">&apos;z</span>
           </p>
-          <h1 className="text-2xl font-extrabold leading-tight text-[#20241b]">
+          <h1 className="text-2xl font-extrabold leading-tight text-ink">
             Une erreur inattendue est survenue
           </h1>
-          <p className="text-sm leading-relaxed text-[#686459]">
+          <p className="text-sm leading-relaxed text-muted">
             Notre équipe technique a été prévenue automatiquement. Vous pouvez
             réessayer ou revenir à l&apos;accueil.
           </p>
@@ -45,13 +45,13 @@ export default function GlobalError({
             <button
               type="button"
               onClick={handleRetry}
-              className="min-h-11 rounded-xl bg-[#a9501f] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#94441a]"
+              className="min-h-11 rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-press"
             >
               Réessayer
             </button>
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center rounded-xl border border-[#DFD8CE] bg-white px-5 py-2.5 text-sm font-bold text-[#20241b]"
+              className="inline-flex min-h-11 items-center rounded-xl border border-line-stone bg-white px-5 py-2.5 text-sm font-bold text-ink"
             >
               Retour à l&apos;accueil
             </Link>

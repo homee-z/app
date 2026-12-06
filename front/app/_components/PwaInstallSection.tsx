@@ -115,7 +115,7 @@ export default function PwaInstallSection() {
     >
       <div className="mx-auto grid w-full max-w-[1100px] grid-cols-1 items-center gap-12 px-6 py-16 md:grid-cols-12 md:py-20">
         <div className="flex flex-col items-start gap-5 md:col-span-7">
-          <span className="rounded-full bg-brand-wash px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#a9501f]">
+          <span className="rounded-full bg-brand-wash px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-brand-dark">
             Application mobile &amp; PC
           </span>
           <h2
@@ -139,7 +139,7 @@ export default function PwaInstallSection() {
               <li key={item} className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[#a9501f]"
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-dark"
                 >
                   <svg
                     width="12"
@@ -165,7 +165,7 @@ export default function PwaInstallSection() {
               hidden={!canInstall}
               aria-disabled={isInstalling || undefined}
               onClick={() => void handleInstall()}
-              className="hover-lift inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-[#a9501f] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#94441a] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#a9501f] aria-disabled:cursor-wait aria-disabled:opacity-70"
+              className="hover-lift inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-brand-dark px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-press focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark aria-disabled:cursor-wait aria-disabled:opacity-70"
             >
               <svg
                 width="18"
@@ -202,7 +202,7 @@ export default function PwaInstallSection() {
           <div className="absolute -bottom-2 -left-6 h-24 w-24 rounded-full bg-brand-soft/60" />
 
           <div className="hover-lift relative flex aspect-[6/13] w-[192px] flex-col items-center justify-between gap-3 rounded-[34px] border-[6px] border-ink bg-white px-4 py-5 text-center shadow-[0_24px_48px_rgba(32,36,27,0.14)]">
-            <div className="h-1.5 w-14 rounded-full bg-[#E5DFD5]" />
+            <div className="h-1.5 w-14 rounded-full bg-line-sand" />
 
             <p className="font-heading text-sm font-extrabold text-ink">
               Homee<span className="text-brand">&apos;z</span>

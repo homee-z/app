@@ -18,9 +18,9 @@ function PhoneMockup({
 }) {
   return (
     <div
-      className={`hover-lift flex aspect-[6/13] w-[200px] flex-col justify-between rounded-[32px] border-[6px] border-[#20241b] bg-white p-3 shadow-[0_24px_48px_rgba(32,36,27,0.18)] ${className}`}
+      className={`hover-lift flex aspect-[6/13] w-[200px] flex-col justify-between rounded-[32px] border-[6px] border-ink bg-white p-3 shadow-[0_24px_48px_rgba(32,36,27,0.18)] ${className}`}
     >
-      <div className="mx-auto mb-2.5 h-1.5 w-14 shrink-0 rounded-full bg-[#E5DFD5]" />
+      <div className="mx-auto mb-2.5 h-1.5 w-14 shrink-0 rounded-full bg-line-sand" />
       <div className="flex flex-1 flex-col justify-between">{children}</div>
     </div>
   );
@@ -33,8 +33,8 @@ function CalendarVisual() {
       className="relative mx-auto w-full max-w-[540px] py-2"
     >
       <div className="pointer-events-none absolute -right-6 -top-4 h-40 w-40 rounded-full bg-brand-soft/70 blur-xl" />
-      <div className="hover-lift relative rounded-3xl border border-[#E7E1D7] bg-white p-5 shadow-[0_18px_40px_rgba(32,36,27,0.07)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2EFE8] pb-3.5">
+      <div className="hover-lift relative rounded-3xl border border-line-warm bg-white p-5 shadow-[0_18px_40px_rgba(32,36,27,0.07)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-pale pb-3.5">
           <div>
             <p className="font-heading text-sm font-extrabold text-ink">
               Semaine du foyer · Novembre
@@ -42,37 +42,37 @@ function CalendarVisual() {
             <p className="text-xs text-muted">4 membres · 6 événements</p>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] font-bold">
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[#a9501f]">
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-brand-dark">
               Camille
             </span>
-            <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-ink">
+            <span className="rounded-full bg-line-mist px-2.5 py-0.5 text-ink">
               Thomas
             </span>
-            <span className="rounded-full bg-[#E8EFEA] px-2.5 py-0.5 text-[#2F5E3D]">
+            <span className="rounded-full bg-success-mist px-2.5 py-0.5 text-success-deep">
               Léo
             </span>
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-[#FAF8F4] p-3">
+          <div className="rounded-2xl bg-surface-warm p-3">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted">
               Mardi 2
             </p>
             <div className="mt-2.5 rounded-xl bg-white p-2.5 shadow-2xs">
-              <p className="text-[11px] font-bold text-[#a9501f]">16h30</p>
+              <p className="text-[11px] font-bold text-brand-dark">16h30</p>
               <p className="text-xs font-bold text-ink">Pédiatre · Léo</p>
               <p className="text-[11px] text-muted">Avec Camille</p>
             </div>
           </div>
 
           <div className="rounded-2xl border border-brand/25 bg-brand-soft/35 p-3">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#a9501f]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-brand-dark">
               Mercredi 3
             </p>
             <div className="mt-2.5 flex flex-col gap-2">
               <div className="rounded-xl bg-white p-2.5 shadow-2xs">
-                <p className="text-[11px] font-bold text-[#a9501f]">17h30</p>
+                <p className="text-[11px] font-bold text-brand-dark">17h30</p>
                 <p className="text-xs font-bold text-ink">Basket · Léo</p>
               </div>
               <div className="rounded-xl bg-white p-2.5 shadow-2xs">
@@ -82,12 +82,12 @@ function CalendarVisual() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#FAF8F4] p-3">
+          <div className="rounded-2xl bg-surface-warm p-3">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted">
               Jeudi 4
             </p>
             <div className="mt-2.5 rounded-xl bg-white p-2.5 shadow-2xs">
-              <p className="text-[11px] font-bold text-[#2F5E3D]">09h00</p>
+              <p className="text-[11px] font-bold text-success-deep">09h00</p>
               <p className="text-xs font-bold text-ink">Sortie musée</p>
               <p className="text-[11px] text-muted">Pique-nique</p>
             </div>
@@ -106,7 +106,7 @@ function ChoresVisual() {
     >
       <div className="pointer-events-none absolute inset-4 rounded-[44%_56%_50%_50%/50%_45%_55%_50%] bg-brand-soft/65" />
 
-      <div className="hover-lift relative flex items-center justify-between rounded-2xl border border-[#E7E1D7] bg-white px-5 py-3.5 shadow-sm">
+      <div className="hover-lift relative flex items-center justify-between rounded-2xl border border-line-warm bg-white px-5 py-3.5 shadow-sm">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-muted">
             Semaine en cours
@@ -115,21 +115,21 @@ function ChoresVisual() {
             4 corvées terminées sur 6
           </p>
         </div>
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft font-heading text-sm font-extrabold text-[#a9501f]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft font-heading text-sm font-extrabold text-brand-dark">
           67 %
         </span>
       </div>
 
-      <div className="hover-lift relative ml-0 flex items-center justify-between rounded-2xl border border-[#E7E1D7] bg-white/95 px-4 py-3 shadow-xs sm:ml-6">
+      <div className="hover-lift relative ml-0 flex items-center justify-between rounded-2xl border border-line-warm bg-white/95 px-4 py-3 shadow-xs sm:ml-6">
         <div className="flex items-center gap-3">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#4F8A5B] text-xs font-bold text-white">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-success-mid text-xs font-bold text-white">
             ✓
           </span>
           <span className="text-sm font-medium text-muted line-through">
             Sortir les poubelles de tri
           </span>
         </div>
-        <span className="rounded-full bg-[#FAF7F2] px-3 py-1 text-xs font-bold text-ink">
+        <span className="rounded-full bg-surface-cream px-3 py-1 text-xs font-bold text-ink">
           Léo
         </span>
       </div>
@@ -141,21 +141,21 @@ function ChoresVisual() {
             Arroser les plantes du salon
           </span>
         </div>
-        <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-[#a9501f]">
+        <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-dark">
           Thomas · Ce soir
         </span>
       </div>
 
-      <div className="hover-lift relative ml-0 flex items-center justify-between rounded-2xl border border-[#E7E1D7] bg-white/95 px-4 py-3 shadow-xs sm:ml-4">
+      <div className="hover-lift relative ml-0 flex items-center justify-between rounded-2xl border border-line-warm bg-white/95 px-4 py-3 shadow-xs sm:ml-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#4F8A5B] text-xs font-bold text-white">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-success-mid text-xs font-bold text-white">
             ✓
           </span>
           <span className="text-sm font-medium text-muted line-through">
             Vider le lave-vaisselle
           </span>
         </div>
-        <span className="rounded-full bg-[#FAF7F2] px-3 py-1 text-xs font-bold text-ink">
+        <span className="rounded-full bg-surface-cream px-3 py-1 text-xs font-bold text-ink">
           Camille
         </span>
       </div>
@@ -173,30 +173,30 @@ function GroceriesVisual() {
 
       <PhoneMockup className="relative">
         <div>
-          <div className="flex items-center justify-between border-b border-[#F2EFE8] pb-2">
+          <div className="flex items-center justify-between border-b border-line-pale pb-2">
             <div>
               <p className="font-heading text-[11px] font-extrabold text-ink">
                 Courses semaine
               </p>
               <p className="text-[9.5px] text-muted">Foyer Martin</p>
             </div>
-            <span className="rounded-full bg-[#E8EFEA] px-2 py-0.5 text-[9px] font-bold text-[#2F5E3D]">
+            <span className="rounded-full bg-success-mist px-2 py-0.5 text-[9px] font-bold text-success-deep">
               2 / 5 pris
             </span>
           </div>
 
           <div className="my-2.5 flex flex-col gap-2">
-            <div className="flex items-center justify-between rounded-xl bg-[#FAF8F4] px-2.5 py-2">
+            <div className="flex items-center justify-between rounded-xl bg-surface-warm px-2.5 py-2">
               <span className="text-[10.5px] text-muted line-through">
                 Pain complet
               </span>
-              <span className="text-[10px] font-bold text-[#2F5E3D]">✓</span>
+              <span className="text-[10px] font-bold text-success-deep">✓</span>
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-[#FAF8F4] px-2.5 py-2">
+            <div className="flex items-center justify-between rounded-xl bg-surface-warm px-2.5 py-2">
               <span className="text-[10.5px] text-muted line-through">
                 Tomates cerises
               </span>
-              <span className="text-[10px] font-bold text-[#2F5E3D]">✓</span>
+              <span className="text-[10px] font-bold text-success-deep">✓</span>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-brand/30 bg-brand-soft/25 px-2.5 py-2">
               <div>
@@ -207,22 +207,22 @@ function GroceriesVisual() {
               </div>
               <span className="h-3.5 w-3.5 rounded border-2 border-brand" />
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-[#ECE8E0] bg-white px-2.5 py-2">
+            <div className="flex items-center justify-between rounded-xl border border-line-soft bg-white px-2.5 py-2">
               <span className="text-[10.5px] font-semibold text-ink">
                 Carottes bio
               </span>
-              <span className="h-3.5 w-3.5 rounded border-2 border-[#D8D0C5]" />
+              <span className="h-3.5 w-3.5 rounded border-2 border-line-taupe" />
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg bg-[#a9501f] py-1.5 text-center text-[10px] font-bold text-white">
+        <div className="rounded-lg bg-brand-dark py-1.5 text-center text-[10px] font-bold text-white">
           + Ajouter un produit
         </div>
       </PhoneMockup>
 
-      <div className="absolute -left-2 bottom-10 hidden rounded-2xl border border-[#E7E1D7] bg-white px-3.5 py-2 shadow-md sm:block">
-        <p className="text-[10px] font-bold text-[#a9501f]">Mis à jour</p>
+      <div className="absolute -left-2 bottom-10 hidden rounded-2xl border border-line-warm bg-white px-3.5 py-2 shadow-md sm:block">
+        <p className="text-[10px] font-bold text-brand-dark">Mis à jour</p>
         <p className="text-xs font-bold text-ink">+ Beurre demi-sel</p>
       </div>
     </div>
@@ -237,8 +237,8 @@ function BudgetVisual() {
     >
       <div className="pointer-events-none absolute -bottom-4 -left-4 h-36 w-36 rounded-full bg-brand-soft/75 blur-xl" />
 
-      <div className="hover-lift relative rounded-3xl border border-[#E7E1D7] bg-white p-6 shadow-[0_18px_40px_rgba(32,36,27,0.07)]">
-        <div className="flex items-baseline justify-between gap-4 border-b border-[#F2EFE8] pb-4">
+      <div className="hover-lift relative rounded-3xl border border-line-warm bg-white p-6 shadow-[0_18px_40px_rgba(32,36,27,0.07)]">
+        <div className="flex items-baseline justify-between gap-4 border-b border-line-pale pb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-muted">
               Dépenses du mois
@@ -250,7 +250,7 @@ function BudgetVisual() {
               </span>
             </p>
           </div>
-          <span className="rounded-full bg-[#E8EFEA] px-3 py-1 text-xs font-bold text-[#2F5E3D]">
+          <span className="rounded-full bg-success-mist px-3 py-1 text-xs font-bold text-success-deep">
             360 € restants
           </span>
         </div>
@@ -261,8 +261,8 @@ function BudgetVisual() {
               <span>Alimentation &amp; courses</span>
               <span>480 €</span>
             </div>
-            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#EFEAE2]">
-              <div className="h-full w-3/4 rounded-full bg-[#a9501f]" />
+            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-line-cream">
+              <div className="h-full w-3/4 rounded-full bg-brand-dark" />
             </div>
           </div>
 
@@ -271,7 +271,7 @@ function BudgetVisual() {
               <span>Maison &amp; factures</span>
               <span>440 €</span>
             </div>
-            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#EFEAE2]">
+            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-line-cream">
               <div className="h-full w-2/3 rounded-full bg-ink" />
             </div>
           </div>
@@ -281,18 +281,18 @@ function BudgetVisual() {
               <span>Activités &amp; sorties</span>
               <span>220 €</span>
             </div>
-            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#EFEAE2]">
-              <div className="h-full w-2/5 rounded-full bg-[#4F8A5B]" />
+            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-line-cream">
+              <div className="h-full w-2/5 rounded-full bg-success-mid" />
             </div>
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#F2EFE8] pt-4 text-xs">
-          <div className="rounded-xl bg-[#FAF8F4] px-3 py-2">
+        <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line-pale pt-4 text-xs">
+          <div className="rounded-xl bg-surface-warm px-3 py-2">
             <p className="font-bold text-ink">Courses marché</p>
             <p className="text-[11px] text-muted">Camille · -46,80 €</p>
           </div>
-          <div className="rounded-xl bg-[#FAF8F4] px-3 py-2">
+          <div className="rounded-xl bg-surface-warm px-3 py-2">
             <p className="font-bold text-ink">Cantine école</p>
             <p className="text-[11px] text-muted">Thomas · -64,00 €</p>
           </div>
@@ -313,7 +313,7 @@ function RemindersVisual() {
 
       <div className="hover-lift relative flex items-center justify-between gap-4 rounded-2xl border border-brand/30 bg-white p-4 shadow-md">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-[#a9501f]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-dark">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
@@ -328,14 +328,14 @@ function RemindersVisual() {
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-[11px] font-bold text-[#a9501f]">
+        <span className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-[11px] font-bold text-brand-dark">
           Ce soir
         </span>
       </div>
 
-      <div className="hover-lift relative flex items-center justify-between gap-4 rounded-2xl border border-[#E7E1D7] bg-white/95 p-4 shadow-sm sm:ml-8">
+      <div className="hover-lift relative flex items-center justify-between gap-4 rounded-2xl border border-line-warm bg-white/95 p-4 shadow-sm sm:ml-8">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAF8F4] text-ink">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-warm text-ink">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v5l3 2" />
@@ -348,14 +348,14 @@ function RemindersVisual() {
             <p className="text-xs text-muted">Demain à 08h00 · Camille</p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-[#FAF7F2] px-3 py-1 text-[11px] font-semibold text-muted">
+        <span className="shrink-0 rounded-full bg-surface-cream px-3 py-1 text-[11px] font-semibold text-muted">
           Demain
         </span>
       </div>
 
-      <div className="hover-lift relative flex items-center justify-between gap-4 rounded-2xl border border-[#E7E1D7] bg-white/95 p-4 shadow-xs sm:mr-6">
+      <div className="hover-lift relative flex items-center justify-between gap-4 rounded-2xl border border-line-warm bg-white/95 p-4 shadow-xs sm:mr-6">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8EFEA] text-[#2F5E3D]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-mist text-success-deep">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m5 12 5 5L20 7" />
             </svg>
@@ -367,7 +367,7 @@ function RemindersVisual() {
             <p className="text-xs text-muted">Mercredi 16h30 · Foyer</p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-[#FAF7F2] px-3 py-1 text-[11px] font-semibold text-muted">
+        <span className="shrink-0 rounded-full bg-surface-cream px-3 py-1 text-[11px] font-semibold text-muted">
           Répété
         </span>
       </div>
@@ -382,32 +382,32 @@ function MessagingVisual() {
       className="relative mx-auto w-full max-w-[660px] pb-4 lg:pb-20"
     >
       {/* Wireframe PC / Navigateur */}
-      <div className="hover-lift overflow-hidden rounded-2xl border border-[#E5DFD5] bg-white shadow-[0_18px_40px_rgba(32,36,27,0.08)]">
-        <div className="flex items-center justify-between border-b border-[#EFEAE2] bg-[#FAF8F4] px-4 py-2.5">
+      <div className="hover-lift overflow-hidden rounded-2xl border border-line-sand bg-white shadow-[0_18px_40px_rgba(32,36,27,0.08)]">
+        <div className="flex items-center justify-between border-b border-line-cream bg-surface-warm px-4 py-2.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-brand/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#DFD8CE]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#DFD8CE]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-line-stone" />
+            <span className="h-2.5 w-2.5 rounded-full bg-line-stone" />
           </div>
-          <div className="rounded-md border border-[#E7E1D7] bg-white px-4 py-0.5 text-[11px] font-medium text-muted">
+          <div className="rounded-md border border-line-warm bg-white px-4 py-0.5 text-[11px] font-medium text-muted">
             home-ez.app/chat
           </div>
           <div className="w-8" />
         </div>
 
         <div className="grid min-h-[290px] grid-cols-12">
-          <div className="col-span-4 hidden flex-col justify-between border-r border-[#EFEAE2] bg-[#FCFBF8] p-3.5 sm:flex">
+          <div className="col-span-4 hidden flex-col justify-between border-r border-line-cream bg-surface-light p-3.5 sm:flex">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="font-heading text-xs font-extrabold text-ink">
                   Foyer Martin
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#4F8A5B]" />
+                <span className="h-2 w-2 rounded-full bg-success-mid" />
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <div className="rounded-xl bg-brand-soft/65 px-2.5 py-2">
-                  <p className="text-[11px] font-bold text-[#a9501f]">
+                  <p className="text-[11px] font-bold text-brand-dark">
                     # Salon familial
                   </p>
                   <p className="truncate text-[10px] text-muted">
@@ -434,13 +434,13 @@ function MessagingVisual() {
             </div>
 
             <div className="flex items-center gap-1.5 pt-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-soft text-[10px] font-bold text-[#a9501f]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-soft text-[10px] font-bold text-brand-dark">
                 C
               </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EFECE5] text-[10px] font-bold text-ink">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-line-mist text-[10px] font-bold text-ink">
                 T
               </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EFECE5] text-[10px] font-bold text-ink">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-line-mist text-[10px] font-bold text-ink">
                 L
               </span>
               <span className="text-[10px] text-muted">+1 membre</span>
@@ -448,28 +448,28 @@ function MessagingVisual() {
           </div>
 
           <div className="col-span-12 flex flex-col justify-between p-4 sm:col-span-8">
-            <div className="flex items-center justify-between border-b border-[#F2EFE8] pb-2.5">
+            <div className="flex items-center justify-between border-b border-line-pale pb-2.5">
               <div>
                 <p className="font-heading text-xs font-extrabold text-ink">
                   Salon familial
                 </p>
                 <p className="text-[10px] text-muted">4 membres connectés</p>
               </div>
-              <span className="rounded-full bg-[#FAF7F2] px-2.5 py-1 text-[10px] font-semibold text-muted">
+              <span className="rounded-full bg-surface-cream px-2.5 py-1 text-[10px] font-semibold text-muted">
                 Synchronisé
               </span>
             </div>
 
             <div className="my-3 flex flex-col gap-2.5">
-              <div className="max-w-[85%] self-start rounded-2xl rounded-tl-xs bg-[#FAF8F4] px-3.5 py-2">
-                <p className="text-[10px] font-bold text-[#a9501f]">Camille</p>
+              <div className="max-w-[85%] self-start rounded-2xl rounded-tl-xs bg-surface-warm px-3.5 py-2">
+                <p className="text-[10px] font-bold text-brand-dark">Camille</p>
                 <p className="text-xs leading-snug text-ink">
                   J&apos;ai ajouté le lait d&apos;avoine et les tomates à la
                   liste de courses.
                 </p>
               </div>
 
-              <div className="max-w-[82%] self-end rounded-2xl rounded-tr-xs bg-[#a9501f] px-3.5 py-2 text-white">
+              <div className="max-w-[82%] self-end rounded-2xl rounded-tr-xs bg-brand-dark px-3.5 py-2 text-white">
                 <p className="text-[10px] font-bold text-white/80">Thomas</p>
                 <p className="text-xs leading-snug">
                   Parfait, j&apos;y passe en rentrant vers 18h15 !
@@ -482,11 +482,11 @@ function MessagingVisual() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#EAE4DA] bg-[#FCFBF8] px-3 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-line-linen bg-surface-light px-3 py-2">
               <span className="text-[11px] text-muted">
                 Écrire un message au foyer...
               </span>
-              <span className="rounded-lg bg-[#a9501f] px-2.5 py-1 text-[10px] font-bold text-white">
+              <span className="rounded-lg bg-brand-dark px-2.5 py-1 text-[10px] font-bold text-white">
                 Envoyer
               </span>
             </div>
@@ -497,33 +497,33 @@ function MessagingVisual() {
       {/* Téléphone superposé avec le même ratio exact 19,5:9 (6/13) */}
       <PhoneMockup className="mx-auto mt-6 lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
         <div>
-          <div className="flex items-center justify-between border-b border-[#F2EFE8] pb-2">
+          <div className="flex items-center justify-between border-b border-line-pale pb-2">
             <div>
               <p className="font-heading text-[11px] font-extrabold text-ink">
                 Messagerie
               </p>
               <p className="text-[9.5px] text-muted">Foyer Martin</p>
             </div>
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[9px] font-bold text-[#a9501f]">
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[9px] font-bold text-brand-dark">
               En ligne
             </span>
           </div>
 
           <div className="my-2.5 flex flex-col gap-2">
-            <div className="max-w-[90%] self-start rounded-xl rounded-tl-xs bg-[#FAF8F4] px-2.5 py-1.5">
-              <p className="text-[9px] font-bold text-[#a9501f]">Camille</p>
+            <div className="max-w-[90%] self-start rounded-xl rounded-tl-xs bg-surface-warm px-2.5 py-1.5">
+              <p className="text-[9px] font-bold text-brand-dark">Camille</p>
               <p className="text-[10.5px] leading-snug text-ink">
                 Tu peux prendre du pain aussi ?
               </p>
             </div>
 
-            <div className="max-w-[85%] self-end rounded-xl rounded-tr-xs bg-[#a9501f] px-2.5 py-1.5 text-white">
+            <div className="max-w-[85%] self-end rounded-xl rounded-tr-xs bg-brand-dark px-2.5 py-1.5 text-white">
               <p className="text-[10.5px] leading-snug">
                 C&apos;est noté sur la liste ! ✓
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#ECE8E0] bg-white px-2.5 py-1.5 shadow-2xs">
+            <div className="rounded-xl border border-line-soft bg-white px-2.5 py-1.5 shadow-2xs">
               <p className="text-[9.5px] font-bold text-ink">
                 Mercredi 17h30 · Basket
               </p>
@@ -532,9 +532,9 @@ function MessagingVisual() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-lg border border-[#EAE4DA] bg-[#FCFBF8] px-2.5 py-1.5">
+        <div className="flex items-center justify-between rounded-lg border border-line-linen bg-surface-light px-2.5 py-1.5">
           <span className="text-[9.5px] text-muted">Message...</span>
-          <span className="h-4 w-4 rounded-full bg-[#a9501f]" />
+          <span className="h-4 w-4 rounded-full bg-brand-dark" />
         </div>
       </PhoneMockup>
     </div>
@@ -639,7 +639,7 @@ export default function EssentialsShowcase() {
                 visualOnLeft ? "lg:order-2" : "lg:order-1"
               }`}
             >
-              <p className="text-xs font-extrabold uppercase tracking-widest text-[#a9501f]">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">
                 {item.eyebrow}
               </p>
               <h3 className="font-heading text-[26px] font-extrabold leading-tight text-ink md:text-[32px]">

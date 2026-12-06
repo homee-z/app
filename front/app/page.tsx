@@ -78,14 +78,14 @@ const faqItems = [
 ];
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#a9501f]";
+  "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark";
 
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-ink">
       <a
         href="#contenu-principal"
-        className="skip-link fixed left-4 top-4 z-50 rounded-xl bg-ink px-4 py-2.5 text-sm font-bold text-white shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]"
+        className="skip-link fixed left-4 top-4 z-50 rounded-xl bg-ink px-4 py-2.5 text-sm font-bold text-white shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark"
       >
         Aller au contenu principal
       </a>
@@ -130,7 +130,7 @@ export default function HomePage() {
           </Link>
           <Link
             href="/register"
-            className={`inline-flex min-h-10 items-center rounded-xl bg-[#a9501f] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#94441a] ${focusRing}`}
+            className={`inline-flex min-h-10 items-center rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-press ${focusRing}`}
           >
             S&apos;inscrire
           </Link>
@@ -156,7 +156,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-4">
                 <Link
                   href="/register"
-                  className={`hover-lift inline-flex min-h-12 items-center rounded-xl bg-[#a9501f] px-7 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#94441a] ${focusRing}`}
+                  className={`hover-lift inline-flex min-h-12 items-center rounded-xl bg-brand-dark px-7 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-brand-press ${focusRing}`}
                 >
                   Créer mon compte gratuitement
                 </Link>
@@ -205,7 +205,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/register"
-              className={`inline-flex shrink-0 items-center text-sm font-bold text-[#a9501f] hover:underline ${focusRing}`}
+              className={`inline-flex shrink-0 items-center text-sm font-bold text-brand-dark hover:underline ${focusRing}`}
             >
               Ouvrir un foyer →
             </Link>
@@ -220,7 +220,7 @@ export default function HomePage() {
         {/* Section SEO : les 6 essentiels alternés gauche/droite avec visuels variés */}
         <section
           id="essentiels"
-          className="border-y border-[#ECE8E0]/80 bg-[#FAF8F4]"
+          className="border-y border-line-soft/80 bg-surface-warm"
         >
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 md:py-24">
             <div className="max-w-[700px]">
@@ -236,7 +236,7 @@ export default function HomePage() {
 
             <EssentialsShowcase />
 
-            <div className="mt-16 flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#E7E1D7] bg-white px-7 py-6 sm:flex-row sm:items-center">
+            <div className="mt-16 flex flex-col items-start justify-between gap-4 rounded-3xl border border-line-warm bg-white px-7 py-6 sm:flex-row sm:items-center">
               <div>
                 <p className="font-heading text-lg font-extrabold text-ink">
                   Envie de tester ces six outils avec votre maison ?
@@ -247,7 +247,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/register"
-                className={`hover-lift inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#a9501f] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#94441a] ${focusRing}`}
+                className={`hover-lift inline-flex min-h-11 shrink-0 items-center rounded-xl bg-brand-dark px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-press ${focusRing}`}
               >
                 Démarrer gratuitement
               </Link>
@@ -257,7 +257,7 @@ export default function HomePage() {
 
         {/* Fin 1 : Créer un compte */}
         <section id="creer-compte" className="mx-auto w-full max-w-[1200px] px-6 pt-16">
-          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-[#a9501f] px-8 py-10 text-white md:flex-row md:items-center md:px-12 md:py-12">
+          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-brand-dark px-8 py-10 text-white md:flex-row md:items-center md:px-12 md:py-12">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10"
@@ -273,7 +273,7 @@ export default function HomePage() {
             <div className="relative z-10 flex flex-wrap items-center gap-3">
               <Link
                 href="/register"
-                className="inline-flex min-h-12 items-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold text-[#a9501f] transition-colors hover:bg-[#FAF7F2] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
+                className="inline-flex min-h-12 items-center rounded-xl bg-white px-7 py-3.5 text-sm font-bold text-brand-dark transition-colors hover:bg-surface-cream focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
               >
                 Créer un compte
               </Link>
@@ -295,7 +295,7 @@ export default function HomePage() {
         >
           <div className="mx-auto max-w-[820px]">
             <div className="flex flex-col gap-2 text-center">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-[#a9501f]">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">
                 Besoin de précisions ?
               </p>
               <h2
@@ -306,10 +306,10 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <div className="mt-8 flex flex-col divide-y divide-[#E7E1D7] rounded-3xl border border-[#E7E1D7] bg-[#FAF8F4] px-6 py-2">
+            <div className="mt-8 flex flex-col divide-y divide-line-warm rounded-3xl border border-line-warm bg-surface-warm px-6 py-2">
               {faqItems.map((item) => (
                 <details key={item.question} className="faq-item py-4">
-                  <summary className="font-heading text-[15px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#a9501f]">
+                  <summary className="font-heading text-[15px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark">
                     {item.question}
                   </summary>
                   <p className="pt-3 pl-7 text-[14.5px] leading-relaxed text-muted">
@@ -322,7 +322,7 @@ export default function HomePage() {
             <div className="mt-6 text-center">
               <Link
                 href="/register"
-                className={`inline-flex items-center text-sm font-bold text-[#a9501f] hover:underline ${focusRing}`}
+                className={`inline-flex items-center text-sm font-bold text-brand-dark hover:underline ${focusRing}`}
               >
                 Tout est clair ? Créer mon foyer maintenant →
               </Link>
@@ -335,11 +335,11 @@ export default function HomePage() {
         {/* Fin 3 : Formulaire de contact */}
         <section
           id="contact"
-          className="border-t border-[#ECE8E0]/80 bg-[#FAF8F4]"
+          className="border-t border-line-soft/80 bg-surface-warm"
         >
           <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-12 px-6 py-16 md:py-20 lg:grid-cols-12">
             <div className="flex flex-col gap-5 lg:col-span-5">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-[#a9501f]">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">
                 Contact
               </p>
               <h2
@@ -354,13 +354,13 @@ export default function HomePage() {
                 L&apos;équipe Homee&apos;z vous répond directement.
               </p>
 
-              <div className="mt-2 flex flex-col gap-3 rounded-2xl border border-[#E7E1D7] bg-white p-5 text-sm">
+              <div className="mt-2 flex flex-col gap-3 rounded-2xl border border-line-warm bg-white p-5 text-sm">
                 <p className="font-heading font-bold text-ink">
                   Contact direct par e-mail
                 </p>
                 <a
                   href="mailto:contact@home-ez.app"
-                  className={`w-fit font-bold text-[#a9501f] underline ${focusRing}`}
+                  className={`w-fit font-bold text-brand-dark underline ${focusRing}`}
                 >
                   contact@home-ez.app
                 </a>

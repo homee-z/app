@@ -96,7 +96,7 @@ const SLIDES: OnboardingSlide[] = [
 ];
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9501f]";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark";
 
 export default function OnboardingSlider() {
   const router = useRouter();
@@ -426,7 +426,7 @@ export default function OnboardingSlider() {
                     <Link
                       ref={registerRef}
                       href="/register"
-                      className={`inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-[#a9501f] px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#94441a] ${focusRing}`}
+                      className={`inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-brand-dark px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-press ${focusRing}`}
                     >
                       Créer un compte
                     </Link>
