@@ -1,12 +1,7 @@
 "use client";
 
-export default function RecetteError({ reset }: {
-    reset: () => void;
-}) {
-    return (
-        <div>
-            <h1>Une erreur est survenue</h1>
-            <button onClick={reset}>réessayer</button>
-        </div>
-    );
+import { RouteError } from "@/components/ui/RouteError";
+
+export default function RecetteError({ reset }: { reset: () => void }) {
+    return <RouteError reset={reset} />;
 }
