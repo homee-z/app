@@ -9,7 +9,7 @@ import { ReminderRepositoryInterface } from '../../repositories/reminder.reposit
 import { requireActiveMember } from '../households/household-access';
 import {
   ReminderSummary,
-  assertCanWrite,
+  assertNotGuest,
   assertRecipientsAreMembers,
   toReminderSummary,
 } from './reminder-summary';
@@ -40,7 +40,7 @@ export class CreateReminderUseCase {
       command.householdId,
       command.userId,
     );
-    assertCanWrite(membership);
+    assertNotGuest(membership);
 
     if (command.remindAt.getTime() <= this.now().getTime()) {
       throw new InvalidReminderException(

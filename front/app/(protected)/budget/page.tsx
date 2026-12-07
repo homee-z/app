@@ -60,6 +60,7 @@ export default function BudgetPage() {
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
@@ -81,6 +82,7 @@ export default function BudgetPage() {
       setEntries([...allEntries].sort((a, b) => b.date.localeCompare(a.date)));
       setMembers(allMembers);
       setError(null);
+      setHasLoaded(true);
     } catch (err) {
       setError(frenchError(err));
     } finally {
@@ -93,6 +95,11 @@ export default function BudgetPage() {
       await load();
     })();
   }, [load]);
+
+  async function handleRetry() {
+    setLoading(true);
+    await load();
+  }
 
   function openCreate() {
     setForm(emptyForm());
@@ -232,6 +239,19 @@ export default function BudgetPage() {
 
   if (loading) {
     return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+  }
+
+  if (error && !hasLoaded) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-5 py-12 text-center">
+        <p role="alert" className="text-[14px] text-danger">
+          {error}
+        </p>
+        <Button onClick={() => void handleRetry()} size="compact">
+          Réessayer
+        </Button>
+      </div>
+    );
   }
 
   return (

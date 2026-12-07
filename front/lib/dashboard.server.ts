@@ -19,7 +19,7 @@ async function serverGet<T>(path: string, token: string): Promise<T> {
     return json.data;
 }
 
-export async function loadDashboard(householdId: string): Promise<DashboardData | null> {
+export async function loadDashboard(householdId: string, isGuest = false): Promise<DashboardData | null> {
     const token = (await cookies()).get("access_token")?.value;
     if (!token) return null;
 
@@ -28,7 +28,8 @@ export async function loadDashboard(householdId: string): Promise<DashboardData 
         const [chores, events, reminders, members] = await Promise.all([
             serverGet<Chore[]>(`${base}/chores`, token),
             serverGet<CalendarEvent[]>(`${base}/events`, token),
-            serverGet<Reminder[]>(`${base}/reminders`, token),
+            // Les rappels sont privés : un invité n'y a pas accès.
+            isGuest ? Promise.resolve([] as Reminder[]) : serverGet<Reminder[]>(`${base}/reminders`, token),
             serverGet<HouseholdMember[]>(`${base}/members`, token),
         ]);
         return { chores, events, reminders, members };

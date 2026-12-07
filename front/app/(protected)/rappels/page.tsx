@@ -18,7 +18,6 @@ import type { HouseholdMember } from "@/types/household-types";
 import { ApiError, frenchError } from "@/lib/errors";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { GuestBanner } from "@/components/ui/GuestMode";
 import { INLINE_FIELD } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
@@ -156,7 +155,8 @@ export default function RappelsPage() {
         listMembers(household.id),
       ]);
       setReminders(allReminders);
-      setMembers(allMembers.filter((m) => m.status === "active"));
+      // Un invité ne peut pas recevoir de rappel.
+      setMembers(allMembers.filter((m) => m.status === "active" && m.role !== "guest"));
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -494,8 +494,6 @@ export default function RappelsPage() {
   return (
     <div>
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-6 px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
-        {isGuest && <GuestBanner />}
-
         <header className="flex items-start justify-between gap-4 lg:items-end">
           <div className="flex flex-col gap-0.5 lg:gap-1">
             <h1 className="font-display text-[22px] font-extrabold text-ink lg:text-[26px]">Rappels</h1>

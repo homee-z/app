@@ -10,6 +10,8 @@ import { HouseholdName } from "@/components/navigation/HouseholdName";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { GuestBadge } from "@/components/ui/GuestMode";
 import { useLogout } from "@/hooks/useLogout";
+import { useRole } from "@/hooks/useRole";
+import { isMembersOnlyPath } from "@/lib/roles";
 
 type NavItem = { href: string; label: string };
 type MenuItem = { label: string } & ({ href: string; onSelect?: never } | { onSelect: () => void; href?: never });
@@ -128,7 +130,9 @@ export function AppNav() {
     const closeMobile = useCallback(() => setMobileOpen(false), []);
     useDismiss(mobileRef, mobileOpen, closeMobile);
 
-    const moreActive = MORE.some((item) => isActive(pathname, item.href));
+    const { isGuest } = useRole();
+    const more = isGuest ? MORE.filter((item) => !isMembersOnlyPath(item.href)) : MORE;
+    const moreActive = more.some((item) => isActive(pathname, item.href));
 
     const logout = useLogout();
 
@@ -148,15 +152,17 @@ export function AppNav() {
                                 <NavLink item={item} pathname={pathname} />
                             </li>
                         ))}
-                        <li>
-                            <Dropdown
-                                id="nav-more"
-                                trigger="Plus ▾"
-                                triggerClassName={`${ITEM} ${itemTone(moreActive)}`}
-                                items={MORE}
-                                pathname={pathname}
-                            />
-                        </li>
+                        {more.length > 0 && (
+                            <li>
+                                <Dropdown
+                                    id="nav-more"
+                                    trigger="Plus ▾"
+                                    triggerClassName={`${ITEM} ${itemTone(moreActive)}`}
+                                    items={more}
+                                    pathname={pathname}
+                                />
+                            </li>
+                        )}
                     </ul>
                 </div>
 
@@ -194,7 +200,7 @@ export function AppNav() {
 
                 {mobileOpen && (
                     <nav id="mobile-nav" aria-label="Navigation principale" className={`w-full ${PANEL}`}>
-                        {[...PRIMARY, ...MORE].map((item) => (
+                        {[...PRIMARY, ...more].map((item) => (
                             <NavLink key={item.href} item={item} pathname={pathname} onClick={closeMobile} />
                         ))}
                         <div className="flex items-center gap-2.5 pl-3.5 pt-3">

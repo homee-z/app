@@ -115,11 +115,16 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayDisconnect {
     }
 
     try {
-      await requireActiveMember(
+      const membership = await requireActiveMember(
         this.householdMemberRepository,
         householdId,
         userId,
       );
+      // Le chat est privé : les invités n'y ont pas accès.
+      if (membership.role === 'guest') {
+        client.emit('error', { message: 'Un invité n’a pas accès au chat' });
+        return;
+      }
       await client.join(householdRoom(householdId));
       client.emit('joinedHousehold', { householdId });
     } catch {
@@ -200,7 +205,9 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayDisconnect {
           householdId,
           user.userId,
         );
-        if (!member?.isActive()) return socket.leave(room);
+        if (!member?.isActive() || member.role === 'guest') {
+          return socket.leave(room);
+        }
         socket.emit(event, data);
       }),
     );
