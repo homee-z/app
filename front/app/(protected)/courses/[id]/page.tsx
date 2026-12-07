@@ -59,14 +59,19 @@ export default function ShoppingListDetailPage() {
     })();
   }, [load]);
 
-  async function run(key: string, action: () => Promise<unknown>) {
+  // Renvoie true si l'action a réussi, false si elle a échoué. Les appelants
+  // n'effacent la saisie / ne ferment le formulaire d'édition que sur succès,
+  // pour ne jamais perdre ce que l'utilisateur a tapé en cas d'erreur.
+  async function run(key: string, action: () => Promise<unknown>): Promise<boolean> {
     setBusy(key);
     setError(null);
     try {
       const result = await action();
       if (result !== null) await load();
+      return true;
     } catch (err) {
       setError(frenchError(err));
+      return false;
     } finally {
       setBusy(null);
       setConfirmDelete(null);
@@ -77,21 +82,25 @@ export default function ShoppingListDetailPage() {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
-    await run("add", () => addShoppingItem(household.id, listId, trimmed, quantity.trim() || null));
-    setName("");
-    setQuantity("");
+    const success = await run("add", () => addShoppingItem(household.id, listId, trimmed, quantity.trim() || null));
+    if (success) {
+      setName("");
+      setQuantity("");
+    }
   }
 
   async function handleEdit(id: string) {
     const trimmed = editName.trim();
     if (!trimmed) return;
-    await run(id, () =>
+    const success = await run(id, () =>
       updateShoppingItem(household.id, listId, id, {
         name: trimmed,
         quantity: editQuantity.trim() || null,
       }),
     );
-    setEditingId(null);
+    if (success) {
+      setEditingId(null);
+    }
   }
 
   if (loading) {
@@ -278,4 +287,4 @@ export default function ShoppingListDetailPage() {
       </main>
     </div>
   );
-}
+}
