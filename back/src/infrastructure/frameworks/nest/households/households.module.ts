@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { UsersModule } from '../users/users.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { HouseholdOrmEntity } from '../../../repositories/postgres/household.orm-entity';
 import { HouseholdMemberOrmEntity } from '../../../repositories/postgres/household-member.orm-entity';
 import { HouseholdPostgresRepository } from '../../../repositories/postgres/household.postgres.repository';
@@ -30,6 +31,7 @@ import { RegenerateCodeUsecase } from '../../../../application/usecases/househol
 import { RenameHouseholdUsecase } from '../../../../application/usecases/households/rename-household.usecase';
 import { DeleteHouseholdUsecase } from '../../../../application/usecases/households/delete-household.usecase';
 import { SetDefaultHouseholdUsecase } from '../../../../application/usecases/households/set-default-household.usecase';
+import { NotifyUserUsecase } from '../../../../application/usecases/notifications/notify-user.usecase';
 import { HouseholdsController } from './households.controller';
 
 type Households = HouseholdRepositoryInterface;
@@ -41,6 +43,7 @@ type Users = UserRepositoryInterface;
     TypeOrmModule.forFeature([HouseholdOrmEntity, HouseholdMemberOrmEntity]),
     UsersModule,
     AuthModule,
+    NotificationsModule,
   ],
   controllers: [HouseholdsController],
   providers: [
@@ -57,9 +60,16 @@ type Users = UserRepositoryInterface;
     },
     {
       provide: JoinHouseholdUsecase,
-      useFactory: (households: Households, members: Members) =>
-        new JoinHouseholdUsecase(households, members),
-      inject: [HOUSEHOLD_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY],
+      useFactory: (
+        households: Households,
+        members: Members,
+        notifyUser: NotifyUserUsecase,
+      ) => new JoinHouseholdUsecase(households, members, notifyUser),
+      inject: [
+        HOUSEHOLD_REPOSITORY,
+        HOUSEHOLD_MEMBER_REPOSITORY,
+        NotifyUserUsecase,
+      ],
     },
     {
       provide: ListMyHouseholdsUsecase,
@@ -75,8 +85,16 @@ type Users = UserRepositoryInterface;
     },
     {
       provide: ApproveMemberUsecase,
-      useFactory: (members: Members) => new ApproveMemberUsecase(members),
-      inject: [HOUSEHOLD_MEMBER_REPOSITORY],
+      useFactory: (
+        members: Members,
+        households: Households,
+        notifyUser: NotifyUserUsecase,
+      ) => new ApproveMemberUsecase(members, households, notifyUser),
+      inject: [
+        HOUSEHOLD_MEMBER_REPOSITORY,
+        HOUSEHOLD_REPOSITORY,
+        NotifyUserUsecase,
+      ],
     },
     {
       provide: RejectMemberUsecase,
