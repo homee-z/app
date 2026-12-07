@@ -114,5 +114,6 @@ const CHORE_DEPS = [
       inject: [HOUSEHOLD_MEMBER_REPOSITORY, CHORE_EVENTS],
     },
   ],
+  exports: [CHORE_REPOSITORY],
 })
 export class ChoresModule {}
