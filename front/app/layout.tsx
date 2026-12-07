@@ -9,12 +9,6 @@ import { NotificationProvider } from "@/components/context/NotificationProvider"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["800"],
-  variable: "--font-jakarta",
-});
-
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
@@ -70,7 +64,7 @@ export default async function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${inter.variable} ${jakarta.variable} ${jakartaSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
         <NotificationProvider>{children}</NotificationProvider>
