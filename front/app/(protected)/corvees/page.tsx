@@ -5,8 +5,10 @@ import { Inbox, Plus, Search, TriangleAlert } from "lucide-react";
 import { ChoreFiltersBar } from "@/components/features/corvees/ChoreFiltersBar";
 import { ChoreFormModal, type ChoreFormValues } from "@/components/features/corvees/ChoreFormModal";
 import { KanbanBoard } from "@/components/features/corvees/KanbanBoard";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { GuestBanner } from "@/components/ui/GuestMode";
 import { Loader } from "@/components/ui/loading/Loader";
 import { ConfirmDialog } from "@/components/ui/modal/ConfirmDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -199,6 +201,9 @@ export default function CorveesPage() {
 
     return (
         <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
+            <RoleGuard roles={["guest"]}>
+                <GuestBanner className="mb-4 lg:mb-6" />
+            </RoleGuard>
             <header className="mb-4 flex items-start justify-between gap-4 lg:mb-6 lg:items-end">
                 <div className="flex flex-col gap-0.5 lg:gap-1">
                     <h1 className="font-display text-[22px] font-extrabold text-ink lg:text-[26px]">Corvées</h1>
@@ -209,25 +214,23 @@ export default function CorveesPage() {
                         </span>
                     </p>
                 </div>
-                {!isGuest && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => openCreate()}
-                            aria-label="Ajouter une corvée"
-                            className="flex size-11 cursor-pointer items-center justify-center rounded-xl bg-brand text-white hover:bg-brand-darker lg:hidden"
-                        >
-                            <Plus size={20} strokeWidth={2.5} aria-hidden />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => openCreate()}
-                            className="hidden cursor-pointer rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-darker lg:block"
-                        >
-                            + Ajouter
-                        </button>
-                    </>
-                )}
+                <RoleGuard roles={["admin", "member"]}>
+                    <button
+                        type="button"
+                        onClick={() => openCreate()}
+                        aria-label="Ajouter une corvée"
+                        className="flex size-11 cursor-pointer items-center justify-center rounded-xl bg-brand text-white hover:bg-brand-darker lg:hidden"
+                    >
+                        <Plus size={20} strokeWidth={2.5} aria-hidden />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => openCreate()}
+                        className="hidden cursor-pointer rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-darker lg:block"
+                    >
+                        + Ajouter
+                    </button>
+                </RoleGuard>
             </header>
 
             {error ? (

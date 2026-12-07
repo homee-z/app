@@ -7,6 +7,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDismiss } from "@/hooks/useDismiss";
 import { Avatar } from "@/components/ui/avatar/Avatar";
 import { HouseholdName } from "@/components/navigation/HouseholdName";
+import { RoleGuard } from "@/components/guards/RoleGuard";
+import { GuestBadge } from "@/components/ui/GuestMode";
 import { useLogout } from "@/hooks/useLogout";
 
 type NavItem = { href: string; label: string };
@@ -159,6 +161,9 @@ export function AppNav() {
                 </div>
 
                 <div className="flex items-center gap-3.5">
+                    <RoleGuard roles={["guest"]}>
+                        <GuestBadge />
+                    </RoleGuard>
                     <HouseholdName className="font-semibold" />
                     <Dropdown
                         id="nav-account"

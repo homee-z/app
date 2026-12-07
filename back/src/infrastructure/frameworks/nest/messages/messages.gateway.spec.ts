@@ -6,6 +6,7 @@ import { IUserSessionRepository } from '../../../../application/repositories/use
 import { SendMessageUseCase } from '../../../../application/usecases/messages/send-message.usecase';
 import { HouseholdMemberInMemoryRepository } from '../../../repositories/in-memory/household-member.in-memory.repository';
 import { MessagesGateway } from './messages.gateway';
+import { MessageRateLimiter } from './message-rate-limiter';
 
 const HOUSEHOLD = '6f1c2a4e-8b3d-4c5e-9f7a-1b2c3d4e5f60';
 
@@ -59,6 +60,7 @@ describe('MessagesGateway', () => {
       jwt as unknown as JwtService,
       sendMessage as unknown as SendMessageUseCase,
       members,
+      new MessageRateLimiter(2),
       sessionRepository,
     );
     gateway.server = {
@@ -69,6 +71,19 @@ describe('MessagesGateway', () => {
     await members.save(member('bob'));
   });
 
+  const handshake = async (client: FakeClient) => {
+    let middleware: (
+      socket: unknown,
+      next: (err?: Error) => void,
+    ) => void = () => undefined;
+    gateway.afterInit({
+      use: (fn: typeof middleware) => (middleware = fn),
+    } as unknown as Server);
+    return new Promise<Error | undefined>((resolve) =>
+      middleware(client, resolve),
+    );
+  };
+
   describe('connection', () => {
     it('accepts an access token with a valid session', async () => {
       jwt.verifyAsync.mockResolvedValue({
@@ -78,10 +93,10 @@ describe('MessagesGateway', () => {
       });
       const client = fakeClient();
 
-      await gateway.handleConnection(client as never);
+      const error = await handshake(client);
 
+      expect(error).toBeUndefined();
       expect(client.data).toEqual({ userId: 'alice', sessionId: 's-alice' });
-      expect(client.disconnect).not.toHaveBeenCalled();
     });
 
     it('refuses a refresh token', async () => {
@@ -92,9 +107,9 @@ describe('MessagesGateway', () => {
       });
       const client = fakeClient();
 
-      await gateway.handleConnection(client as never);
+      const error = await handshake(client);
 
-      expect(client.disconnect).toHaveBeenCalledWith(true);
+      expect(error?.message).toBe('Authentification requise');
       expect(client.data.userId).toBeUndefined();
     });
   });
@@ -115,6 +130,22 @@ describe('MessagesGateway', () => {
       expect(client.join).not.toHaveBeenCalled();
       expect(sendMessage.execute).not.toHaveBeenCalled();
       expect(client.emit).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('rate limit', () => {
+    it('refuses messages beyond the limit', async () => {
+      const alice = fakeClient({ userId: 'alice', sessionId: 's-alice' });
+      const payload = { householdId: HOUSEHOLD, content: 'Salut' };
+
+      for (let i = 0; i < 3; i++) {
+        await gateway.handleSendMessage(alice as never, payload);
+      }
+
+      expect(sendMessage.execute).toHaveBeenCalledTimes(2);
+      expect(alice.emit).toHaveBeenCalledWith('error', {
+        message: expect.stringContaining('Trop de messages'),
+      });
     });
   });
 
