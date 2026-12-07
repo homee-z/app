@@ -66,6 +66,7 @@ export function SecurityCard({
   const [loadingLogs, setLoadingLogs] = useState(true);
 
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const refreshSessions = () => {
@@ -73,7 +74,7 @@ export function SecurityCard({
     authApi
       .getSessions()
       .then(setSessions)
-      .catch(() => {})
+      .catch((e) => setLoadError(frenchError(e)))
       .finally(() => setLoadingSessions(false));
   };
 
@@ -82,7 +83,7 @@ export function SecurityCard({
     authApi
       .getSecurityLogs()
       .then(setLogs)
-      .catch(() => {})
+      .catch((e) => setLoadError(frenchError(e)))
       .finally(() => setLoadingLogs(false));
   };
 
@@ -114,7 +115,7 @@ export function SecurityCard({
           }
         }
       })
-      .catch(() => {});
+      .catch((e) => setLoadError(frenchError(e)));
   }, [onTwoFactorStatusChange, onHasPasswordChange]);
 
   useEffect(() => {
@@ -125,7 +126,9 @@ export function SecurityCard({
       .then((data) => {
         if (active) setSessions(data);
       })
-      .catch(() => {})
+      .catch((e) => {
+        if (active) setLoadError(frenchError(e));
+      })
       .finally(() => {
         if (active) setLoadingSessions(false);
       });
@@ -135,7 +138,9 @@ export function SecurityCard({
       .then((data) => {
         if (active) setLogs(data);
       })
-      .catch(() => {})
+      .catch((e) => {
+        if (active) setLoadError(frenchError(e));
+      })
       .finally(() => {
         if (active) setLoadingLogs(false);
       });
@@ -151,9 +156,10 @@ export function SecurityCard({
     setLinkingGoogle(true);
     try {
       await authApi.startGoogleLink();
-      const apiUrl = (
-        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-      ).replace(/\/+$/, '');
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '');
+      if (!apiUrl) {
+        throw new Error('Configuration API manquante');
+      }
       window.location.assign(
         new URL(`${apiUrl}/auth/google`, window.location.origin).toString(),
       );
@@ -272,11 +278,14 @@ export function SecurityCard({
     }
   };
 
-  const copySecret = () => {
-    if (qrData?.secret) {
-      navigator.clipboard.writeText(qrData.secret);
+  const copySecret = async () => {
+    if (!qrData?.secret) return;
+    try {
+      await navigator.clipboard.writeText(qrData.secret);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError('Impossible de copier la clé dans le presse-papiers.');
     }
   };
 
@@ -333,6 +342,14 @@ export function SecurityCard({
 
   return (
     <section className="flex flex-col gap-6">
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
+          {loadError}
+        </div>
+      )}
       <Card as="div" breakpoint="sm" className="space-y-5">
         <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
@@ -672,7 +689,7 @@ export function SecurityCard({
               type="button"
               onClick={handleRevokeAllOther}
               disabled={loadingSessions}
-              className="text-[12.5px] font-bold text-danger hover:underline cursor-pointer disabled:opacity-60"
+              className="text-[12.5px] font-bold text-danger enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-60"
             >
               Déconnecter les autres appareils
             </button>
@@ -716,7 +733,7 @@ export function SecurityCard({
                     type="button"
                     onClick={() => handleRevokeSession(sess.id)}
                     disabled={revokingId === sess.id}
-                    className="text-xs font-bold text-danger border border-danger-line hover:bg-danger-tint rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-bold text-danger border border-danger-line enabled:hover:bg-danger-tint rounded-lg px-2.5 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {revokingId === sess.id ? 'Déconnexion…' : 'Déconnecter'}
                   </button>

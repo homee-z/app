@@ -43,6 +43,8 @@ import {
   TWO_FACTOR_SERVICE,
 } from '../../../../application/services/two-factor-service.interface';
 import { RegisterUserUseCase } from '../../../../application/usecases/register-user.usecase';
+import { PurgeUnverifiedUsersUseCase } from '../../../../application/usecases/purge-unverified-users.usecase';
+import { UnverifiedUsersCleanupScheduler } from './unverified-users-cleanup.scheduler';
 import { VerifyEmailUseCase } from '../../../../application/usecases/verify-email.usecase';
 import { RequestEmailVerificationUseCase } from '../../../../application/usecases/request-email-verification.usecase';
 import { LoginUserUseCase } from '../../../../application/usecases/login-user.usecase';
@@ -309,6 +311,13 @@ import { GoogleStrategy } from '../strategies/google.strategy';
         new RecordSecurityAuditLogUseCase(auditRepo),
       inject: [SECURITY_AUDIT_REPOSITORY],
     },
+    {
+      provide: PurgeUnverifiedUsersUseCase,
+      useFactory: (userRepo: IUserRepository) =>
+        new PurgeUnverifiedUsersUseCase(userRepo),
+      inject: [USER_REPOSITORY],
+    },
+    UnverifiedUsersCleanupScheduler,
     GoogleStrategy,
     GoogleAuthGuard,
   ],

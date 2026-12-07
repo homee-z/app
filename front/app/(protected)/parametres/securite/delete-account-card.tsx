@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
-import { UnauthorizedError } from '@/lib/errors';
+import { getAuthErrorMessage, UnauthorizedError } from '@/lib/errors';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/modal/Modal';
@@ -13,7 +13,15 @@ export function DeleteAccountCard() {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const closeModal = () => {
+    if (loading) return;
+    setConfirmDelete(false);
+    setDeletePassword('');
+    setError(null);
+  };
 
   const handleDelete = async () => {
     setError(null);
@@ -23,6 +31,7 @@ export function DeleteAccountCard() {
       );
       return;
     }
+    setLoading(true);
     try {
       await deleteAccount(deletePassword);
       router.push('/login');
@@ -31,7 +40,9 @@ export function DeleteAccountCard() {
         router.push('/login');
         return;
       }
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setError(getAuthErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -55,11 +66,7 @@ export function DeleteAccountCard() {
 
       <Modal
         open={confirmDelete}
-        onClose={() => {
-          setConfirmDelete(false);
-          setDeletePassword('');
-          setError(null);
-        }}
+        onClose={closeModal}
         title="Supprimer le compte"
       >
         <div className="flex flex-col gap-4">
@@ -86,11 +93,8 @@ export function DeleteAccountCard() {
               type="button"
               variant="secondary"
               className="flex-1"
-              onClick={() => {
-                setConfirmDelete(false);
-                setDeletePassword('');
-                setError(null);
-              }}
+              disabled={loading}
+              onClick={closeModal}
             >
               Annuler
             </Button>
@@ -98,8 +102,9 @@ export function DeleteAccountCard() {
               type="button"
               variant="danger"
               className="flex-1"
+              loading={loading}
               onClick={handleDelete}
-              disabled={!deletePassword}
+              disabled={!deletePassword || loading}
             >
               Supprimer
             </Button>
