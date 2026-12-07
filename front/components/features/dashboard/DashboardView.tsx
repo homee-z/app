@@ -22,6 +22,7 @@ import { listMembers } from "@/lib/api/households.api";
 import { createReminder, listReminders, updateReminder } from "@/lib/api/reminders.api";
 import { applyChoreChange, tagOptions } from "@/lib/chores";
 import {
+    agendaHorizon,
     applyEventChange,
     dayTitle,
     filterAgenda,
@@ -139,8 +140,15 @@ export function DashboardView({ initial }: DashboardViewProps) {
     );
 
     const members = useMemo(() => toMembers(rawMembers), [rawMembers]);
+    // allItems : chaque rappel une fois (compteurs, panneau « Aujourd'hui ») ;
+    // calendarItems : les rappels répétés apparaissent à chacune de leurs dates dans la période affichée.
     const allItems = useMemo(() => toAgendaItems(chores, events, reminders), [chores, events, reminders]);
-    const items = useMemo(() => filterAgenda(allItems, filters), [allItems, filters]);
+    const horizon = useMemo(() => agendaHorizon(view, anchor, today), [view, anchor, today]);
+    const calendarItems = useMemo(
+        () => toAgendaItems(chores, events, reminders, horizon),
+        [chores, events, reminders, horizon],
+    );
+    const items = useMemo(() => filterAgenda(calendarItems, filters), [calendarItems, filters]);
     const upcoming = useMemo(() => upcomingReminders(reminders, today), [reminders, today]);
     const choreTags = useMemo(() => tagOptions(chores), [chores]);
 
@@ -176,7 +184,11 @@ export function DashboardView({ initial }: DashboardViewProps) {
     const canToggle = (item: AgendaItem) => {
         if (isGuest) return false;
         if (item.kind === "chore") return canChangeStatusOf(chores.find((chore) => chore.id === item.id) ?? null);
-        return item.kind === "reminder";
+        if (item.kind !== "reminder") return false;
+        // Terminer un rappel répété arrêterait toute la série : on ne coche que les rappels ponctuels,
+        // et seulement si on peut les modifier (auteur ou admin, comme côté back).
+        const reminder = reminders.find((r) => r.id === item.id);
+        return !!reminder && reminder.recurrence === "none" && (reminder.createdById === user.id || isAdmin);
     };
 
     const toggleItem = async (item: AgendaItem) => {
