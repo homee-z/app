@@ -37,3 +37,21 @@ export function frenchError(
     if (error instanceof TypeError) return "Impossible de joindre le serveur.";
     return "Une erreur est survenue.";
 }
+
+/**
+ * Extrait un message utilisateur lisible pour les écrans d'authentification
+ * en conservant le message métier renvoyé par l'API, tout en traduisant les
+ * erreurs réseau brutes ("Failed to fetch").
+ */
+export function getAuthErrorMessage(
+    error: unknown,
+    fallback = "Une erreur est survenue.",
+): string {
+    if (error instanceof TypeError) {
+        return "Impossible de joindre le serveur.";
+    }
+    if (error instanceof ApiError || error instanceof Error) {
+        return error.message || fallback;
+    }
+    return fallback;
+}

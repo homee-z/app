@@ -27,16 +27,16 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS: Record<Variant, string> = {
-    primary: "bg-brand text-white hover:bg-brand-darker",
-    secondary: "border-[1.5px] border-line bg-white text-ink-strong hover:bg-surface",
-    outline: "border border-line bg-white text-ink-strong hover:bg-surface",
-    danger: "bg-danger text-white hover:bg-danger-dark",
-    "danger-secondary": "border-[1.5px] border-danger bg-white text-danger hover:bg-danger-tint",
-    "danger-outline": "border border-danger bg-white text-danger hover:bg-danger-soft",
-    "danger-light": "border border-danger-line bg-white text-danger hover:bg-danger-soft",
-    "danger-ghost": "bg-transparent text-danger hover:bg-danger-tint",
-    link: "text-ink-faint hover:text-ink",
-    "link-brand": "text-brand hover:underline",
+    primary: "bg-brand text-white enabled:hover:bg-brand-darker",
+    secondary: "border-[1.5px] border-line bg-white text-ink-strong enabled:hover:bg-surface",
+    outline: "border border-line bg-white text-ink-strong enabled:hover:bg-surface",
+    danger: "bg-danger text-white enabled:hover:bg-danger-dark",
+    "danger-secondary": "border-[1.5px] border-danger bg-white text-danger enabled:hover:bg-danger-tint",
+    "danger-outline": "border border-danger bg-white text-danger enabled:hover:bg-danger-soft",
+    "danger-light": "border border-danger-line bg-white text-danger enabled:hover:bg-danger-soft",
+    "danger-ghost": "bg-transparent text-danger enabled:hover:bg-danger-tint",
+    link: "text-ink-faint enabled:hover:text-ink",
+    "link-brand": "text-brand enabled:hover:underline",
     "link-danger": "text-danger",
     "link-success": "text-success-dark",
 };
@@ -79,7 +79,9 @@ export function Button({
         disabled={disabled || loading}
         aria-busy={loading}
         className={`inline-flex items-center justify-center gap-2 font-bold transition-colors ${fullWidth ? "w-full" : ""} ${VARIANTS[variant]} ${sizeClass} ${
-            loading ? "cursor-wait opacity-80" : "cursor-pointer disabled:cursor-not-allowed"
+            loading
+                ? "cursor-wait opacity-80"
+                : "disabled:cursor-not-allowed disabled:opacity-50"
         } ${className}`}
         {...rest}
         >

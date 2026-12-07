@@ -7,13 +7,14 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { GoogleButton } from '@/components/auth/GoogleButton';
+import { ResendVerificationButton } from '@/components/auth/ResendVerificationButton';
 import { TwoFactorStep } from '@/components/auth/TwoFactorStep';
 import {
   MagicLinkRequestStep,
   MagicLinkSentStep,
 } from '@/components/auth/MagicLinkSteps';
 import { authApi } from '@/lib/api/auth.api';
-import { ApiError } from '@/lib/errors';
+import { ApiError, getAuthErrorMessage } from '@/lib/errors';
 
 function LoginContent() {
   const router = useRouter();
@@ -34,6 +35,7 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [resendStatus, setResendStatus] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
+  const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
   const [tempToken, setTempToken] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [magicCode, setMagicCode] = useState('');
@@ -41,6 +43,7 @@ function LoginContent() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNeedsEmailVerification(false);
     setLoading(true);
 
     try {
@@ -52,10 +55,15 @@ function LoginContent() {
       }
       router.push('/dashboard');
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Une erreur est survenue lors de la connexion');
+      setError(
+        getAuthErrorMessage(err, 'Une erreur est survenue lors de la connexion'),
+      );
+      if (
+        err instanceof ApiError &&
+        err.status === 403 &&
+        err.message.toLowerCase().includes('confirmer votre adresse email')
+      ) {
+        setNeedsEmailVerification(true);
       }
     } finally {
       setLoading(false);
@@ -71,11 +79,9 @@ function LoginContent() {
       await authApi.authenticateTwoFactor(tempToken, twoFactorCode);
       router.push('/dashboard');
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Code de vérification invalide ou expiré');
-      }
+      setError(
+        getAuthErrorMessage(err, 'Code de vérification invalide ou expiré'),
+      );
     } finally {
       setLoading(false);
     }
@@ -94,11 +100,7 @@ function LoginContent() {
       setMagicCode('');
       setMode('magic-sent');
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Une erreur est survenue');
-      }
+      setError(getAuthErrorMessage(err, 'Une erreur est survenue'));
     } finally {
       setLoading(false);
     }
@@ -113,9 +115,7 @@ function LoginContent() {
       setError(null);
       setResendStatus('Lien et code renvoyés avec succès !');
     } catch (err: unknown) {
-      setResendStatus(
-        err instanceof Error ? err.message : 'Erreur lors du renvoi',
-      );
+      setResendStatus(getAuthErrorMessage(err, 'Erreur lors du renvoi'));
     } finally {
       setResendLoading(false);
     }
@@ -130,11 +130,7 @@ function LoginContent() {
       await authApi.verifyMagicLinkCode(email, magicCode);
       router.push('/dashboard');
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Code de connexion invalide ou expiré');
-      }
+      setError(getAuthErrorMessage(err, 'Code de connexion invalide ou expiré'));
     } finally {
       setLoading(false);
     }
@@ -154,8 +150,11 @@ function LoginContent() {
           </div>
 
           {error && (
-            <div role="alert" className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm">
-              {error}
+            <div role="alert" className="mb-5 p-3.5 rounded-xl bg-danger-soft border border-danger-line text-danger text-sm flex flex-col gap-2">
+              <p>{error}</p>
+              {needsEmailVerification && email && (
+                <ResendVerificationButton email={email} />
+              )}
             </div>
           )}
 

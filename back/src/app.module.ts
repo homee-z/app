@@ -6,7 +6,7 @@ import { SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './infrastructure/frameworks/nest/database/database.module';
-import { AuthModule } from './infrastructure/frameworks/nest/auth.module';
+import { AuthModule } from './infrastructure/frameworks/nest/auth/auth.module';
 import { UsersModule } from './infrastructure/frameworks/nest/users/users.module';
 import { UsersHttpModule } from './infrastructure/frameworks/nest/users/users-http.module';
 import { ShoppingListsModule } from './infrastructure/frameworks/nest/shopping-lists/shopping-lists.module';

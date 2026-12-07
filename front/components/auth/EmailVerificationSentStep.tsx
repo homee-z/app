@@ -33,8 +33,8 @@ export function EmailVerificationSentStep({
         Confirmez votre adresse email
       </h1>
       <p className="text-[15px] text-ink-soft leading-relaxed">
-        Nous avons envoyé un lien de confirmation à{' '}
-        <strong className="text-ink">{email}</strong>. Cliquez dessus pour activer votre compte.
+        Si cette adresse n&apos;est pas encore utilisée, un lien de confirmation a été envoyé à{' '}
+        <strong className="text-ink">{email}</strong>. Sinon, essayez de vous connecter.
       </p>
       {resendStatus && (
         <p className="text-xs font-medium text-brand">{resendStatus}</p>
