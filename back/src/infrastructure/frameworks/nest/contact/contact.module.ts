@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AuthModule } from '../auth/auth.module';
+import { AuthModule } from '../auth.module';
 import {
   IMailSender,
   MAIL_SENDER,
