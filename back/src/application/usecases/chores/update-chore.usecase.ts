@@ -8,6 +8,7 @@ import {
   ChoreEventsInterface,
 } from '../../services/chore-events.interface';
 import { requireActiveMember } from '../households/household-access';
+import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 import {
   ChoreReminderInput,
   ChoreReminders,
@@ -34,6 +35,7 @@ export class UpdateChoreUseCase {
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
     private readonly choreEvents: ChoreEventsInterface,
     private readonly choreReminders: ChoreReminders,
+    private readonly notifyUser?: NotifyUserUsecase,
   ) {}
 
   public async execute(
@@ -65,6 +67,8 @@ export class UpdateChoreUseCase {
       }
     }
 
+    const previousAssigneeId = chore.assignedToId;
+
     chore.update({
       name: command.name,
       description: command.description,
@@ -87,6 +91,31 @@ export class UpdateChoreUseCase {
       householdId: chore.householdId,
       chore: result,
     });
+
+    const wasReassigned =
+      command.assignedToId !== undefined &&
+      command.assignedToId !== previousAssigneeId;
+
+    if (
+      this.notifyUser &&
+      wasReassigned &&
+      chore.assignedToId !== command.userId
+    ) {
+      try {
+        await this.notifyUser.execute({
+          userId: chore.assignedToId,
+          payload: {
+            title: 'Corvée réassignée',
+            body: `La corvée "${chore.name}" t'a été assignée.`,
+          },
+        });
+      } catch (error) {
+        console.warn(
+          `Failed to notify new assignee for chore ${chore.id}:`,
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
 
     return result;
   }

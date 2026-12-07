@@ -5,6 +5,7 @@ import { HouseholdMemberRepositoryInterface } from '../../repositories/household
 import { ShoppingItemEntity } from '../../../domain/entities/shopping-item.entity';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { requireActiveMember } from '../households/household-access';
+import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 
 export interface AddShoppingItemCommand {
   userId: string;
@@ -28,6 +29,7 @@ export class AddShoppingItemUseCase {
     private readonly shoppingItemRepository: ShoppingItemRepositoryInterface,
     private readonly shoppingListRepository: ShoppingListRepositoryInterface,
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
+    private readonly notifyUser: NotifyUserUsecase,
   ) {}
 
   public async execute(
@@ -58,6 +60,15 @@ export class AddShoppingItemUseCase {
 
     await this.shoppingItemRepository.save(shoppingItem);
 
+    try {
+      await this.notifyOtherMembers(command, shoppingList.name);
+    } catch (error) {
+      console.warn(
+        `Failed to notify household members for shopping list ${shoppingList.id}:`,
+        error instanceof Error ? error.message : error,
+      );
+    }
+
     return {
       id: shoppingItem.id,
       shoppingListId: shoppingItem.shoppingListId,
@@ -66,5 +77,30 @@ export class AddShoppingItemUseCase {
       isChecked: shoppingItem.isChecked,
       recipeIngredientId: shoppingItem.recipeIngredientId,
     };
+  }
+
+  private async notifyOtherMembers(
+    command: AddShoppingItemCommand,
+    shoppingListName: string,
+  ): Promise<void> {
+    const members = await this.householdMemberRepository.findByHousehold(
+      command.householdId,
+    );
+
+    const recipients = members.filter(
+      (member) => member.isActive() && member.userId !== command.userId,
+    );
+
+    await Promise.all(
+      recipients.map((member) =>
+        this.notifyUser.execute({
+          userId: member.userId,
+          payload: {
+            title: 'Liste de courses',
+            body: `"${command.name}" ajouté à la liste "${shoppingListName}"`,
+          },
+        }),
+      ),
+    );
   }
 }

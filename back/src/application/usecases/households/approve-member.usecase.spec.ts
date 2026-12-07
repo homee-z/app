@@ -2,6 +2,7 @@ import { ApproveMemberUsecase } from './approve-member.usecase';
 import { DomainError } from '../../../domain/errors/domain.error';
 import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
+import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 import { householdsTestSetup } from '../../../../test/households.fixtures';
 
 describe('ApproveMemberUsecase', () => {
@@ -10,7 +11,16 @@ describe('ApproveMemberUsecase', () => {
     await t.addHousehold('admin', 'h1');
     await t.addMember('h1', 'u2');
     await t.addMember('h1', 'u3', 'member', 'pending');
-    return { ...t, approve: new ApproveMemberUsecase(t.members) };
+    const notifyUser = { execute: jest.fn().mockResolvedValue(undefined) };
+    return {
+      ...t,
+      notifyUser,
+      approve: new ApproveMemberUsecase(
+        t.members,
+        t.households,
+        notifyUser as unknown as NotifyUserUsecase,
+      ),
+    };
   };
 
   it('un admin valide une demande', async () => {
@@ -59,5 +69,29 @@ describe('ApproveMemberUsecase', () => {
     await expect(t.approve.execute('admin', 'h1', 'u9')).rejects.toThrow(
       NotFoundError,
     );
+  });
+
+  it('notifie le nouveau membre une fois sa demande acceptée', async () => {
+    const t = await setup();
+    await t.approve.execute('admin', 'h1', 'u3');
+
+    expect(t.notifyUser.execute).toHaveBeenCalledTimes(1);
+    expect(t.notifyUser.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'u3',
+        payload: expect.objectContaining({
+          body: expect.stringContaining('Foyer test'),
+        }),
+      }),
+    );
+  });
+
+  it('valide quand même la demande si la notification échoue', async () => {
+    const t = await setup();
+    t.notifyUser.execute.mockRejectedValue(new Error('push failed'));
+
+    await t.approve.execute('admin', 'h1', 'u3');
+
+    expect((await t.members.findOne('h1', 'u3'))?.isActive()).toBe(true);
   });
 });
