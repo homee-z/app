@@ -158,7 +158,8 @@ export default function RappelsPage() {
         listMembers(household.id),
       ]);
       setReminders(allReminders);
-      setMembers(allMembers.filter((m) => m.status === "active"));
+      // Un invité ne peut pas recevoir de rappel.
+      setMembers(allMembers.filter((m) => m.status === "active" && m.role !== "guest"));
       setError(null);
     } catch (err) {
       setError(frenchError(err));

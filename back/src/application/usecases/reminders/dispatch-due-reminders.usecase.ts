@@ -33,13 +33,13 @@ export class DispatchDueRemindersUseCase {
               reminder.householdId,
             )
           )
-            .filter((m) => m.isActive())
+            .filter((m) => m.isActive() && m.role !== 'guest')
             .map((m) => m.userId),
         );
         activeMembers.set(reminder.householdId, members);
       }
 
-      // Un destinataire qui a quitté le foyer n'est plus notifié.
+      // Un destinataire qui a quitté le foyer ou qui est passé invité n'est plus notifié.
       const recipientIds = reminder.recipientIds.filter((id) =>
         members.has(id),
       );

@@ -11,7 +11,7 @@ export function GuestBanner({ className = "" }: GuestBannerProps) {
             <div className="flex min-w-0 flex-col gap-0.5">
                 <p className="text-[13.5px] font-bold text-ink-strong">Mode invité</p>
                 <p className="text-[13px] text-ink-muted">
-                    Tu peux tout consulter, mais seuls les membres du foyer peuvent ajouter ou modifier.
+                    Vous consultez le foyer en lecture seule. Seuls les membres peuvent ajouter ou modifier.
                 </p>
             </div>
         </div>

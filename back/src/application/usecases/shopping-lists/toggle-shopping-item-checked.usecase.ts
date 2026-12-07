@@ -1,6 +1,7 @@
 import { ShoppingItemRepositoryInterface } from '../../repositories/shopping-item.repository.interface';
 import { ShoppingListRepositoryInterface } from '../../repositories/shopping-list.repository.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { requireActiveMember } from '../households/household-access';
 
@@ -28,11 +29,14 @@ export class ToggleShoppingItemCheckedUseCase {
   public async execute(
     command: ToggleShoppingItemCheckedCommand,
   ): Promise<ToggleShoppingItemCheckedResult> {
-    await requireActiveMember(
+    const membership = await requireActiveMember(
       this.householdMemberRepository,
       command.householdId,
       command.userId,
     );
+    if (membership.role === 'guest') {
+      throw new ForbiddenError('A guest cannot manage shopping lists');
+    }
 
     const shoppingList = await this.shoppingListRepository.findById(
       command.shoppingListId,

@@ -238,7 +238,7 @@ export default function CorveesPage() {
                     tone="danger"
                     icon={<TriangleAlert aria-hidden />}
                     title="Impossible de charger les corvées"
-                    message="Vérifie ta connexion puis réessaie."
+                    message="Vérifiez votre connexion puis réessayez."
                     action={<Button variant="secondary" onClick={() => load()}>Réessayer</Button>}
                     className={EMPTY_CARD}
                 />
@@ -246,7 +246,7 @@ export default function CorveesPage() {
                 <EmptyState
                     icon={<Inbox aria-hidden />}
                     title="Aucune corvée pour l’instant"
-                    message="Crée ta première corvée et répartis les tâches entre les membres du foyer."
+                    message="Créez votre première corvée et répartissez les tâches entre les membres du foyer."
                     role={household.role}
                     action={<Button icon={<Plus size={16} aria-hidden />} onClick={() => openCreate()}>Créer une corvée</Button>}
                     className={EMPTY_CARD}

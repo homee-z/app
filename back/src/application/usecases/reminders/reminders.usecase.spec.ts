@@ -73,12 +73,15 @@ describe('Reminders use cases', () => {
     });
 
     it('accepts other active members as recipients', async () => {
-      const result = await createAs('alice', ['bob', 'guest']);
+      const result = await createAs('alice', ['bob', 'alice']);
 
-      expect(result.recipientIds).toEqual(['bob', 'guest']);
+      expect(result.recipientIds).toEqual(['bob', 'alice']);
     });
 
     it('refuses a recipient who is not an active member', async () => {
+      await expect(createAs('alice', ['guest'])).rejects.toThrow(
+        InvalidReminderException,
+      );
       await expect(createAs('alice', ['outsider'])).rejects.toThrow(
         InvalidReminderException,
       );
@@ -106,13 +109,16 @@ describe('Reminders use cases', () => {
   });
 
   describe('list', () => {
-    it('shows the household reminders to every active member, guests included', async () => {
+    it('shows the household reminders to active members, not to guests', async () => {
       await createAs('alice');
       await createAs('bob');
 
       expect(
-        await list.execute({ userId: 'guest', householdId: HOUSEHOLD }),
+        await list.execute({ userId: 'bob', householdId: HOUSEHOLD }),
       ).toHaveLength(2);
+      await expect(
+        list.execute({ userId: 'guest', householdId: HOUSEHOLD }),
+      ).rejects.toThrow(ForbiddenError);
       await expect(
         list.execute({ userId: 'outsider', householdId: HOUSEHOLD }),
       ).rejects.toThrow(NotFoundError);
