@@ -4,6 +4,7 @@ import { ShoppingListRepositoryInterface } from '../../repositories/shopping-lis
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { ShoppingItemEntity } from '../../../domain/entities/shopping-item.entity';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { requireActiveMember } from '../households/household-access';
 import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 
@@ -35,11 +36,14 @@ export class AddShoppingItemUseCase {
   public async execute(
     command: AddShoppingItemCommand,
   ): Promise<AddShoppingItemResult> {
-    await requireActiveMember(
+    const membership = await requireActiveMember(
       this.householdMemberRepository,
       command.householdId,
       command.userId,
     );
+    if (membership.role === 'guest') {
+      throw new ForbiddenError('A guest cannot manage shopping lists');
+    }
 
     const shoppingList = await this.shoppingListRepository.findById(
       command.shoppingListId,
