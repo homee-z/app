@@ -1,8 +1,8 @@
 import {
   ConnectedSocket,
   MessageBody,
-  OnGatewayConnection,
   OnGatewayDisconnect,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -10,7 +10,7 @@ import {
 import { Inject, Logger, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { isUUID } from 'class-validator';
-import { Server, Socket } from 'socket.io';
+import { Namespace, Server, Socket } from 'socket.io';
 import { SendMessageUseCase } from '../../../../application/usecases/messages/send-message.usecase';
 import {
   HOUSEHOLD_MEMBER_REPOSITORY,
@@ -21,6 +21,7 @@ import {
   USER_SESSION_REPOSITORY,
 } from '../../../../application/repositories/user-session.repository.interface';
 import { requireActiveMember } from '../../../../application/usecases/households/household-access';
+import { MESSAGE_RATE_ERROR, MessageRateLimiter } from './message-rate-limiter';
 
 interface AuthenticatedSocket extends Socket {
   data: SocketUser;
@@ -52,9 +53,7 @@ const householdRoom = (householdId: string) => `household:${householdId}`;
   },
   namespace: '/messages',
 })
-export class MessagesGateway
-  implements OnGatewayConnection, OnGatewayDisconnect
-{
+export class MessagesGateway implements OnGatewayInit, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
@@ -65,27 +64,34 @@ export class MessagesGateway
     private readonly sendMessage: SendMessageUseCase,
     @Inject(HOUSEHOLD_MEMBER_REPOSITORY)
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
+    private readonly rateLimiter: MessageRateLimiter,
     @Optional()
     @Inject(USER_SESSION_REPOSITORY)
     private readonly sessionRepository?: IUserSessionRepository,
   ) {}
 
-  public async handleConnection(client: AuthenticatedSocket): Promise<void> {
-    try {
-      const token = this.extractToken(client);
-      if (!token) throw new Error('Token manquant');
+  // Authentification pendant le handshake : le client ne reçoit "connect" qu'une fois
+  // authentifié, donc aucun message ne peut arriver avant que userId soit connu.
+  // En cas de refus, le client reçoit "connect_error" et peut rafraîchir sa session.
+  public afterInit(server: Server | Namespace): void {
+    server.use((client, next) => {
+      this.authenticate(client as AuthenticatedSocket)
+        .then(() => next())
+        .catch(() => next(new Error('Authentification requise')));
+    });
+  }
 
-      const payload = await this.jwtService.verifyAsync(token);
-      if (payload.type !== 'access') throw new Error('Type de token invalide');
-      if (!(await this.isSessionValid(payload.sub, payload.sessionId))) {
-        throw new Error('Session révoquée ou expirée');
-      }
-      client.data.userId = payload.sub;
-      client.data.sessionId = payload.sessionId;
-    } catch {
-      client.emit('error', { message: 'Authentification requise' });
-      client.disconnect(true);
+  public async authenticate(client: AuthenticatedSocket): Promise<void> {
+    const token = this.extractToken(client);
+    if (!token) throw new Error('Token manquant');
+
+    const payload = await this.jwtService.verifyAsync(token);
+    if (payload.type !== 'access') throw new Error('Type de token invalide');
+    if (!(await this.isSessionValid(payload.sub, payload.sessionId))) {
+      throw new Error('Session révoquée ou expirée');
     }
+    client.data.userId = payload.sub;
+    client.data.sessionId = payload.sessionId;
   }
 
   public handleDisconnect(client: AuthenticatedSocket): void {
@@ -150,6 +156,10 @@ export class MessagesGateway
       client.emit('error', { message: 'Message invalide' });
       return;
     }
+    if (!this.rateLimiter.tryConsume(userId)) {
+      client.emit('error', { message: MESSAGE_RATE_ERROR });
+      return;
+    }
 
     try {
       const message = await this.sendMessage.execute({
@@ -157,12 +167,19 @@ export class MessagesGateway
         householdId,
         content,
       });
-      await this.broadcast(householdId, 'newMessage', message);
+      await this.broadcastMessage(householdId, message);
     } catch (error) {
       client.emit('error', {
         message: error instanceof Error ? error.message : 'Envoi impossible',
       });
     }
+  }
+
+  public broadcastMessage(
+    householdId: string,
+    message: unknown,
+  ): Promise<void> {
+    return this.broadcast(householdId, 'newMessage', message);
   }
 
   private async broadcast(
