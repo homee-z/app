@@ -14,6 +14,7 @@ describe('UpdateShoppingListUseCase', () => {
     shoppingListRepository = {
       findById: jest.fn(),
       findAllByHousehold: jest.fn(),
+      findByChoreId: jest.fn(),
       save: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),

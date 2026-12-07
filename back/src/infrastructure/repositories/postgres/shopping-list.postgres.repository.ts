@@ -19,6 +19,13 @@ export class ShoppingListPostgresRepository
     return orm ? this.toDomain(orm) : null;
   }
 
+  public async findByChoreId(
+    choreId: string,
+  ): Promise<ShoppingListEntity | null> {
+    const orm = await this.repo.findOneBy({ choreId });
+    return orm ? this.toDomain(orm) : null;
+  }
+
   public async findAllByHousehold(
     householdId: string,
   ): Promise<ShoppingListEntity[]> {

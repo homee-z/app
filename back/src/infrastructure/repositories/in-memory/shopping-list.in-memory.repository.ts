@@ -22,6 +22,11 @@ export class ShoppingListInMemoryRepository
     return found ? clone(found) : null;
   }
 
+  async findByChoreId(choreId: string) {
+    const found = this.shoppingLists.find((list) => list.choreId === choreId);
+    return found ? clone(found) : null;
+  }
+
   async findAllByHousehold(householdId: string) {
     return this.shoppingLists
       .filter((list) => list.householdId === householdId)
