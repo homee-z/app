@@ -8,7 +8,6 @@ import { ChoreFormModal, type ChoreFormValues } from "@/components/features/corv
 import { EventFormModal } from "@/components/features/events/EventFormModal";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/loading/Skeleton";
 import { ConfirmDialog } from "@/components/ui/modal/ConfirmDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useHousehold } from "@/hooks/useHousehold";
@@ -46,6 +45,7 @@ import type { HouseholdMember } from "@/types/household-types";
 import type { Reminder } from "@/types/reminder-types";
 import { TodayPanel, UpcomingReminders } from "./AgendaPanels";
 import { Calendar } from "./Calendar";
+import { DashboardSkeleton } from "./DashboardSkeleton";
 import { WelcomeState } from "./WelcomeState";
 
 const noop = () => () => undefined;
@@ -53,18 +53,6 @@ const noop = () => () => undefined;
 type DashboardViewProps = {
     initial: DashboardData | null;
 };
-
-function DashboardSkeleton() {
-    return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-6" aria-busy="true" aria-label="Chargement du tableau de bord">
-            <Skeleton className="h-[420px] rounded-[20px] lg:h-[748px]" />
-            <div className="flex flex-col gap-6">
-                <Skeleton className="h-[300px] rounded-[20px] lg:h-[470px]" />
-                <Skeleton className="h-[260px] rounded-[20px]" />
-            </div>
-        </div>
-    );
-}
 
 export function DashboardView({ initial }: DashboardViewProps) {
     const user = useAuth();
@@ -196,7 +184,8 @@ export function DashboardView({ initial }: DashboardViewProps) {
             const status = chore.status === "done" ? "todo" : "done";
             upsertChore({ ...chore, status });
             try {
-                upsertChore(await updateChoreStatus(household.id, chore.id, status));
+                const updated = await updateChoreStatus(household.id, chore.id, status);
+                if (updated) upsertChore(updated);
             } catch (err) {
                 upsertChore(chore);
                 notify({ type: "error", title: "Impossible de changer le statut", message: frenchError(err) });
@@ -220,7 +209,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
     const submitChore = async ({ input, status }: ChoreFormValues) => {
         const editing = choreForm !== "new" ? choreForm : null;
         let saved = editing ? await updateChore(household.id, editing.id, input) : await createChore(household.id, input);
-        if (status !== saved.status) saved = await updateChoreStatus(household.id, saved.id, status);
+        if (status !== saved.status) saved = (await updateChoreStatus(household.id, saved.id, status)) ?? saved;
         upsertChore(saved);
         setChoreForm(null);
         notify({ type: "success", title: editing ? "Corvée modifiée" : "Corvée créée" });
@@ -312,7 +301,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
             </header>
 
             {!mounted || loading ? (
-                <DashboardSkeleton />
+                <DashboardSkeleton header={false} />
             ) : error ? (
                 <EmptyState
                     tone="danger"
