@@ -198,7 +198,7 @@ export default function CorveesPage() {
     if (loading) return <Loader />;
 
     return (
-        <main className="mx-auto w-full max-w-[1280px] px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
+        <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
             <header className="mb-4 flex items-start justify-between gap-4 lg:mb-6 lg:items-end">
                 <div className="flex flex-col gap-0.5 lg:gap-1">
                     <h1 className="font-display text-[22px] font-extrabold text-ink lg:text-[26px]">Corvées</h1>
