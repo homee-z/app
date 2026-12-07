@@ -79,14 +79,19 @@ export default function CoursesPage() {
     })();
   }, [load]);
 
-  async function run(key: string, action: () => Promise<unknown>) {
+  // Renvoie true si l'action a réussi, false si elle a échoué. Les appelants
+  // n'effacent la saisie / ne ferment la modale ou le formulaire que sur succès,
+  // pour ne jamais perdre ce que l'utilisateur a tapé en cas d'erreur.
+  async function run(key: string, action: () => Promise<unknown>): Promise<boolean> {
     setBusy(key);
     setError(null);
     try {
       const result = await action();
       if (result !== null) await load();
+      return true;
     } catch (err) {
       setError(frenchError(err));
+      return false;
     } finally {
       setBusy(null);
       setConfirmDelete(null);
@@ -97,16 +102,20 @@ export default function CoursesPage() {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
-    await run("create", () => createShoppingList(household.id, trimmed));
-    setName("");
-    setShowCreate(false);
+    const success = await run("create", () => createShoppingList(household.id, trimmed));
+    if (success) {
+      setName("");
+      setShowCreate(false);
+    }
   }
 
   async function handleRename(id: string) {
     const trimmed = renameValue.trim();
     if (!trimmed) return;
-    await run(id, () => renameShoppingList(household.id, id, trimmed));
-    setRenamingId(null);
+    const success = await run(id, () => renameShoppingList(household.id, id, trimmed));
+    if (success) {
+      setRenamingId(null);
+    }
   }
 
   const visibleLists = useMemo(() => {
@@ -373,4 +382,4 @@ export default function CoursesPage() {
       </main>
     </div>
   );
-}
+}
