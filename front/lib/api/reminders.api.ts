@@ -1,10 +1,13 @@
 import { request } from "@/lib/api/api.client";
+import { fetchWithOfflineCache } from "@/lib/offline/offline-sync";
 import { Reminder, ReminderRecurrence } from "@/types/reminder-types";
 
 const base = (householdId: string) => `/households/${householdId}/reminders`;
 
 export const listReminders = (householdId: string) =>
-  request<Reminder[]>(base(householdId));
+  fetchWithOfflineCache<Reminder[]>(`reminders:${householdId}`, base(householdId)).then(
+    (res) => res.data,
+  );
 
 export interface CreateReminderInput {
   title: string;

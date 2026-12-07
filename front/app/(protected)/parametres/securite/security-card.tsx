@@ -11,6 +11,7 @@ import { frenchError } from '@/lib/errors';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card, CardTitle } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/modal/Modal';
 
 const label = 'mb-1.5 block text-[13px] font-semibold text-ink';
 
@@ -65,6 +66,7 @@ export function SecurityCard({
   const [loadingLogs, setLoadingLogs] = useState(true);
 
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const refreshSessions = () => {
@@ -72,7 +74,7 @@ export function SecurityCard({
     authApi
       .getSessions()
       .then(setSessions)
-      .catch(() => {})
+      .catch((e) => setLoadError(frenchError(e)))
       .finally(() => setLoadingSessions(false));
   };
 
@@ -81,7 +83,7 @@ export function SecurityCard({
     authApi
       .getSecurityLogs()
       .then(setLogs)
-      .catch(() => {})
+      .catch((e) => setLoadError(frenchError(e)))
       .finally(() => setLoadingLogs(false));
   };
 
@@ -113,7 +115,7 @@ export function SecurityCard({
           }
         }
       })
-      .catch(() => {});
+      .catch((e) => setLoadError(frenchError(e)));
   }, [onTwoFactorStatusChange, onHasPasswordChange]);
 
   useEffect(() => {
@@ -124,7 +126,9 @@ export function SecurityCard({
       .then((data) => {
         if (active) setSessions(data);
       })
-      .catch(() => {})
+      .catch((e) => {
+        if (active) setLoadError(frenchError(e));
+      })
       .finally(() => {
         if (active) setLoadingSessions(false);
       });
@@ -134,7 +138,9 @@ export function SecurityCard({
       .then((data) => {
         if (active) setLogs(data);
       })
-      .catch(() => {})
+      .catch((e) => {
+        if (active) setLoadError(frenchError(e));
+      })
       .finally(() => {
         if (active) setLoadingLogs(false);
       });
@@ -150,9 +156,10 @@ export function SecurityCard({
     setLinkingGoogle(true);
     try {
       await authApi.startGoogleLink();
-      const apiUrl = (
-        process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-      ).replace(/\/+$/, '');
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '');
+      if (!apiUrl) {
+        throw new Error('Configuration API manquante');
+      }
       window.location.assign(
         new URL(`${apiUrl}/auth/google`, window.location.origin).toString(),
       );
@@ -271,11 +278,14 @@ export function SecurityCard({
     }
   };
 
-  const copySecret = () => {
-    if (qrData?.secret) {
-      navigator.clipboard.writeText(qrData.secret);
+  const copySecret = async () => {
+    if (!qrData?.secret) return;
+    try {
+      await navigator.clipboard.writeText(qrData.secret);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError('Impossible de copier la clé dans le presse-papiers.');
     }
   };
 
@@ -332,6 +342,14 @@ export function SecurityCard({
 
   return (
     <section className="flex flex-col gap-6">
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+        >
+          {loadError}
+        </div>
+      )}
       <Card as="div" breakpoint="sm" className="space-y-5">
         <div className="flex items-center justify-between border-b border-line-soft pb-3">
           <div>
@@ -512,74 +530,86 @@ export function SecurityCard({
           </div>
         )}
 
-        {isActivating && qrData && (
-          <div className="rounded-xl border border-line bg-surface p-4 flex flex-col gap-5 sm:p-6">
-            <div className="flex flex-col gap-3">
-              <span className="text-sm font-bold text-ink">
-                1. Scannez le QR Code avec votre application d&apos;authentification
-              </span>
-              <div className="flex flex-col sm:flex-row items-center gap-5">
-                <div className="p-3 bg-white border border-line rounded-xl shadow-xs">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qrData.qrCodeUrl} alt="QR Code 2FA" className="size-44" />
-                </div>
-                <div className="flex flex-col gap-2 max-w-sm text-center sm:text-left">
-                  <span className="text-xs font-semibold text-ink-faint">
-                    Ou saisissez la clé manuellement :
-                  </span>
-                  <code className="p-2 rounded-lg bg-white border border-line text-xs font-mono break-all text-ink">
-                    {qrData.secret}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={copySecret}
-                    className="text-xs font-bold text-brand hover:underline cursor-pointer"
-                  >
-                    {copied ? 'Clé copiée !' : 'Copier la clé'}
-                  </button>
+        <Modal
+          open={Boolean(isActivating && qrData)}
+          onClose={() => {
+            setIsActivating(false);
+            setQrData(null);
+            setActivationCode('');
+          }}
+          title="Activer la double authentification"
+        >
+          {qrData && (
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-3">
+                <span className="text-sm font-bold text-ink">
+                  1. Scannez le QR Code avec votre application d&apos;authentification
+                </span>
+                <div className="flex flex-col items-center gap-4">
+                  <div className="p-3 bg-white border border-line rounded-xl shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={qrData.qrCodeUrl} alt="QR Code 2FA" className="size-40" />
+                  </div>
+                  <div className="flex flex-col gap-2 w-full text-center">
+                    <span className="text-xs font-semibold text-ink-faint">
+                      Ou saisissez la clé manuellement :
+                    </span>
+                    <code className="p-2 rounded-lg bg-surface border border-line text-xs font-mono break-all text-ink">
+                      {qrData.secret}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={copySecret}
+                      className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                    >
+                      {copied ? 'Clé copiée !' : 'Copier la clé'}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-col gap-3 max-w-xs">
-              <label htmlFor="twoFactorActivationCode" className={label}>
-                2. Entrez le code à 6 chiffres généré
-              </label>
-              <Input
-                id="twoFactorActivationCode"
-                type="text"
-                maxLength={6}
-                placeholder="123456"
-                value={activationCode}
-                onChange={(e) =>
-                  setActivationCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                }
-                className="text-center font-mono tracking-widest text-lg"
-              />
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  onClick={handleConfirmActivation}
-                  loading={loading2fa}
-                  disabled={activationCode.length !== 6}
-                >
-                  Confirmer
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setIsActivating(false);
-                    setQrData(null);
-                    setActivationCode('');
-                  }}
-                >
-                  Annuler
-                </Button>
+              <div className="flex flex-col gap-3">
+                <label htmlFor="twoFactorActivationCode" className={label}>
+                  2. Entrez le code à 6 chiffres généré
+                </label>
+                <Input
+                  id="twoFactorActivationCode"
+                  type="text"
+                  maxLength={6}
+                  placeholder="123456"
+                  value={activationCode}
+                  onChange={(e) =>
+                    setActivationCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                  }
+                  className="text-center font-mono tracking-widest text-lg"
+                />
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    className="flex-1"
+                    onClick={handleConfirmActivation}
+                    loading={loading2fa}
+                    disabled={activationCode.length !== 6}
+                  >
+                    Confirmer
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => {
+                      setIsActivating(false);
+                      setQrData(null);
+                      setActivationCode('');
+                    }}
+                  >
+                    Annuler
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </Modal>
 
         {twoFactorEnabled && !isDeactivating && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -596,8 +626,15 @@ export function SecurityCard({
           </div>
         )}
 
-        {isDeactivating && (
-          <div className="rounded-xl border border-line bg-surface p-4 flex flex-col gap-3 max-w-sm">
+        <Modal
+          open={isDeactivating}
+          onClose={() => {
+            setIsDeactivating(false);
+            setDeactivationCode('');
+          }}
+          title="Désactiver la double authentification"
+        >
+          <div className="flex flex-col gap-4">
             <label htmlFor="twoFactorDeactivationCode" className={label}>
               Entrez votre code à 6 chiffres pour confirmer la désactivation :
             </label>
@@ -616,6 +653,7 @@ export function SecurityCard({
               <Button
                 type="button"
                 variant="danger"
+                className="flex-1"
                 onClick={handleConfirmDeactivation}
                 loading={loading2fa}
                 disabled={deactivationCode.length !== 6}
@@ -625,6 +663,7 @@ export function SecurityCard({
               <Button
                 type="button"
                 variant="secondary"
+                className="flex-1"
                 onClick={() => {
                   setIsDeactivating(false);
                   setDeactivationCode('');
@@ -634,7 +673,7 @@ export function SecurityCard({
               </Button>
             </div>
           </div>
-        )}
+        </Modal>
       </Card>
 
       <Card as="div" breakpoint="sm" className="space-y-4">
@@ -650,7 +689,7 @@ export function SecurityCard({
               type="button"
               onClick={handleRevokeAllOther}
               disabled={loadingSessions}
-              className="text-[12.5px] font-bold text-danger hover:underline cursor-pointer disabled:opacity-60"
+              className="text-[12.5px] font-bold text-danger enabled:hover:underline disabled:cursor-not-allowed disabled:opacity-60"
             >
               Déconnecter les autres appareils
             </button>
@@ -694,7 +733,7 @@ export function SecurityCard({
                     type="button"
                     onClick={() => handleRevokeSession(sess.id)}
                     disabled={revokingId === sess.id}
-                    className="text-xs font-bold text-danger border border-danger-line hover:bg-danger-tint rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-bold text-danger border border-danger-line enabled:hover:bg-danger-tint rounded-lg px-2.5 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {revokingId === sess.id ? 'Déconnexion…' : 'Déconnecter'}
                   </button>

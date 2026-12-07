@@ -4,9 +4,10 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
+import { HealthController } from './infrastructure/frameworks/nest/health/health.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './infrastructure/frameworks/nest/database/database.module';
-import { AuthModule } from './infrastructure/frameworks/nest/auth.module';
+import { AuthModule } from './infrastructure/frameworks/nest/auth/auth.module';
 import { UsersModule } from './infrastructure/frameworks/nest/users/users.module';
 import { UsersHttpModule } from './infrastructure/frameworks/nest/users/users-http.module';
 import { ShoppingListsModule } from './infrastructure/frameworks/nest/shopping-lists/shopping-lists.module';
@@ -14,6 +15,8 @@ import { HouseholdsModule } from './infrastructure/frameworks/nest/households/ho
 import { MessagesModule } from './infrastructure/frameworks/nest/messages/messages.module';
 import { BudgetModule } from './infrastructure/frameworks/nest/budget/budget.module';
 import { RemindersModule } from './infrastructure/frameworks/nest/reminders/reminders.module';
+import { ChoresModule } from './infrastructure/frameworks/nest/chores/chores.module';
+import { EventsModule } from './infrastructure/frameworks/nest/events/events.module';
 
 @Module({
   imports: [
@@ -31,6 +34,8 @@ import { RemindersModule } from './infrastructure/frameworks/nest/reminders/remi
     MessagesModule,
     BudgetModule,
     RemindersModule,
+    ChoresModule,
+    EventsModule,
     ThrottlerModule.forRoot([
       {
         name: 'default',
@@ -39,7 +44,7 @@ import { RemindersModule } from './infrastructure/frameworks/nest/reminders/remi
       },
     ]),
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [
     AppService,
     {

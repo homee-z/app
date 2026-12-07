@@ -1,15 +1,16 @@
 import {
   ConnectedSocket,
   MessageBody,
-  OnGatewayConnection,
   OnGatewayDisconnect,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Inject, Logger, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Server, Socket } from 'socket.io';
+import { isUUID } from 'class-validator';
+import { Namespace, Server, Socket } from 'socket.io';
 import { SendMessageUseCase } from '../../../../application/usecases/messages/send-message.usecase';
 import {
   HOUSEHOLD_MEMBER_REPOSITORY,
@@ -20,12 +21,26 @@ import {
   USER_SESSION_REPOSITORY,
 } from '../../../../application/repositories/user-session.repository.interface';
 import { requireActiveMember } from '../../../../application/usecases/households/household-access';
+import { MESSAGE_RATE_ERROR, MessageRateLimiter } from './message-rate-limiter';
 
 interface AuthenticatedSocket extends Socket {
-  data: {
-    userId?: string;
-  };
+  data: SocketUser;
 }
+
+interface SocketUser {
+  userId?: string;
+  sessionId?: string;
+}
+
+const readField = (payload: unknown, key: string): unknown =>
+  typeof payload === 'object' && payload !== null
+    ? (payload as Record<string, unknown>)[key]
+    : undefined;
+
+const readHouseholdId = (payload: unknown): string | null => {
+  const value = readField(payload, 'householdId');
+  return typeof value === 'string' && isUUID(value) ? value : null;
+};
 
 const householdRoom = (householdId: string) => `household:${householdId}`;
 
@@ -38,9 +53,7 @@ const householdRoom = (householdId: string) => `household:${householdId}`;
   },
   namespace: '/messages',
 })
-export class MessagesGateway
-  implements OnGatewayConnection, OnGatewayDisconnect
-{
+export class MessagesGateway implements OnGatewayInit, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
@@ -51,33 +64,34 @@ export class MessagesGateway
     private readonly sendMessage: SendMessageUseCase,
     @Inject(HOUSEHOLD_MEMBER_REPOSITORY)
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
+    private readonly rateLimiter: MessageRateLimiter,
     @Optional()
     @Inject(USER_SESSION_REPOSITORY)
     private readonly sessionRepository?: IUserSessionRepository,
   ) {}
 
-  public async handleConnection(client: AuthenticatedSocket): Promise<void> {
-    try {
-      const token = this.extractToken(client);
-      if (!token) throw new Error('Token manquant');
+  // Authentification pendant le handshake : le client ne reçoit "connect" qu'une fois
+  // authentifié, donc aucun message ne peut arriver avant que userId soit connu.
+  // En cas de refus, le client reçoit "connect_error" et peut rafraîchir sa session.
+  public afterInit(server: Server | Namespace): void {
+    server.use((client, next) => {
+      this.authenticate(client as AuthenticatedSocket)
+        .then(() => next())
+        .catch(() => next(new Error('Authentification requise')));
+    });
+  }
 
-      const payload = await this.jwtService.verifyAsync(token);
-      if (this.sessionRepository) {
-        if (!payload.sessionId) {
-          throw new Error('Session invalide');
-        }
-        const session = await this.sessionRepository.findById(
-          payload.sessionId,
-        );
-        if (!session || session.isRevoked || session.userId !== payload.sub) {
-          throw new Error('Session révoquée ou expirée');
-        }
-      }
-      client.data.userId = payload.sub;
-    } catch {
-      client.emit('error', { message: 'Authentification requise' });
-      client.disconnect(true);
+  public async authenticate(client: AuthenticatedSocket): Promise<void> {
+    const token = this.extractToken(client);
+    if (!token) throw new Error('Token manquant');
+
+    const payload = await this.jwtService.verifyAsync(token);
+    if (payload.type !== 'access') throw new Error('Type de token invalide');
+    if (!(await this.isSessionValid(payload.sub, payload.sessionId))) {
+      throw new Error('Session révoquée ou expirée');
     }
+    client.data.userId = payload.sub;
+    client.data.sessionId = payload.sessionId;
   }
 
   public handleDisconnect(client: AuthenticatedSocket): void {
@@ -87,22 +101,27 @@ export class MessagesGateway
   @SubscribeMessage('joinHousehold')
   public async handleJoinHousehold(
     @ConnectedSocket() client: AuthenticatedSocket,
-    @MessageBody() payload: { householdId: string },
+    @MessageBody() payload: unknown,
   ): Promise<void> {
     const userId = client.data.userId;
     if (!userId) {
       client.emit('error', { message: 'Authentification requise' });
       return;
     }
+    const householdId = readHouseholdId(payload);
+    if (!householdId) {
+      client.emit('error', { message: 'Foyer invalide' });
+      return;
+    }
 
     try {
       await requireActiveMember(
         this.householdMemberRepository,
-        payload.householdId,
+        householdId,
         userId,
       );
-      await client.join(householdRoom(payload.householdId));
-      client.emit('joinedHousehold', { householdId: payload.householdId });
+      await client.join(householdRoom(householdId));
+      client.emit('joinedHousehold', { householdId });
     } catch {
       client.emit('error', { message: 'Foyer introuvable ou accès refusé' });
     }
@@ -111,36 +130,90 @@ export class MessagesGateway
   @SubscribeMessage('leaveHousehold')
   public async handleLeaveHousehold(
     @ConnectedSocket() client: AuthenticatedSocket,
-    @MessageBody() payload: { householdId: string },
+    @MessageBody() payload: unknown,
   ): Promise<void> {
-    await client.leave(householdRoom(payload.householdId));
+    const householdId = readHouseholdId(payload);
+    if (!householdId) {
+      client.emit('error', { message: 'Foyer invalide' });
+      return;
+    }
+    await client.leave(householdRoom(householdId));
   }
 
   @SubscribeMessage('sendMessage')
   public async handleSendMessage(
     @ConnectedSocket() client: AuthenticatedSocket,
-    @MessageBody() payload: { householdId: string; content: string },
+    @MessageBody() payload: unknown,
   ): Promise<void> {
     const userId = client.data.userId;
     if (!userId) {
       client.emit('error', { message: 'Authentification requise' });
       return;
     }
+    const householdId = readHouseholdId(payload);
+    const content = readField(payload, 'content');
+    if (!householdId || typeof content !== 'string') {
+      client.emit('error', { message: 'Message invalide' });
+      return;
+    }
+    if (!this.rateLimiter.tryConsume(userId)) {
+      client.emit('error', { message: MESSAGE_RATE_ERROR });
+      return;
+    }
 
     try {
       const message = await this.sendMessage.execute({
         userId,
-        householdId: payload.householdId,
-        content: payload.content,
+        householdId,
+        content,
       });
-      this.server
-        .to(householdRoom(payload.householdId))
-        .emit('newMessage', message);
+      await this.broadcastMessage(householdId, message);
     } catch (error) {
       client.emit('error', {
         message: error instanceof Error ? error.message : 'Envoi impossible',
       });
     }
+  }
+
+  public broadcastMessage(
+    householdId: string,
+    message: unknown,
+  ): Promise<void> {
+    return this.broadcast(householdId, 'newMessage', message);
+  }
+
+  private async broadcast(
+    householdId: string,
+    event: string,
+    data: unknown,
+  ): Promise<void> {
+    const room = householdRoom(householdId);
+    const sockets = await this.server.in(room).fetchSockets();
+    await Promise.all(
+      sockets.map(async (socket) => {
+        const user = socket.data as SocketUser;
+        if (!user.userId) return socket.leave(room);
+        if (!(await this.isSessionValid(user.userId, user.sessionId))) {
+          return socket.disconnect(true);
+        }
+        const member = await this.householdMemberRepository.findOne(
+          householdId,
+          user.userId,
+        );
+        if (!member?.isActive()) return socket.leave(room);
+        socket.emit(event, data);
+      }),
+    );
+  }
+
+  private async isSessionValid(
+    userId: string,
+    sessionId: string | undefined,
+  ): Promise<boolean> {
+    if (!this.sessionRepository) return true;
+    if (!sessionId) return false;
+    const session = await this.sessionRepository.findById(sessionId);
+    return !!session && !session.isRevoked && session.userId === userId;
   }
 
   private extractToken(client: Socket): string | undefined {

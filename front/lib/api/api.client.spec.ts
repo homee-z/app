@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
-import { request } from "@/lib/api/api.client";
+import { refreshSession, request } from "@/lib/api/api.client";
 
 const fetchMock = jest.fn<typeof fetch>();
 
@@ -73,4 +73,22 @@ describe("request", () => {
     message: "Compte verrouillé",
   });
 });
+});
+
+describe("refreshSession", () => {
+  it("shares a single refresh call between concurrent callers", async () => {
+    let resolve: (res: Response) => void = () => undefined;
+    fetchMock.mockReturnValue(new Promise<Response>((r) => (resolve = r)));
+
+    const first = refreshSession();
+    const second = refreshSession();
+    resolve({ ok: true } as Response);
+
+    await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockResolvedValue({ ok: false } as Response);
+    await expect(refreshSession()).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

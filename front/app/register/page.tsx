@@ -14,7 +14,7 @@ import {
   isPasswordValid,
 } from '@/components/auth/PasswordCriteria';
 import { authApi, GenerateTwoFactorResponse } from '@/lib/api/auth.api';
-import { ApiError } from '@/lib/errors';
+import { getAuthErrorMessage } from '@/lib/errors';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -75,11 +75,9 @@ export default function RegisterPage() {
         router.push('/dashboard');
       }
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Une erreur est survenue lors de l'inscription");
-      }
+      setError(
+        getAuthErrorMessage(err, "Une erreur est survenue lors de l'inscription"),
+      );
     } finally {
       setLoading(false);
     }
@@ -96,11 +94,9 @@ export default function RegisterPage() {
       await authApi.enableTwoFactor(twoFactorCode);
       router.push('/dashboard');
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Code à 6 chiffres incorrect ou expiré');
-      }
+      setError(
+        getAuthErrorMessage(err, 'Code à 6 chiffres incorrect ou expiré'),
+      );
     } finally {
       setActivatingLoading(false);
     }
@@ -117,9 +113,7 @@ export default function RegisterPage() {
       await authApi.resendVerification(email);
       setResendStatus('Email de confirmation renvoyé !');
     } catch (err: unknown) {
-      setResendStatus(
-        err instanceof Error ? err.message : 'Erreur lors du renvoi',
-      );
+      setResendStatus(getAuthErrorMessage(err, 'Erreur lors du renvoi'));
     } finally {
       setResendLoading(false);
     }

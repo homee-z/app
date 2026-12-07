@@ -10,6 +10,7 @@ export interface IUserRepository {
   save(user: User): Promise<void>;
   update(user: User): Promise<void>;
   delete?(id: string): Promise<void>;
+  deleteUnverifiedOlderThan?(cutoffDate: Date): Promise<number>;
 }
 
 export type UserRepositoryInterface = IUserRepository;

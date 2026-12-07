@@ -2,13 +2,22 @@ import { ApiError, UnauthorizedError } from "@/lib/errors";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-async function refreshSession(): Promise<boolean> {
-  const res = await fetch(`${BASE_URL}/auth/refresh`, {
+let refreshing: Promise<boolean> | null = null;
+
+// Un seul refresh à la fois : le back fait tourner le refresh token et coupe toutes les
+// sessions s'il voit un ancien token réutilisé. Les appels simultanés (requêtes en 401,
+// reconnexion du WebSocket) partagent donc la même promesse.
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(`${BASE_URL}/auth/refresh`, {
     method: "POST",
     headers: { "X-Requested-With": "XMLHttpRequest" },
     credentials: "include",
-  });
-  return res.ok;
+  })
+    .then((res) => res.ok)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
 }
 
 export async function request<T>(

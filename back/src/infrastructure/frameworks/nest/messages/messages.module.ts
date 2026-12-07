@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from '../auth.module';
+import { AuthModule } from '../auth/auth.module';
 import { HouseholdsModule } from '../households/households.module';
 import { MessageOrmEntity } from '../../../repositories/postgres/message.orm-entity';
 import { MessagePostgresRepository } from '../../../repositories/postgres/message.postgres.repository';
@@ -16,6 +16,7 @@ import { SendMessageUseCase } from '../../../../application/usecases/messages/se
 import { GetMessageHistoryUseCase } from '../../../../application/usecases/messages/get-message-history.usecase';
 import { MessagesController } from './messages.controller';
 import { MessagesGateway } from './messages.gateway';
+import { MessageRateLimiter } from './message-rate-limiter';
 
 type Messages = MessageRepositoryInterface;
 type Members = HouseholdMemberRepositoryInterface;
@@ -43,6 +44,10 @@ type Members = HouseholdMemberRepositoryInterface;
       useFactory: (repo: Messages, members: Members) =>
         new GetMessageHistoryUseCase(repo, members),
       inject: [MESSAGE_REPOSITORY, HOUSEHOLD_MEMBER_REPOSITORY],
+    },
+    {
+      provide: MessageRateLimiter,
+      useFactory: () => new MessageRateLimiter(),
     },
     MessagesGateway,
   ],

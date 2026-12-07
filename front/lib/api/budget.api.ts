@@ -1,10 +1,13 @@
 import { request } from "@/lib/api/api.client";
+import { fetchWithOfflineCache } from "@/lib/offline/offline-sync";
 import { BudgetEntry } from "@/types/budget-entry-types";
 
 const base = (householdId: string) => `/households/${householdId}/budget-entries`;
 
 export const listBudgetEntries = (householdId: string) =>
-  request<BudgetEntry[]>(base(householdId));
+  fetchWithOfflineCache<BudgetEntry[]>(`budget:${householdId}`, base(householdId)).then(
+    (res) => res.data,
+  );
 
 export interface CreateBudgetEntryInput {
   label: string;

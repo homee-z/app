@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { PasswordCriteria, isPasswordValid } from '@/components/auth/PasswordCriteria';
 import { authApi } from '@/lib/api/auth.api';
-import { ApiError } from '@/lib/errors';
+import { getAuthErrorMessage } from '@/lib/errors';
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -53,11 +53,7 @@ function ResetPasswordContent() {
         router.push('/login');
       }, 2000);
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Une erreur est survenue');
-      }
+      setError(getAuthErrorMessage(err, 'Une erreur est survenue'));
     } finally {
       setLoading(false);
     }
