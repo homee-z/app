@@ -63,8 +63,8 @@ export default function ShoppingListDetailPage() {
     setBusy(key);
     setError(null);
     try {
-      await action();
-      await load();
+      const result = await action();
+      if (result !== null) await load();
     } catch (err) {
       setError(frenchError(err));
     } finally {
@@ -209,7 +209,25 @@ export default function ShoppingListDetailPage() {
                       type="checkbox"
                       checked={item.isChecked}
                       disabled={busy === item.id}
-                      onChange={() => run(item.id, () => toggleShoppingItemChecked(household.id, listId, item.id))}
+                      onChange={() =>
+                        run(item.id, async () => {
+                          const updated = await toggleShoppingItemChecked(
+                            household.id,
+                            listId,
+                            item.id,
+                          );
+                          if (!updated) {
+                            setItems((prev) =>
+                              prev.map((it) =>
+                                it.id === item.id
+                                  ? { ...it, isChecked: !it.isChecked }
+                                  : it,
+                              ),
+                            );
+                          }
+                          return updated;
+                        })
+                      }
                       aria-label={`Cocher ${item.name}`}
                       className="size-5 shrink-0 accent-brand"
                     />
