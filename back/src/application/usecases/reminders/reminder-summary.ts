@@ -41,10 +41,10 @@ export function toReminderSummary(reminder: ReminderEntity): ReminderSummary {
   };
 }
 
-// Les invités ont un accès en lecture seule au foyer.
-export function assertCanWrite(membership: HouseholdMember): void {
+// Les rappels sont privés : les invités n'y ont pas accès, même en lecture.
+export function assertNotGuest(membership: HouseholdMember): void {
   if (membership.role === 'guest') {
-    throw new ForbiddenError('Un invité ne peut pas gérer les rappels');
+    throw new ForbiddenError('Un invité n’a pas accès aux rappels');
   }
 }
 
@@ -53,7 +53,7 @@ export function assertCanManage(
   membership: HouseholdMember,
   reminder: ReminderEntity,
 ): void {
-  assertCanWrite(membership);
+  assertNotGuest(membership);
   if (reminder.createdById !== membership.userId && !membership.isAdmin()) {
     throw new ForbiddenError(
       "Seuls l'auteur du rappel et les admins peuvent le modifier",
@@ -73,7 +73,7 @@ export async function requireReminder(
   return reminder;
 }
 
-// Chaque destinataire doit être un membre actif du foyer.
+// Chaque destinataire doit être un membre actif du foyer (pas un invité).
 export async function assertRecipientsAreMembers(
   members: HouseholdMemberRepositoryInterface,
   householdId: string,
@@ -81,7 +81,7 @@ export async function assertRecipientsAreMembers(
 ): Promise<void> {
   const active = new Set(
     (await members.findByHousehold(householdId))
-      .filter((m) => m.isActive())
+      .filter((m) => m.isActive() && m.role !== 'guest')
       .map((m) => m.userId),
   );
   if (recipientIds.some((id) => !active.has(id))) {

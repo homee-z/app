@@ -3,6 +3,7 @@ import { BudgetEntryRepositoryInterface } from '../../repositories/budget-entry.
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
 import { BudgetEntryEntity } from '../../../domain/entities/budget-entry.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 
 describe('ListBudgetEntriesUseCase', () => {
@@ -77,6 +78,23 @@ describe('ListBudgetEntriesUseCase', () => {
         householdId: 'household-1',
       }),
     ).rejects.toThrow(NotFoundError);
+    expect(budgetEntryRepository.findByHousehold).not.toHaveBeenCalled();
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({ userId: 'user-1', householdId: 'household-1' }),
+    ).rejects.toThrow(ForbiddenError);
     expect(budgetEntryRepository.findByHousehold).not.toHaveBeenCalled();
   });
 });

@@ -96,7 +96,8 @@ export function DashboardView({ initial }: DashboardViewProps) {
             const [choreList, eventList, reminderList, memberList] = await Promise.all([
                 listChores(household.id),
                 listEvents(household.id),
-                listReminders(household.id),
+                // Les rappels sont privés : un invité n'y a pas accès.
+                isGuest ? Promise.resolve([]) : listReminders(household.id),
                 listMembers(household.id),
             ]);
             setChores(choreList);
@@ -109,7 +110,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
         } finally {
             setLoading(false);
         }
-    }, [household.id]);
+    }, [household.id, isGuest]);
 
     useEffect(() => {
         if (initial === null) {
@@ -300,8 +301,8 @@ export function DashboardView({ initial }: DashboardViewProps) {
                         {mounted &&
                             `${longDate(today)} · ${
                                 tasks === 0
-                                    ? "rien de prévu pour toi aujourd'hui"
-                                    : `${tasks} tâche${tasks > 1 ? "s" : ""} pour toi aujourd'hui`
+                                    ? "rien de prévu pour vous aujourd'hui"
+                                    : `${tasks} tâche${tasks > 1 ? "s" : ""} pour vous aujourd'hui`
                             }`}
                     </p>
                 </div>
@@ -324,7 +325,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
                     tone="danger"
                     icon={<TriangleAlert aria-hidden />}
                     title="Impossible de charger le tableau de bord"
-                    message="Vérifie ta connexion puis réessaie."
+                    message="Vérifiez votre connexion puis réessayez."
                     action={
                         <Button variant="secondary" onClick={() => load()}>
                             Réessayer
@@ -380,13 +381,15 @@ export function DashboardView({ initial }: DashboardViewProps) {
                             onToggle={toggleItem}
                             onOpen={openItem}
                         />
-                        <UpcomingReminders
-                            reminders={upcoming}
-                            day={anchor}
-                            canCreate={!isGuest}
-                            memberNames={memberNames}
-                            onCreate={createQuickReminder}
-                        />
+                        {!isGuest && (
+                            <UpcomingReminders
+                                reminders={upcoming}
+                                day={anchor}
+                                canCreate
+                                memberNames={memberNames}
+                                onCreate={createQuickReminder}
+                            />
+                        )}
                     </aside>
                 </div>
             )}
