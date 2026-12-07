@@ -1,4 +1,5 @@
 import { request } from "@/lib/api/api.client";
+import { clearOfflineSession } from "@/lib/offline/offline-sync";
 import type { User } from "@/types/user.types";
 
 export interface AuthUser extends User {
@@ -83,9 +84,13 @@ export async function login(
 }
 
 export async function logout(): Promise<{ message: string }> {
-  return request<{ message: string }>("/auth/logout", {
-    method: "POST",
-  });
+  try {
+    return await request<{ message: string }>("/auth/logout", {
+      method: "POST",
+    });
+  } finally {
+    await clearOfflineSession().catch(() => undefined);
+  }
 }
 
 export async function register(

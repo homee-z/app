@@ -83,8 +83,8 @@ export default function CoursesPage() {
     setBusy(key);
     setError(null);
     try {
-      await action();
-      await load();
+      const result = await action();
+      if (result !== null) await load();
     } catch (err) {
       setError(frenchError(err));
     } finally {
@@ -297,9 +297,24 @@ export default function CoursesPage() {
                             checked={item.isChecked}
                             aria-label={item.name}
                             onChange={() =>
-                              run(`toggle-${item.id}`, () =>
-                                toggleShoppingItemChecked(household.id, list.id, item.id),
-                              )
+                              run(`toggle-${item.id}`, async () => {
+                                const updated = await toggleShoppingItemChecked(
+                                  household.id,
+                                  list.id,
+                                  item.id,
+                                );
+                                if (!updated) {
+                                  setItemsByList((prev) => ({
+                                    ...prev,
+                                    [list.id]: (prev[list.id] ?? []).map((it) =>
+                                      it.id === item.id
+                                        ? { ...it, isChecked: !it.isChecked }
+                                        : it,
+                                    ),
+                                  }));
+                                }
+                                return updated;
+                              })
                             }
                             className="h-4 w-4 shrink-0 accent-brand"
                           />
