@@ -19,17 +19,19 @@ jobs:
           node-version: 22
           cache: 'npm'
 
-      - name: Test Back-End (NestJS)
+      - name: Test & Lint Back-End (NestJS)
         run: |
           cd back
           npm ci
+          npm run lint
           npm run test
 
-      - name: Lint Front-End (Next.js)
+      - name: Lint & Test Front-End (Next.js)
         run: |
           cd front
           npm ci
           npm run lint
+          npm test
 
   build-and-push:
     name: Build & Push Docker Images (GHCR)
