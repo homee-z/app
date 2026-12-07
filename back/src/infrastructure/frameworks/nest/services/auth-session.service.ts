@@ -90,37 +90,60 @@ export class AuthSessionService {
     return { accessToken, refreshToken, sessionId };
   }
 
+  private getBaseCookieOptions() {
+    const isProd = process.env.NODE_ENV === 'production';
+    const domain = this.resolveCookieDomain();
+    return {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax' as const,
+      path: '/',
+      ...(domain ? { domain } : {}),
+    };
+  }
+
+  private resolveCookieDomain(): string | undefined {
+    const explicit = process.env.COOKIE_DOMAIN?.trim();
+    if (explicit) return explicit;
+    if (process.env.NODE_ENV !== 'production') return undefined;
+
+    const frontendUrl = process.env.FRONTEND_URL?.trim();
+    if (!frontendUrl) return undefined;
+
+    try {
+      const hostname = new URL(frontendUrl).hostname.toLowerCase();
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return undefined;
+      }
+      const rootHost = hostname.startsWith('www.')
+        ? hostname.slice(4)
+        : hostname;
+      return `.${rootHost}`;
+    } catch {
+      return undefined;
+    }
+  }
+
   public setTokenCookies(
     response: Response,
     accessToken: string,
     refreshToken: string,
   ): void {
-    const isProd = process.env.NODE_ENV === 'production';
+    const baseOptions = this.getBaseCookieOptions();
 
     response.cookie('access_token', accessToken, {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax',
+      ...baseOptions,
       maxAge: 15 * 60 * 1000,
-      path: '/',
     });
 
     response.cookie('refresh_token', refreshToken, {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax',
+      ...baseOptions,
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
     });
   }
 
   public clearAuthCookies(response: Response): void {
-    const cookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax' as const,
-      path: '/',
-    };
+    const cookieOptions = this.getBaseCookieOptions();
 
     response.clearCookie('access_token', cookieOptions);
     response.clearCookie('refresh_token', cookieOptions);
@@ -129,41 +152,25 @@ export class AuthSessionService {
   }
 
   public clearTwoFactorPendingCookie(response: Response): void {
-    response.clearCookie('2fa_pending', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-    });
+    response.clearCookie('2fa_pending', this.getBaseCookieOptions());
   }
 
   public setTwoFactorPendingCookie(response: Response, tempToken: string): void {
     response.cookie('2fa_pending', tempToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      ...this.getBaseCookieOptions(),
       maxAge: 5 * 60 * 1000,
-      path: '/',
     });
   }
 
   public setGoogleLinkCookie(response: Response, linkToken: string): void {
     response.cookie('google_link', linkToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      ...this.getBaseCookieOptions(),
       maxAge: 5 * 60 * 1000,
-      path: '/',
     });
   }
 
   public clearGoogleLinkCookie(response: Response): void {
-    response.clearCookie('google_link', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-    });
+    response.clearCookie('google_link', this.getBaseCookieOptions());
   }
 
   public async recordAuditLog(
