@@ -66,13 +66,29 @@ export class ChoresController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const unsubscribe = await this.watchChores.execute({
+    let closed = false;
+    let opened = false;
+    let heartbeat: NodeJS.Timeout | undefined;
+    let unsubscribe: (() => void) | undefined;
+    req.on('close', () => {
+      closed = true;
+      clearInterval(heartbeat);
+      unsubscribe?.();
+      res.end();
+    });
+
+    unsubscribe = await this.watchChores.execute({
       userId: user.sub,
       householdId,
       onEvent: (event) => {
+        if (!opened) return;
         res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
       },
     });
+    if (closed) {
+      unsubscribe();
+      return;
+    }
 
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
@@ -80,18 +96,10 @@ export class ChoresController {
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
     });
+    opened = true;
     res.write(': connected\n\n');
 
-    const heartbeat = setInterval(
-      () => res.write(': ping\n\n'),
-      STREAM_HEARTBEAT_MS,
-    );
-
-    req.on('close', () => {
-      clearInterval(heartbeat);
-      unsubscribe();
-      res.end();
-    });
+    heartbeat = setInterval(() => res.write(': ping\n\n'), STREAM_HEARTBEAT_MS);
   }
 
   @Post()

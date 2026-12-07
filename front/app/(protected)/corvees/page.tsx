@@ -149,15 +149,21 @@ export default function CorveesPage() {
             saved = (await updateChoreStatus(household.id, saved.id, status)) ?? saved;
         }
         upsert(saved);
+        const title = editing ? "Corvée modifiée" : "Corvée créée";
+        closeForm();
 
         const alreadyLinked = shoppingLists.some((list) => list.id === shoppingListId && list.choreId === saved.id);
         if (shoppingListId && !alreadyLinked) {
-            const linked = await linkShoppingListToChore(household.id, shoppingListId, saved.id);
-            setShoppingLists((prev) => prev.map((list) => (list.id === linked.id ? linked : list)));
+            try {
+                const linked = await linkShoppingListToChore(household.id, shoppingListId, saved.id);
+                setShoppingLists((prev) => prev.map((list) => (list.id === linked.id ? linked : list)));
+            } catch (err) {
+                notify({ type: "warning", title, message: `La liste de courses n’a pas pu être liée : ${frenchError(err)}` });
+                return;
+            }
         }
 
-        notify({ type: "success", title: editing ? "Corvée modifiée" : "Corvée créée" });
-        closeForm();
+        notify({ type: "success", title });
     };
 
     const handleMove = async (chore: Chore, status: ChoreStatus) => {
@@ -192,7 +198,7 @@ export default function CorveesPage() {
     if (loading) return <Loader />;
 
     return (
-        <main className="mx-auto w-full max-w-[1280px] px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
+        <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
             <header className="mb-4 flex items-start justify-between gap-4 lg:mb-6 lg:items-end">
                 <div className="flex flex-col gap-0.5 lg:gap-1">
                     <h1 className="font-display text-[22px] font-extrabold text-ink lg:text-[26px]">Corvées</h1>
