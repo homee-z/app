@@ -1,12 +1,9 @@
 import { NotificationPreferencesRepositoryInterface } from '../../repositories/notification-preferences.repository.interface';
-import { PushSubscriptionRepositoryInterface } from '../../repositories/push-subscription.repository.interface';
 import { IUserRepository } from '../../repositories/user.repository.interface';
-import {
-  IPushSender,
-  PushNotificationPayload,
-} from '../../services/push-sender.interface';
+import { PushNotificationPayload } from '../../services/push-sender.interface';
 import { IMailSender } from '../../services/mail-sender.interface';
 import { NotificationPreferences } from '../../../domain/entities/notification-preferences.entity';
+import { SendPushNotificationUsecase } from '../users/send-push-notification.usecase';
 
 export interface NotifyUserMailContent {
   subject: string;
@@ -23,41 +20,24 @@ export interface NotifyUserCommand {
 export class NotifyUserUsecase {
   constructor(
     private readonly preferencesRepository: NotificationPreferencesRepositoryInterface,
-    private readonly pushSubscriptionRepository: PushSubscriptionRepositoryInterface,
-    private readonly pushSender: IPushSender,
+    private readonly sendPushNotification: SendPushNotificationUsecase,
     private readonly userRepository: IUserRepository,
     private readonly mailSender: IMailSender,
   ) {}
 
   async execute(command: NotifyUserCommand): Promise<void> {
-    const preferences =
-      (await this.preferencesRepository.findByUser(command.userId)) ??
-      NotificationPreferences.defaults(command.userId);
-
-    await Promise.all([
-      this.sendPush(command, preferences),
-      this.sendMail(command),
-    ]);
+    await Promise.all([this.sendPush(command), this.sendMail(command)]);
   }
 
-  private async sendPush(
-    command: NotifyUserCommand,
-    preferences: NotificationPreferences,
-  ): Promise<void> {
-    if (!preferences.pushEnabled) return;
-    if (command.requireChoreReminders && !preferences.choreReminders) return;
+  private async sendPush(command: NotifyUserCommand): Promise<void> {
+    if (command.requireChoreReminders) {
+      const preferences =
+        (await this.preferencesRepository.findByUser(command.userId)) ??
+        NotificationPreferences.defaults(command.userId);
+      if (!preferences.choreReminders) return;
+    }
 
-    const subscriptions = await this.pushSubscriptionRepository.findByUser(
-      command.userId,
-    );
-
-    await Promise.all(
-      subscriptions.map((subscription) =>
-        this.pushSender
-          .send(subscription, command.payload)
-          .catch(() => undefined),
-      ),
-    );
+    await this.sendPushNotification.execute(command.userId, command.payload);
   }
 
   private async sendMail(command: NotifyUserCommand): Promise<void> {
