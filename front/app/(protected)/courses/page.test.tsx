@@ -120,4 +120,30 @@ describe("CoursesPage", () => {
 
     expect(screen.getByLabelText("Renommer la liste")).toHaveValue("Courses du mois");
   });
+
+  it("affiche les listes en lecture seule pour un invité", async () => {
+    mockedUseHousehold.mockReturnValue({ ...household, role: "guest" });
+    mockedListShoppingLists.mockResolvedValue([
+      { id: "list-1", householdId: "household-1", name: "Courses", choreId: null },
+    ]);
+    mockedListShoppingItems.mockResolvedValue([
+      {
+        id: "item-1",
+        shoppingListId: "list-1",
+        name: "Lait",
+        quantity: null,
+        isChecked: false,
+        recipeIngredientId: null,
+      },
+    ]);
+
+    render(<CoursesPage />);
+
+    await screen.findByText("Courses");
+    expect(screen.getByText("Mode invité")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /nouvelle liste/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /renommer/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /supprimer/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Lait" })).toBeDisabled();
+  });
 });
