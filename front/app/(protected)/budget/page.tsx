@@ -234,7 +234,7 @@ export default function BudgetPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div>
       <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
