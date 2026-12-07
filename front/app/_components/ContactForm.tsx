@@ -1,12 +1,15 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
+import { request } from "@/lib/api/api.client";
 
 export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("Question générale");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -14,7 +17,7 @@ export default function ContactForm() {
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setSubmitted(false);
@@ -37,13 +40,35 @@ export default function ContactForm() {
       return;
     }
 
-    const mailSubject = encodeURIComponent(`[Homee'z] ${subject} — ${name.trim()}`);
-    const mailBody = encodeURIComponent(
-      `Nom : ${name.trim()}\nE-mail : ${email.trim()}\n\n${message.trim()}`,
-    );
-
-    window.location.href = `mailto:contact@home-ez.app?subject=${mailSubject}&body=${mailBody}`;
-    setSubmitted(true);
+    setLoading(true);
+    try {
+      await request<{ message: string }>("/contact", {
+        method: "POST",
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          subject,
+          message: message.trim(),
+          ...(website ? { website } : {}),
+        }),
+      });
+      setName("");
+      setEmail("");
+      setSubject("Question générale");
+      setMessage("");
+      setWebsite("");
+      setSubmitted(true);
+    } catch (err) {
+      if (err instanceof TypeError) {
+        setError("Impossible de joindre le serveur.");
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError("Impossible d'envoyer votre message.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -67,17 +92,22 @@ export default function ContactForm() {
           role="status"
           className="rounded-xl border border-success-mid/30 bg-success-mist px-4 py-3 text-sm font-medium text-success-ink"
         >
-          Votre messagerie vient de s&apos;ouvrir avec votre message prêt à
-          l&apos;envoi vers{" "}
-          <a
-            href="mailto:contact@home-ez.app"
-            className="font-bold underline"
-          >
-            contact@home-ez.app
-          </a>
-          .
+          Votre message a bien été envoyé ! Notre équipe vous répondra
+          rapidement.
         </div>
       )}
+
+      {/* Champ honeypot anti-bot caché */}
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="contact-name" className="text-sm font-bold text-ink">
@@ -177,9 +207,10 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        className="hover-lift inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-dark px-6 py-3.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-press focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark sm:w-fit"
+        disabled={loading}
+        className="hover-lift inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-dark px-6 py-3.5 text-sm font-bold text-white shadow-xs transition-colors enabled:hover:bg-brand-press disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark sm:w-fit"
       >
-        Envoyer le message
+        {loading ? "Envoi en cours..." : "Envoyer le message"}
       </button>
     </form>
   );
