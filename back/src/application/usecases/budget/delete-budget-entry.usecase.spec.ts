@@ -3,6 +3,7 @@ import { BudgetEntryRepositoryInterface } from '../../repositories/budget-entry.
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
 import { BudgetEntryEntity } from '../../../domain/entities/budget-entry.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 
 describe('DeleteBudgetEntryUseCase', () => {
@@ -104,6 +105,27 @@ describe('DeleteBudgetEntryUseCase', () => {
         entryId: 'entry-1',
       }),
     ).rejects.toThrow(NotFoundError);
+    expect(budgetEntryRepository.delete).not.toHaveBeenCalled();
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        entryId: 'entry-1',
+      }),
+    ).rejects.toThrow(ForbiddenError);
     expect(budgetEntryRepository.delete).not.toHaveBeenCalled();
   });
 });

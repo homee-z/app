@@ -3,6 +3,7 @@ import { HouseholdMemberRepositoryInterface } from '../../repositories/household
 import { ChoreRepositoryInterface } from '../../repositories/chore.repository.interface';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { ConflictError } from '../../../domain/errors/conflict.error';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { requireActiveMember } from '../households/household-access';
 
 export interface LinkShoppingListToChoreCommand {
@@ -29,11 +30,14 @@ export class LinkShoppingListToChoreUseCase {
   public async execute(
     command: LinkShoppingListToChoreCommand,
   ): Promise<LinkShoppingListToChoreResult> {
-    await requireActiveMember(
+    const membership = await requireActiveMember(
       this.householdMemberRepository,
       command.householdId,
       command.userId,
     );
+    if (membership.role === 'guest') {
+      throw new ForbiddenError('A guest cannot manage shopping lists');
+    }
 
     const chore = await this.choreRepository.findById(command.choreId);
     if (!chore || chore.householdId !== command.householdId) {

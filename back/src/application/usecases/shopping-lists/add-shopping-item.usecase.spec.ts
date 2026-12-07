@@ -4,6 +4,7 @@ import { ShoppingListRepositoryInterface } from '../../repositories/shopping-lis
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { ShoppingListEntity } from '../../../domain/entities/shopping-list.entity';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 
@@ -177,5 +178,27 @@ describe('AddShoppingItemUseCase', () => {
 
     expect(result.name).toBe('Lait');
     expect(shoppingItemRepository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        shoppingListId: 'list-1',
+        name: 'Lait',
+      }),
+    ).rejects.toThrow(ForbiddenError);
+    expect(shoppingItemRepository.save).not.toHaveBeenCalled();
   });
 });

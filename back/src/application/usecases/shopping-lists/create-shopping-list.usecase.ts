@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { ShoppingListEntity } from '../../../domain/entities/shopping-list.entity';
 import { ShoppingListRepositoryInterface } from '../../repositories/shopping-list.repository.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { requireActiveMember } from '../households/household-access';
 
 export interface CreateShoppingListCommand {
@@ -27,11 +28,14 @@ export class CreateShoppingListUseCase {
   public async execute(
     command: CreateShoppingListCommand,
   ): Promise<CreateShoppingListResult> {
-    await requireActiveMember(
+    const membership = await requireActiveMember(
       this.householdMemberRepository,
       command.householdId,
       command.userId,
     );
+    if (membership.role === 'guest') {
+      throw new ForbiddenError('A guest cannot manage shopping lists');
+    }
 
     const shoppingList = new ShoppingListEntity({
       id: randomUUID(),

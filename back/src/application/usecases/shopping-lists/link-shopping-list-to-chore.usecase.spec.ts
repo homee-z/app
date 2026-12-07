@@ -5,6 +5,7 @@ import { ChoreRepositoryInterface } from '../../repositories/chore.repository.in
 import { ShoppingListEntity } from '../../../domain/entities/shopping-list.entity';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
 import { ChoreEntity } from '../../../domain/entities/chore.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 import { ConflictError } from '../../../domain/errors/conflict.error';
 
@@ -224,5 +225,27 @@ describe('LinkShoppingListToChoreUseCase', () => {
     expect(previousList.choreId).toBeNull();
     expect(shoppingListRepository.update).toHaveBeenCalledWith(previousList);
     expect(shoppingListRepository.update).toHaveBeenCalledWith(newList);
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        id: 'list-1',
+        choreId: 'chore-1',
+      }),
+    ).rejects.toThrow(ForbiddenError);
+    expect(choreRepository.findById).not.toHaveBeenCalled();
   });
 });

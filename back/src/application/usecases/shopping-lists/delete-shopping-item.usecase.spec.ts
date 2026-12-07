@@ -5,6 +5,7 @@ import { HouseholdMemberRepositoryInterface } from '../../repositories/household
 import { ShoppingItemEntity } from '../../../domain/entities/shopping-item.entity';
 import { ShoppingListEntity } from '../../../domain/entities/shopping-list.entity';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 
 describe('DeleteShoppingItemUseCase', () => {
@@ -109,6 +110,28 @@ describe('DeleteShoppingItemUseCase', () => {
         id: 'item-1',
       }),
     ).rejects.toThrow(NotFoundError);
+    expect(shoppingItemRepository.delete).not.toHaveBeenCalled();
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        shoppingListId: 'list-1',
+        id: 'item-1',
+      }),
+    ).rejects.toThrow(ForbiddenError);
     expect(shoppingItemRepository.delete).not.toHaveBeenCalled();
   });
 });
