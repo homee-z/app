@@ -1,14 +1,17 @@
 import { describe, expect, it } from "@jest/globals";
 import {
+    agendaHorizon,
     applyEventChange,
     filterAgenda,
     isHouseholdEmpty,
     itemsOn,
     monthDays,
     myTasksToday,
+    nextReminderDate,
     NO_AGENDA_FILTERS,
     periodTitle,
     quickReminderDate,
+    reminderOccurrences,
     shiftAnchor,
     toAgendaItems,
     upcomingReminders,
@@ -164,5 +167,40 @@ describe("applyEventChange / isHouseholdEmpty", () => {
     it("detects a new household", () => {
         expect(isHouseholdEmpty({ chores: [], events: [], reminders: [] })).toBe(true);
         expect(isHouseholdEmpty({ chores: [chore()], events: [], reminders: [] })).toBe(false);
+    });
+});
+
+describe("recurring reminders in the calendar", () => {
+    it("computes the next date like the back, keeping the end of short months", () => {
+        const jan31 = new Date(Date.UTC(2027, 0, 31, 8));
+
+        expect(nextReminderDate(jan31, "monthly")).toEqual(new Date(Date.UTC(2027, 1, 28, 8)));
+        expect(nextReminderDate(new Date(Date.UTC(2028, 1, 29, 8)), "yearly")).toEqual(new Date(Date.UTC(2029, 1, 28, 8)));
+        expect(nextReminderDate(jan31, "none")).toBeNull();
+    });
+
+    it("repeats a weekly reminder until the horizon, each with its own key", () => {
+        const weekly = reminder({ recurrence: "weekly" });
+        const items = toAgendaItems([], [], [weekly], new Date(2026, 9, 31, 23, 59));
+
+        expect(items.map((item) => item.start.getDate())).toEqual([3, 10, 17, 24, 31]);
+        expect(new Set(items.map((item) => item.key)).size).toBe(5);
+        expect(items.every((item) => item.id === "r1")).toBe(true);
+    });
+
+    it("shows a reminder once without horizon, and a one-time or completed reminder once anyway", () => {
+        const until = new Date(2026, 11, 31);
+
+        expect(toAgendaItems([], [], [reminder({ recurrence: "daily" })])).toHaveLength(1);
+        expect(reminderOccurrences(reminder(), until)).toHaveLength(1);
+        expect(reminderOccurrences(reminder({ recurrence: "daily", isCompleted: true }), until)).toHaveLength(1);
+    });
+
+    it("covers the whole visible period, and at least today", () => {
+        const today = new Date(2026, 9, 3, 8);
+
+        expect(agendaHorizon("month", today, today)).toEqual(new Date(2026, 10, 1, 23, 59, 59, 999));
+        expect(agendaHorizon("week", today, today)).toEqual(new Date(2026, 9, 4, 23, 59, 59, 999));
+        expect(agendaHorizon("day", new Date(2026, 8, 1), today)).toEqual(new Date(2026, 9, 3, 23, 59, 59, 999));
     });
 });
