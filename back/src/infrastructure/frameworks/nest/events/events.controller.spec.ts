@@ -145,6 +145,18 @@ describe('EventsController', () => {
       expect(stream.listenerCount(HOUSEHOLD)).toBe(0);
     });
 
+    it('does not leak when the client leaves before the stream opens', async () => {
+      const req = new EventEmitter() as Request;
+      const res = fakeResponse();
+
+      const opening = controller.stream(bob, HOUSEHOLD, req, res);
+      req.emit('close');
+      await opening;
+
+      expect(res.writeHead).not.toHaveBeenCalled();
+      expect(stream.listenerCount(HOUSEHOLD)).toBe(0);
+    });
+
     it('refuses non-members before opening the stream', async () => {
       const req = new EventEmitter() as Request;
       const res = fakeResponse();
