@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ProgressBar } from "@/components/ui/loading/ProgressBar";
+import { Modal } from "@/components/ui/modal/Modal";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -406,71 +407,59 @@ export default function BudgetPage() {
         </div>
       </main>
 
-      {modal && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-          onClick={() => setModal(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="budget-modal-title"
-            onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-[420px] flex-col gap-4 rounded-[20px] bg-white p-6 shadow-xl"
-          >
-            <h2 id="budget-modal-title" className="font-display text-[17px] font-extrabold text-ink">
-              {modal === "create" ? "Ajouter une dépense" : "Modifier la dépense"}
-            </h2>
-            <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-              <Input
-                value={form.label}
-                onChange={(e) => setForm({ ...form, label: e.target.value })}
-                maxLength={200}
-                placeholder="Libellé"
-                aria-label="Libellé"
-                variant="field"
-              />
-              <Input
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                placeholder="Montant (€)"
-                aria-label="Montant"
-                variant="field"
-              />
-              <Input
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                maxLength={100}
-                placeholder="Catégorie (optionnel)"
-                aria-label="Catégorie"
-                variant="field"
-              />
-              <Input
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                aria-label="Date"
-                variant="field"
-              />
-              <div className="flex gap-2.5">
-                <Button
-                  type="submit"
-                  disabled={busy === "submit"}
-                  size="form" className="flex-1"
-                >
-                  {busy === "submit" ? "…" : "Enregistrer"}
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setModal(null)}>
-                  Annuler
-                </Button>
-              </div>
-            </form>
+      <Modal
+        open={modal !== null}
+        onClose={() => setModal(null)}
+        title={modal === "create" ? "Ajouter une dépense" : "Modifier la dépense"}
+      >
+        <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+          <Input
+            value={form.label}
+            onChange={(e) => setForm({ ...form, label: e.target.value })}
+            maxLength={200}
+            placeholder="Libellé"
+            aria-label="Libellé"
+            variant="field"
+          />
+          <Input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={form.amount}
+            onChange={(e) => setForm({ ...form, amount: e.target.value })}
+            placeholder="Montant (€)"
+            aria-label="Montant"
+            variant="field"
+          />
+          <Input
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+            maxLength={100}
+            placeholder="Catégorie (optionnel)"
+            aria-label="Catégorie"
+            variant="field"
+          />
+          <Input
+            type="date"
+            value={form.date}
+            onChange={(e) => setForm({ ...form, date: e.target.value })}
+            aria-label="Date"
+            variant="field"
+          />
+          <div className="flex gap-2.5">
+            <Button
+              type="submit"
+              disabled={busy === "submit"}
+              size="form" className="flex-1"
+            >
+              {busy === "submit" ? "…" : "Enregistrer"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setModal(null)}>
+              Annuler
+            </Button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
-}
+}
