@@ -6,8 +6,10 @@ import { format, startOfDay } from "date-fns";
 import { Plus, TriangleAlert } from "lucide-react";
 import { ChoreFormModal, type ChoreFormValues } from "@/components/features/corvees/ChoreFormModal";
 import { EventFormModal } from "@/components/features/events/EventFormModal";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { GuestBanner } from "@/components/ui/GuestMode";
 import { ConfirmDialog } from "@/components/ui/modal/ConfirmDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useHousehold } from "@/hooks/useHousehold";
@@ -276,6 +278,9 @@ export function DashboardView({ initial }: DashboardViewProps) {
 
     return (
         <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
+            <RoleGuard roles={["guest"]}>
+                <GuestBanner className="mb-4 lg:mb-6" />
+            </RoleGuard>
             <header className="mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-6">
                 <div className="flex flex-col gap-0.5 lg:gap-1">
                     <h1 className="font-display text-[22px] font-extrabold text-ink lg:text-[26px]">Bonjour {user.firstName}</h1>
@@ -288,7 +293,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
                             }`}
                     </p>
                 </div>
-                {!isGuest && (
+                <RoleGuard roles={["admin", "member"]}>
                     <div className="hidden gap-2.5 lg:flex">
                         <Button variant="secondary" size="form" onClick={() => setEventForm("new")}>
                             + Événement
@@ -297,7 +302,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
                             + Nouvelle corvée
                         </Button>
                     </div>
-                )}
+                </RoleGuard>
             </header>
 
             {!mounted || loading ? (
@@ -374,15 +379,17 @@ export function DashboardView({ initial }: DashboardViewProps) {
                 </div>
             )}
 
-            {!isGuest && mounted && !loading && !error && !empty && (
-                <div className="mt-4 flex flex-col gap-2.5 lg:hidden">
-                    <Button fullWidth icon={<Plus size={16} aria-hidden />} onClick={() => setChoreForm("new")}>
-                        Nouvelle corvée
-                    </Button>
-                    <Button variant="secondary" fullWidth onClick={() => setEventForm("new")}>
-                        Nouvel événement
-                    </Button>
-                </div>
+            {mounted && !loading && !error && !empty && (
+                <RoleGuard roles={["admin", "member"]}>
+                    <div className="mt-4 flex flex-col gap-2.5 lg:hidden">
+                        <Button fullWidth icon={<Plus size={16} aria-hidden />} onClick={() => setChoreForm("new")}>
+                            Nouvelle corvée
+                        </Button>
+                        <Button variant="secondary" fullWidth onClick={() => setEventForm("new")}>
+                            Nouvel événement
+                        </Button>
+                    </div>
+                </RoleGuard>
             )}
 
             {choreForm !== null && (
