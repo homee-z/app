@@ -1,16 +1,17 @@
 # Mise en production (VPS)
 
-Architecture : un VPS avec Docker. `compose.prod.yml` lance `nginx` (HTTPS, ports 80/443), `front` (Next.js), `back` (NestJS) et `postgres`. Seul nginx est exposé.
+Architecture : un VPS avec Docker. `compose.prod.yml` lance `nginx` (HTTPS, ports 80/443), `front` (Next.js), `back` (NestJS), `postgres` et la supervision (`uptime-kuma`, `docker-proxy`). Seul nginx est exposé.
 
 | Domaine | Service |
 | --- | --- |
 | `home-ez.app` | front |
 | `www.home-ez.app` | redirigé vers `home-ez.app` |
 | `api.home-ez.app` | back (API, WebSocket, SSE, photos de profil) |
+| `status.home-ez.app` | supervision (Uptime Kuma) |
 
 ## 1. DNS (chez le registrar)
 
-Trois enregistrements **A** vers l'IP du VPS : `home-ez.app`, `www.home-ez.app`, `api.home-ez.app`.
+Quatre enregistrements **A** vers l'IP du VPS : `home-ez.app`, `www.home-ez.app`, `api.home-ez.app`, `status.home-ez.app`.
 Vérifier avant de continuer : `dig +short api.home-ez.app` doit renvoyer l'IP du VPS.
 
 ## 2. Préparer le VPS (une seule fois)
@@ -69,6 +70,55 @@ Secrets à créer dans GitHub (Settings → Secrets and variables → Actions) :
 Variables optionnelles (onglet Variables) : `NEXT_PUBLIC_API_URL` (défaut `https://api.home-ez.app`), `NEXT_PUBLIC_WS_URL` (défaut `wss://api.home-ez.app`), `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`.
 
 > Les variables `NEXT_PUBLIC_*` sont intégrées au moment du build de l'image front : les changer demande un nouveau build, pas seulement un redémarrage.
+
+## 6. Supervision (Uptime Kuma)
+
+Uptime Kuma vérifie que le site répond et que chaque conteneur tourne, et prévient l'équipe en cas de panne. Les erreurs applicatives restent suivies par Sentry.
+
+- `GET https://api.home-ez.app/health` : 200 si l'API et la base répondent, 503 sinon.
+- Chaque service a un healthcheck Docker (`docker compose -f compose.prod.yml ps` affiche `healthy` / `unhealthy`).
+- Uptime Kuma lit l'état des conteneurs via `docker-proxy`, en lecture seule (aucune action possible sur les conteneurs).
+
+### Mise en place (une seule fois, sur un VPS déjà en production)
+
+1. **DNS** : ajouter un enregistrement **A** `status` vers l'IP du VPS, puis attendre que `dig +short status.home-ez.app` renvoie cette IP.
+2. **Déployer** la version qui contient la supervision (merge sur `main`, ou `./deploy/deploy.sh <sha>`).
+3. **Certificat** : ajouter `status.home-ez.app` au certificat existant, sans couper le site :
+   ```bash
+   cd /opt/homeez && ./deploy/expand-certs.sh
+   ```
+   (Sur une installation neuve, `init-certs.sh` inclut déjà ce sous-domaine.)
+4. **Compte admin, tout de suite** : ouvrir https://status.home-ez.app et créer le compte admin. Tant qu'il n'existe pas, le premier visiteur peut le créer : ne pas laisser cette page ouverte.
+5. **Double authentification** : Settings → Security → Two Factor Authentication.
+
+### Sondes à créer
+
+| Nom | Type | Cible |
+| --- | --- | --- |
+| Site | HTTP(s) | `https://home-ez.app` (cocher « Certificate Expiry Notification ») |
+| API | HTTP(s) | `https://api.home-ez.app/health` (même option) |
+| Conteneur front | Docker Container | `homeez-front` |
+| Conteneur back | Docker Container | `homeez-back` |
+| Conteneur postgres | Docker Container | `homeez-postgres` |
+| Conteneur nginx | Docker Container | `homeez-nginx` |
+
+Pour les sondes « Docker Container », déclarer d'abord l'hôte Docker (Settings → Docker Hosts) : type **TCP / HTTP**, URL `tcp://docker-proxy:2375`.
+
+### Alertes
+
+- **Discord** (principal) : dans le salon de l'équipe, Paramètres du salon → Intégrations → Webhooks → copier l'URL, puis dans Uptime Kuma : Settings → Notifications → Discord. Cocher « Apply on all existing monitors ».
+- **E-mail** (secours) : Settings → Notifications → SMTP, avec le SMTP Brevo déjà utilisé par le back, à activer au moins sur les sondes « API » et « Conteneur postgres ».
+- Tester : `docker compose -f compose.prod.yml stop front`, vérifier que l'alerte arrive, puis `docker compose -f compose.prod.yml start front`.
+
+### Sauvegarde
+
+La configuration (sondes, comptes, historique) est dans le volume `uptime_data` :
+
+```bash
+docker run --rm -v homeez_uptime_data:/data -v "$PWD":/backup alpine tar czf /backup/uptime-kuma.tar.gz -C /data .
+```
+
+> Uptime Kuma tourne sur le même VPS : si le VPS entier tombe, il ne peut pas prévenir. Une sonde externe (ex. UptimeRobot sur `/health`) couvre ce cas.
 
 ## Commandes utiles (sur le VPS)
 

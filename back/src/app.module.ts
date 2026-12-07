@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
+import { HealthController } from './infrastructure/frameworks/nest/health/health.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './infrastructure/frameworks/nest/database/database.module';
 import { AuthModule } from './infrastructure/frameworks/nest/auth/auth.module';
@@ -43,7 +44,7 @@ import { EventsModule } from './infrastructure/frameworks/nest/events/events.mod
       },
     ]),
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [
     AppService,
     {
