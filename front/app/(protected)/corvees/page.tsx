@@ -149,15 +149,21 @@ export default function CorveesPage() {
             saved = await updateChoreStatus(household.id, saved.id, status);
         }
         upsert(saved);
+        const title = editing ? "Corvée modifiée" : "Corvée créée";
+        closeForm();
 
         const alreadyLinked = shoppingLists.some((list) => list.id === shoppingListId && list.choreId === saved.id);
         if (shoppingListId && !alreadyLinked) {
-            const linked = await linkShoppingListToChore(household.id, shoppingListId, saved.id);
-            setShoppingLists((prev) => prev.map((list) => (list.id === linked.id ? linked : list)));
+            try {
+                const linked = await linkShoppingListToChore(household.id, shoppingListId, saved.id);
+                setShoppingLists((prev) => prev.map((list) => (list.id === linked.id ? linked : list)));
+            } catch (err) {
+                notify({ type: "warning", title, message: `La liste de courses n’a pas pu être liée : ${frenchError(err)}` });
+                return;
+            }
         }
 
-        notify({ type: "success", title: editing ? "Corvée modifiée" : "Corvée créée" });
-        closeForm();
+        notify({ type: "success", title });
     };
 
     const handleMove = async (chore: Chore, status: ChoreStatus) => {
