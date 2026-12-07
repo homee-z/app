@@ -6,7 +6,7 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/lib/api/auth.api';
-import { ApiError } from '@/lib/errors';
+import { getAuthErrorMessage } from '@/lib/errors';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -23,11 +23,7 @@ export default function ForgotPasswordPage() {
       await authApi.forgotPassword(email);
       setIsSent(true);
     } catch (err: unknown) {
-      if (err instanceof ApiError || err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Une erreur est survenue');
-      }
+      setError(getAuthErrorMessage(err, 'Une erreur est survenue'));
     } finally {
       setLoading(false);
     }

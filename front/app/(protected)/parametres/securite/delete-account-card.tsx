@@ -3,15 +3,25 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
-import { UnauthorizedError } from '@/lib/errors';
+import { getAuthErrorMessage, UnauthorizedError } from '@/lib/errors';
 import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/modal/Modal';
 
 
 export function DeleteAccountCard() {
   const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const closeModal = () => {
+    if (loading) return;
+    setConfirmDelete(false);
+    setDeletePassword('');
+    setError(null);
+  };
 
   const handleDelete = async () => {
     setError(null);
@@ -21,6 +31,7 @@ export function DeleteAccountCard() {
       );
       return;
     }
+    setLoading(true);
     try {
       await deleteAccount(deletePassword);
       router.push('/login');
@@ -29,7 +40,9 @@ export function DeleteAccountCard() {
         router.push('/login');
         return;
       }
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setError(getAuthErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -43,16 +56,23 @@ export function DeleteAccountCard() {
           Cette action est définitive et supprime toutes vos données.
         </p>
       </div>
-      {!confirmDelete ? (
-        <button
-          type="button"
-          onClick={() => setConfirmDelete(true)}
-          className="w-full rounded-xl border border-danger bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-danger sm:w-fit"
-        >
-          Supprimer le compte
-        </button>
-      ) : (
-        <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => setConfirmDelete(true)}
+        className="w-full rounded-xl border border-danger bg-white px-[18px] py-[11px] text-[13.5px] font-bold text-danger sm:w-fit"
+      >
+        Supprimer le compte
+      </button>
+
+      <Modal
+        open={confirmDelete}
+        onClose={closeModal}
+        title="Supprimer le compte"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-[13.5px] text-ink-soft">
+            Cette action est définitive et supprime toutes vos données.
+          </p>
           <Input
             variant="compact"
             id="deletePassword"
@@ -68,29 +88,29 @@ export function DeleteAccountCard() {
               {error}
             </p>
           )}
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <button
+          <div className="flex gap-2.5">
+            <Button
               type="button"
-              onClick={handleDelete}
-              disabled={!deletePassword}
-              className="rounded-xl bg-danger px-[18px] py-[11px] text-[13.5px] font-bold text-white disabled:opacity-50"
-            >
-              Oui, supprimer définitivement
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmDelete(false);
-                setDeletePassword('');
-                setError(null);
-              }}
-              className="rounded-xl border border-line px-[18px] py-[11px] text-[13.5px] font-bold text-ink-strong"
+              variant="secondary"
+              className="flex-1"
+              disabled={loading}
+              onClick={closeModal}
             >
               Annuler
-            </button>
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              className="flex-1"
+              loading={loading}
+              onClick={handleDelete}
+              disabled={!deletePassword || loading}
+            >
+              Supprimer
+            </Button>
           </div>
         </div>
-      )}
+      </Modal>
     </section>
   );
 }

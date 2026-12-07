@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { User } from '../../../domain/entities/user.entity';
 import { Email } from '../../../domain/value-objects/email.value-object';
 import { IUserRepository } from '../../../application/repositories/user.repository.interface';
@@ -39,6 +39,14 @@ export class UserPostgresRepository implements IUserRepository {
 
   public async delete(id: string): Promise<void> {
     await this.repo.delete(id);
+  }
+
+  public async deleteUnverifiedOlderThan(cutoffDate: Date): Promise<number> {
+    const result = await this.repo.delete({
+      isVerified: false,
+      createdAt: LessThan(cutoffDate),
+    });
+    return result.affected ?? 0;
   }
 
   private toDomain(orm: UserOrmEntity): User {

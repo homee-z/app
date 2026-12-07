@@ -146,7 +146,7 @@ export default function CorveesPage() {
             ? await updateChore(household.id, editing.id, input)
             : await createChore(household.id, input);
         if (status !== saved.status) {
-            saved = await updateChoreStatus(household.id, saved.id, status);
+            saved = (await updateChoreStatus(household.id, saved.id, status)) ?? saved;
         }
         upsert(saved);
         const title = editing ? "Corvée modifiée" : "Corvée créée";
@@ -169,7 +169,8 @@ export default function CorveesPage() {
     const handleMove = async (chore: Chore, status: ChoreStatus) => {
         upsert({ ...chore, status });
         try {
-            upsert(await updateChoreStatus(household.id, chore.id, status));
+            const updated = await updateChoreStatus(household.id, chore.id, status);
+            if (updated) upsert(updated);
         } catch (err) {
             upsert(chore);
             notify({ type: "error", title: "Impossible de changer le statut", message: frenchError(err) });

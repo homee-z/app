@@ -20,8 +20,8 @@ interface UsageSlide {
 const USAGE_SLIDES: UsageSlide[] = [
   {
     id: "famille",
-    shortLabel: "Famille & recomposée",
-    badge: "Famille & recomposée",
+    shortLabel: "Famille",
+    badge: "Famille",
     title: "Coordonnez parents, enfants et agendas croisés",
     summary:
       "Idéal quand il faut gérer l'école, les activités, les gardes alternées ou les rendez-vous médicaux sans rien laisser passer.",
@@ -61,7 +61,7 @@ const USAGE_SLIDES: UsageSlide[] = [
     title: "Centralisez votre maison et vos routines au même endroit",
     summary:
       "Pas besoin de vivre à plusieurs pour alléger votre charge mentale : pilotez votre semaine, vos courses et vos comptes depuis une seule interface.",
-    rolesNote: "Évolutif : invitez un proche ponctuellement si besoin",
+    rolesNote: "Tout votre quotidien au clair : agenda, tâches, courses et budget",
     points: [
       "Agenda personnel, tâches de la semaine et rappels du matin",
       "Suivi de votre budget mensuel et de vos listes de courses",
@@ -292,9 +292,6 @@ export default function UsageSlider() {
                   <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
                     <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-0.5 text-white/90 backdrop-blur-xs">
                       {slide.badge}
-                    </span>
-                    <span className="tabular-nums text-white/60">
-                      0{index + 1} / 0{USAGE_SLIDES.length}
                     </span>
                   </div>
 

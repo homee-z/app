@@ -142,7 +142,7 @@ export async function proxy(request: NextRequest) {
 
   const urlLogin = new URL("/login", request.url);
 
-  if (accessToken) {
+  if (accessToken && (await isAccessTokenValid(accessToken))) {
     return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
