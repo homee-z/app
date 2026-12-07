@@ -133,4 +133,27 @@ describe("ShoppingListDetailPage", () => {
 
     expect(nameInput).toHaveValue("Lait entier");
   });
+
+  it("affiche la liste en lecture seule pour un invité", async () => {
+    mockedUseHousehold.mockReturnValue({ ...household, role: "guest" });
+    mockedListShoppingItems.mockResolvedValue([
+      {
+        id: "item-1",
+        shoppingListId: "list-1",
+        name: "Lait",
+        quantity: null,
+        isChecked: false,
+        recipeIngredientId: null,
+      },
+    ]);
+
+    render(<ShoppingListDetailPage />);
+
+    await screen.findByText("Lait");
+    expect(screen.getByText("Mode invité")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nom de l'item")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /modifier/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /supprimer/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Cocher Lait" })).toBeDisabled();
+  });
 });

@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from "@/components/ui/loading/ProgressBar";
+import { GuestBanner } from "@/components/ui/GuestMode";
 
 
 type Status = "a_faire" | "en_cours" | "terminee";
@@ -41,6 +42,8 @@ const STATUS_BADGE: Record<Status, string> = {
 
 export default function CoursesPage() {
   const household = useHousehold();
+  // Un invité voit les listes mais ne peut rien modifier.
+  const isGuest = household.role === "guest";
 
   const [lists, setLists] = useState<ShoppingList[]>([]);
   const [itemsByList, setItemsByList] = useState<Record<string, ShoppingItem[]>>({});
@@ -143,6 +146,7 @@ export default function CoursesPage() {
   return (
     <div>
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
+        {isGuest && <GuestBanner />}
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
@@ -152,13 +156,15 @@ export default function CoursesPage() {
               {lists.length} liste{lists.length > 1 ? "s" : ""} · {counts.enCours} en cours
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            className="shrink-0 rounded-[12px] bg-brand px-[18px] py-3 text-[13.5px] font-bold text-white hover:bg-brand-darker"
-          >
-            + Nouvelle liste
-          </button>
+          {!isGuest && (
+              <button
+                type="button"
+                onClick={() => setShowCreate(true)}
+                className="shrink-0 rounded-[12px] bg-brand px-[18px] py-3 text-[13.5px] font-bold text-white hover:bg-brand-darker"
+              >
+                + Nouvelle liste
+              </button>
+          )}
         </div>
 
         {error && (
@@ -188,7 +194,7 @@ export default function CoursesPage() {
           </button>
         </div>
 
-        {showCreate && (
+        {showCreate && !isGuest && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
             role="dialog"
@@ -305,6 +311,7 @@ export default function CoursesPage() {
                             type="checkbox"
                             checked={item.isChecked}
                             aria-label={item.name}
+                            disabled={isGuest}
                             onChange={() =>
                               run(`toggle-${item.id}`, async () => {
                                 const updated = await toggleShoppingItemChecked(
@@ -325,7 +332,7 @@ export default function CoursesPage() {
                                 return updated;
                               })
                             }
-                            className="h-4 w-4 shrink-0 accent-brand"
+                            className="h-4 w-4 shrink-0 accent-brand disabled:cursor-not-allowed"
                           />
                           <span
                             className={`truncate ${
@@ -346,33 +353,35 @@ export default function CoursesPage() {
                     <div className="flex items-center gap-1.5 text-[11.5px] text-ink-faint">
                       {list.choreId && <span>🔗 Liée à une corvée</span>}
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Button
-                        onClick={() => {
-                          setRenamingId(list.id);
-                          setRenameValue(list.name);
-                        }}
-                        variant="link" size="text" className="text-[12px]"
-                      >
-                        Renommer
-                      </Button>
-                      {confirmDelete === list.id ? (
+                    {!isGuest && (
+                      <div className="flex items-center gap-3">
                         <Button
-                          disabled={busy === list.id}
-                          onClick={() => run(list.id, () => deleteShoppingList(household.id, list.id))}
-                          variant="link-danger" size="text" className="text-[12px]"
+                          onClick={() => {
+                            setRenamingId(list.id);
+                            setRenameValue(list.name);
+                          }}
+                          variant="link" size="text" className="text-[12px]"
                         >
-                          Confirmer
+                          Renommer
                         </Button>
-                      ) : (
-                        <Button
-                          onClick={() => setConfirmDelete(list.id)}
-                          variant="link-danger" size="text" className="text-[12px]"
-                        >
-                          Supprimer
-                        </Button>
-                      )}
-                    </div>
+                        {confirmDelete === list.id ? (
+                          <Button
+                            disabled={busy === list.id}
+                            onClick={() => run(list.id, () => deleteShoppingList(household.id, list.id))}
+                            variant="link-danger" size="text" className="text-[12px]"
+                          >
+                            Confirmer
+                          </Button>
+                        ) : (
+                          <Button
+                            onClick={() => setConfirmDelete(list.id)}
+                            variant="link-danger" size="text" className="text-[12px]"
+                          >
+                            Supprimer
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </Card>
               );
