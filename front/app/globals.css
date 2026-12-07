@@ -74,6 +74,11 @@
   --chart-violet: #8a5ac1;
   --chart-olive: #8a7a2f;
   --chart-teal: #2f8a8a;
+  --reminder: #5b3d8b;
+  --reminder-tint: #ece9f3;
+  --ink-ghost: #c9c4ba;
+  --brand-glow: #fffaf6;
+  --segment: #efece6;
 
   --avatar-1: #c1622a;
   --avatar-2: #2f6f4e;
@@ -157,6 +162,11 @@
   --color-chart-violet: var(--chart-violet);
   --color-chart-olive: var(--chart-olive);
   --color-chart-teal: var(--chart-teal);
+  --color-reminder: var(--reminder);
+  --color-reminder-tint: var(--reminder-tint);
+  --color-ink-ghost: var(--ink-ghost);
+  --color-brand-glow: var(--brand-glow);
+  --color-segment: var(--segment);
 
   --breakpoint-ds-sm: 390px;
   --breakpoint-ds-md: 768px;
