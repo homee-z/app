@@ -12,7 +12,7 @@ export default function SecuritePage() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div>
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 sm:gap-7 sm:px-6 sm:pb-20 sm:pt-12">
         <header>
           <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">

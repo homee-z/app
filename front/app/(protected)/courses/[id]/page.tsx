@@ -100,7 +100,7 @@ export default function ShoppingListDetailPage() {
 
   if (!list) {
     return (
-      <div className="min-h-screen bg-surface px-5 py-12">
+      <div className="px-5 py-12">
         <p className="text-[14px] text-danger">{error ?? "Liste introuvable."}</p>
         <Link href="/courses" className="mt-3 inline-block text-[13.5px] font-bold text-brand">
           ← Retour aux listes
@@ -110,7 +110,7 @@ export default function ShoppingListDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div>
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         <div className="flex flex-col gap-1">
           <Link href="/courses" className="text-[13px] font-semibold text-ink-faint">
