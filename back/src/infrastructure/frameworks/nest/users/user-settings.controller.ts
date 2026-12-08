@@ -5,13 +5,11 @@ import {
   Get,
   Patch,
   Post,
-  Req,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Request } from 'express';
 import { AuthGuard } from '../guards/auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { UploadAvatarUsecase } from '../../../../application/usecases/users/upload-avatar.usecase';
@@ -30,6 +28,7 @@ import {
   RegisterPushSubscriptionDto,
   RemovePushSubscriptionDto,
 } from './dto/push-subscription.dto';
+import { publicApiUrl } from './public-api-url';
 
 const AVATAR_UPLOAD_LIMIT = 5 * 1024 * 1024;
 
@@ -55,12 +54,11 @@ export class UserSettingsController {
   setAvatar(
     @CurrentUser() user: Me,
     @UploadedFile() file: { buffer: Buffer } | undefined,
-    @Req() req: Request,
   ) {
     return this.uploadAvatar.execute(
       user.sub,
       file?.buffer ?? Buffer.alloc(0),
-      `${req.protocol}://${req.get('host')}`,
+      publicApiUrl(),
     );
   }
 
