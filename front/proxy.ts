@@ -27,32 +27,88 @@ function isGuestOnlyPath(pathname: string): boolean {
   );
 }
 
-async function tryRefreshTokens(
+type RefreshResult = {
+  setCookies: string[];
+  accessToken: string | null;
+  refreshToken: string | null;
+};
+
+const inflightRefreshes = new Map<string, Promise<RefreshResult | null>>();
+
+function extractCookieValue(setCookies: string[], name: string): string | null {
+  const prefix = `${name}=`;
+  const match = setCookies.find((cookie) => cookie.startsWith(prefix));
+  if (!match) return null;
+  return match.split(";")[0].slice(prefix.length);
+}
+
+function upsertCookiesInHeader(
+  existing: string | null,
+  updates: Record<string, string | null>,
+): string {
+  const pairs = (existing ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .filter((part) => {
+      const eqIndex = part.indexOf("=");
+      if (eqIndex === -1) return true;
+      const key = part.slice(0, eqIndex).trim();
+      return !(key in updates);
+    });
+
+  for (const [key, value] of Object.entries(updates)) {
+    if (value !== null) {
+      pairs.push(`${key}=${value}`);
+    }
+  }
+
+  return pairs.join("; ");
+}
+
+function tryRefreshTokens(
   request: NextRequest,
   refreshToken: string,
-): Promise<Response | null> {
-  try {
-    const refreshHeaders: Record<string, string> = {
-      cookie: `refresh_token=${refreshToken}`,
-      "x-requested-with": "XMLHttpRequest",
-    };
-    const userAgent = request.headers.get("user-agent");
-    if (userAgent) {
-      refreshHeaders["user-agent"] = userAgent;
-    }
-    const forwardedFor = request.headers.get("x-forwarded-for");
-    if (forwardedFor) {
-      refreshHeaders["x-forwarded-for"] = forwardedFor;
-    }
+): Promise<RefreshResult | null> {
+  const existing = inflightRefreshes.get(refreshToken);
+  if (existing) return existing;
 
-    const res = await fetch(`${process.env.API_URL}/auth/refresh`, {
-      method: "POST",
-      headers: refreshHeaders,
-    });
-    return res.ok ? res : null;
-  } catch {
-    return null;
-  }
+  const promise = (async (): Promise<RefreshResult | null> => {
+    try {
+      const refreshHeaders: Record<string, string> = {
+        cookie: `refresh_token=${refreshToken}`,
+        "x-requested-with": "XMLHttpRequest",
+      };
+      const userAgent = request.headers.get("user-agent");
+      if (userAgent) {
+        refreshHeaders["user-agent"] = userAgent;
+      }
+      const forwardedFor = request.headers.get("x-forwarded-for");
+      if (forwardedFor) {
+        refreshHeaders["x-forwarded-for"] = forwardedFor;
+      }
+
+      const res = await fetch(`${process.env.API_URL}/auth/refresh`, {
+        method: "POST",
+        headers: refreshHeaders,
+      });
+      if (!res.ok) return null;
+
+      const setCookies = res.headers.getSetCookie();
+      return {
+        setCookies,
+        accessToken: extractCookieValue(setCookies, "access_token"),
+        refreshToken: extractCookieValue(setCookies, "refresh_token"),
+      };
+    } catch {
+      return null;
+    }
+  })().finally(() => {
+    inflightRefreshes.delete(refreshToken);
+  });
+
+  inflightRefreshes.set(refreshToken, promise);
+  return promise;
 }
 
 async function isAccessTokenValid(accessToken: string): Promise<boolean> {
@@ -122,12 +178,12 @@ export async function proxy(request: NextRequest) {
       );
     }
     if (refreshToken) {
-      const refreshRes = await tryRefreshTokens(request, refreshToken);
-      if (refreshRes) {
+      const refreshResult = await tryRefreshTokens(request, refreshToken);
+      if (refreshResult) {
         const redirectRes = NextResponse.redirect(
           new URL("/dashboard", request.url),
         );
-        for (const cookie of refreshRes.headers.getSetCookie()) {
+        for (const cookie of refreshResult.setCookies) {
           redirectRes.headers.append("set-cookie", cookie);
         }
         return withCsp(redirectRes);
@@ -151,36 +207,25 @@ export async function proxy(request: NextRequest) {
   }
 
   // Refresh seul : on tente de renouveler la session
-  const res = await tryRefreshTokens(request, refreshToken);
-  if (!res) {
+  const refreshResult = await tryRefreshTokens(request, refreshToken);
+  if (!refreshResult || !refreshResult.accessToken) {
     return withCsp(NextResponse.redirect(urlLogin));
   }
 
-  const setCookies = res.headers.getSetCookie();
-  const accessCookie = setCookies.find((cookie) =>
-    cookie.startsWith("access_token="),
-  );
-
-  if (!accessCookie) {
-    return withCsp(NextResponse.redirect(urlLogin));
-  }
-
-  const newAccessToken = accessCookie
-    .split(";")[0]
-    .slice("access_token=".length);
-
-  const existing = requestHeaders.get("cookie");
   requestHeaders.set(
     "cookie",
-    existing
-      ? `${existing}; access_token=${newAccessToken}`
-      : `access_token=${newAccessToken}`,
+    upsertCookiesInHeader(requestHeaders.get("cookie"), {
+      access_token: refreshResult.accessToken,
+      ...(refreshResult.refreshToken
+        ? { refresh_token: refreshResult.refreshToken }
+        : {}),
+    }),
   );
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
 
   // cookie pour le navigateur
-  for (const cookie of setCookies) {
+  for (const cookie of refreshResult.setCookies) {
     response.headers.append("set-cookie", cookie);
   }
 
