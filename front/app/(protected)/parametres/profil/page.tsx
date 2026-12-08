@@ -95,6 +95,7 @@ export default function ProfilPage() {
     setAvatarBusy(true);
     try {
       setProfile(await uploadAvatar(file));
+      router.refresh(); // met à jour la photo dans la barre de navigation
     } catch (err) {
       if (err instanceof UnauthorizedError) return handleError(err);
       setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
@@ -108,6 +109,7 @@ export default function ProfilPage() {
     setAvatarBusy(true);
     try {
       setProfile(await deleteAvatar());
+      router.refresh();
     } catch (err) {
       if (err instanceof UnauthorizedError) return handleError(err);
       setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');

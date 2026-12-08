@@ -122,7 +122,7 @@ function Dropdown({
     );
 }
 
-export function AppNav() {
+export function AppNav({ avatarUrl = null }: { avatarUrl?: string | null }) {
     const pathname = usePathname();
     const user = useAuth();
 
@@ -175,7 +175,7 @@ export function AppNav() {
                     <Dropdown
                         id="nav-account"
                         label="Mon compte"
-                        trigger={<Avatar firstName={user.firstName} size={34} isMe />}
+                        trigger={<Avatar firstName={user.firstName} src={avatarUrl} size={34} isMe />}
                         triggerClassName="flex rounded-full"
                         items={account}
                         pathname={pathname}
@@ -208,7 +208,7 @@ export function AppNav() {
                             <Dropdown
                                 id="mobile-account"
                                 label="Mon compte"
-                                trigger={<Avatar firstName={user.firstName} size={28} isMe />}
+                                trigger={<Avatar firstName={user.firstName} src={avatarUrl} size={28} isMe />}
                                 triggerClassName="flex rounded-full"
                                 items={account}
                                 pathname={pathname}

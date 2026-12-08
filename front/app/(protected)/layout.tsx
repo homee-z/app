@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/context/AuthProvider";
 import { HouseholdProvider } from "@/components/context/HouseholdProvider";
 import { Household } from "@/types/household-types";
 import { getMyHouseholds } from "@/lib/households";
+import { getMyAvatarUrl } from "@/lib/profile.server";
 import { OfflineSyncBanner } from "@/components/ui/offline-sync-banner";
 import { AppNav } from "@/components/navigation/AppNav";
 
@@ -16,11 +17,13 @@ export default async function ProtectedLayout({
 }) {
   let user: User | null = null;
   let household : Household[] = [];
+  let avatarUrl: string | null = null;
 
   try {
-    [user, household] = await Promise.all([
-      await getCurrentUser(),
-      await getMyHouseholds()
+    [user, household, avatarUrl] = await Promise.all([
+      getCurrentUser(),
+      getMyHouseholds(),
+      getMyAvatarUrl(),
     ])
 
   } catch (error) {
@@ -44,7 +47,7 @@ export default async function ProtectedLayout({
     <AuthProvider user={user}>
       <HouseholdProvider household={defaultHousehold}>
         <OfflineSyncBanner />
-        <AppNav />
+        <AppNav avatarUrl={avatarUrl} />
         {/* Même fond (beige des maquettes) sur toutes les pages connectées. */}
         <div className="flex-1 bg-surface">{children}</div>
       </HouseholdProvider>
