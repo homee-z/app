@@ -2,6 +2,7 @@ import { CreateBudgetEntryUseCase } from './create-budget-entry.usecase';
 import { BudgetEntryRepositoryInterface } from '../../repositories/budget-entry.repository.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 
 describe('CreateBudgetEntryUseCase', () => {
@@ -72,6 +73,29 @@ describe('CreateBudgetEntryUseCase', () => {
         date: new Date('2026-01-01'),
       }),
     ).rejects.toThrow(NotFoundError);
+    expect(budgetEntryRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        label: 'Courses de la semaine',
+        amount: 42.5,
+        date: new Date('2026-01-01'),
+      }),
+    ).rejects.toThrow(ForbiddenError);
     expect(budgetEntryRepository.save).not.toHaveBeenCalled();
   });
 });

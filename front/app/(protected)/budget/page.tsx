@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ProgressBar } from "@/components/ui/loading/ProgressBar";
+import { Modal } from "@/components/ui/modal/Modal";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -59,6 +60,7 @@ export default function BudgetPage() {
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
@@ -80,6 +82,7 @@ export default function BudgetPage() {
       setEntries([...allEntries].sort((a, b) => b.date.localeCompare(a.date)));
       setMembers(allMembers);
       setError(null);
+      setHasLoaded(true);
     } catch (err) {
       setError(frenchError(err));
     } finally {
@@ -92,6 +95,11 @@ export default function BudgetPage() {
       await load();
     })();
   }, [load]);
+
+  async function handleRetry() {
+    setLoading(true);
+    await load();
+  }
 
   function openCreate() {
     setForm(emptyForm());
@@ -233,8 +241,21 @@ export default function BudgetPage() {
     return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
   }
 
+  if (error && !hasLoaded) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-5 py-12 text-center">
+        <p role="alert" className="text-[14px] text-danger">
+          {error}
+        </p>
+        <Button onClick={() => void handleRetry()} size="compact">
+          Réessayer
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-surface">
+    <div>
       <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
@@ -406,71 +427,59 @@ export default function BudgetPage() {
         </div>
       </main>
 
-      {modal && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-          onClick={() => setModal(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="budget-modal-title"
-            onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-[420px] flex-col gap-4 rounded-[20px] bg-white p-6 shadow-xl"
-          >
-            <h2 id="budget-modal-title" className="font-display text-[17px] font-extrabold text-ink">
-              {modal === "create" ? "Ajouter une dépense" : "Modifier la dépense"}
-            </h2>
-            <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-              <Input
-                value={form.label}
-                onChange={(e) => setForm({ ...form, label: e.target.value })}
-                maxLength={200}
-                placeholder="Libellé"
-                aria-label="Libellé"
-                variant="field"
-              />
-              <Input
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                placeholder="Montant (€)"
-                aria-label="Montant"
-                variant="field"
-              />
-              <Input
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                maxLength={100}
-                placeholder="Catégorie (optionnel)"
-                aria-label="Catégorie"
-                variant="field"
-              />
-              <Input
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                aria-label="Date"
-                variant="field"
-              />
-              <div className="flex gap-2.5">
-                <Button
-                  type="submit"
-                  disabled={busy === "submit"}
-                  size="form" className="flex-1"
-                >
-                  {busy === "submit" ? "…" : "Enregistrer"}
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setModal(null)}>
-                  Annuler
-                </Button>
-              </div>
-            </form>
+      <Modal
+        open={modal !== null}
+        onClose={() => setModal(null)}
+        title={modal === "create" ? "Ajouter une dépense" : "Modifier la dépense"}
+      >
+        <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+          <Input
+            value={form.label}
+            onChange={(e) => setForm({ ...form, label: e.target.value })}
+            maxLength={200}
+            placeholder="Libellé"
+            aria-label="Libellé"
+            variant="field"
+          />
+          <Input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={form.amount}
+            onChange={(e) => setForm({ ...form, amount: e.target.value })}
+            placeholder="Montant (€)"
+            aria-label="Montant"
+            variant="field"
+          />
+          <Input
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+            maxLength={100}
+            placeholder="Catégorie (optionnel)"
+            aria-label="Catégorie"
+            variant="field"
+          />
+          <Input
+            type="date"
+            value={form.date}
+            onChange={(e) => setForm({ ...form, date: e.target.value })}
+            aria-label="Date"
+            variant="field"
+          />
+          <div className="flex gap-2.5">
+            <Button
+              type="submit"
+              disabled={busy === "submit"}
+              size="form" className="flex-1"
+            >
+              {busy === "submit" ? "…" : "Enregistrer"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setModal(null)}>
+              Annuler
+            </Button>
           </div>
-        </div>
-      )}
+        </form>
+      </Modal>
     </div>
   );
-}
+}

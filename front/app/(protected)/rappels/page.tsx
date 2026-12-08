@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Bell, BellRing, ChevronDown, Plus, Repeat, Trash2, TriangleAlert } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useHousehold } from "@/hooks/useHousehold";
 import { useRole } from "@/hooks/useRole";
@@ -15,8 +16,18 @@ import { listMembers } from "@/lib/api/households.api";
 import type { Reminder, ReminderRecurrence } from "@/types/reminder-types";
 import type { HouseholdMember } from "@/types/household-types";
 import { ApiError, frenchError } from "@/lib/errors";
-
-const ACCENT = "#c1622a";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { INLINE_FIELD } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Switch } from "@/components/ui/Switch";
+import { Avatar } from "@/components/ui/avatar/Avatar";
+import { AvatarGroup } from "@/components/ui/avatar/AvatarGroup";
+import { CheckboxMenu } from "@/components/ui/filters/CheckboxMenu";
+import { ViewSwitch } from "@/components/ui/filters/ViewSwitch";
+import { Loader } from "@/components/ui/loading/Loader";
+import { ConfirmDialog } from "@/components/ui/modal/ConfirmDialog";
+import { Modal } from "@/components/ui/modal/Modal";
 
 const RECURRENCES: { value: ReminderRecurrence; label: string }[] = [
   { value: "none", label: "Une fois" },
@@ -54,6 +65,8 @@ function noticeLabel(minutes: number) {
 const ALL = "__all__";
 const SEVERAL = "__several__";
 
+type TypeFilter = "all" | "once" | "rec";
+
 const pad = (n: number) => String(n).padStart(2, "0");
 const dateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const timeInput = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -90,25 +103,12 @@ type Form = {
   customUnit: Unit;
 };
 
-function RepeatIcon() {
-  return (
-    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M17 2l4 4-4 4" />
-      <path d="M3 11V9a3 3 0 0 1 3-3h15" />
-      <path d="M7 22l-4-4 4-4" />
-      <path d="M21 13v2a3 3 0 0 1-3 3H3" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-    </svg>
-  );
-}
+const FORM_ID = "reminder-form";
+const CARD = "rounded-[18px] bg-white";
+const LABEL = "text-[13px] font-semibold text-ink-strong";
+const FIELD = `${INLINE_FIELD} h-11 px-3 text-[14px]`;
+const FIELD_ERROR = "text-[12.5px] font-medium text-danger";
+const BADGE = "rounded-md bg-skeleton px-[7px] py-0.5 text-[11.5px] font-bold text-ink-muted";
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -116,18 +116,14 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-[8px] border-[1.5px] px-3 py-[7px] text-[12.5px] font-semibold ${
-        on ? "border-[#c1622a] bg-[#fbeee6] text-[#a4511f]" : "border-[#e6e2da] bg-white text-[#5c5748]"
+      className={`rounded-lg border-[1.5px] px-3 py-[7px] text-[12.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+        on ? "border-brand bg-brand-pale text-brand-dark" : "border-line bg-white text-ink-muted hover:border-ink-faint"
       }`}
     >
       {children}
     </button>
   );
 }
-
-const field =
-  "h-11 rounded-[10px] border-[1.5px] border-[#e6e2da] bg-[#faf9f6] px-2.5 text-[14px] text-[#25291f] outline-none focus:border-[#c1622a]";
-const label = "text-[13px] font-semibold text-[#25291f]";
 
 export default function RappelsPage() {
   const user = useAuth();
@@ -137,10 +133,11 @@ export default function RappelsPage() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const [typeFilter, setTypeFilter] = useState<"all" | "once" | "rec">("all");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [memberFilter, setMemberFilter] = useState<string[]>([]);
   const [memberMenu, setMemberMenu] = useState(false);
   const [showSent, setShowSent] = useState(false);
@@ -158,10 +155,11 @@ export default function RappelsPage() {
         listMembers(household.id),
       ]);
       setReminders(allReminders);
-      setMembers(allMembers.filter((m) => m.status === "active"));
-      setError(null);
-    } catch (err) {
-      setError(frenchError(err));
+      // Un invité ne peut pas recevoir de rappel.
+      setMembers(allMembers.filter((m) => m.status === "active" && m.role !== "guest"));
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -226,14 +224,25 @@ export default function RappelsPage() {
   const pausedCount = pending.length - activeCount;
   const subtitle = `${activeCount} rappel${activeCount > 1 ? "s" : ""} actif${activeCount > 1 ? "s" : ""} · ${pausedCount} en pause`;
 
-  const typeTabs = [
-    { key: "all" as const, label: "Tous" },
-    { key: "once" as const, label: "Ponctuels" },
-    { key: "rec" as const, label: "Récurrents" },
-  ].map((t) => ({ ...t, count: pending.filter((r) => byMember(r) && byType(r, t.key)).length }));
+  const typeTabs = (
+    [
+      { value: "all", label: "Tous" },
+      { value: "once", label: "Ponctuels" },
+      { value: "rec", label: "Récurrents" },
+    ] as { value: TypeFilter; label: string }[]
+  ).map((t) => ({
+    value: t.value,
+    label: `${t.label} · ${pending.filter((r) => byMember(r) && byType(r, t.value)).length}`,
+  }));
 
+  const avatarMembers = useMemo(() => members.map((m) => ({ id: m.userId, firstName: m.firstName })), [members]);
+  const selectedMembers = avatarMembers.filter((m) => memberFilter.includes(m.id));
   const memberLabel =
-    memberFilter.length === 0 ? "Tout le foyer" : memberFilter.map(firstName).join(", ");
+    selectedMembers.length === 0
+      ? "Tout le foyer"
+      : selectedMembers.length === 1
+        ? selectedMembers[0].firstName
+        : `${selectedMembers.length} membres`;
 
   // --- Formulaire ---
 
@@ -285,6 +294,7 @@ export default function RappelsPage() {
   const editing = modal !== null && modal !== "create" ? modal : null;
 
   function closeModal() {
+    if (busy === "submit" || busy === "delete") return;
     setModal(null);
     setConfirming(false);
   }
@@ -346,7 +356,7 @@ export default function RappelsPage() {
         if (Object.keys(changes).length > 0) await updateReminder(household.id, editing.id, changes);
       }
       await load();
-      closeModal();
+      setModal(null);
     } catch (err) {
       setFormError(reminderError(err));
     } finally {
@@ -360,7 +370,8 @@ export default function RappelsPage() {
     try {
       await deleteReminder(household.id, editing.id);
       await load();
-      closeModal();
+      setModal(null);
+      setConfirming(false);
     } catch (err) {
       setFormError(frenchError(err));
       setConfirming(false);
@@ -382,6 +393,11 @@ export default function RappelsPage() {
     }
   }
 
+  function retry() {
+    setLoading(true);
+    void load();
+  }
+
   // --- Affichage ---
 
   function renderRow(r: Reminder, index: number) {
@@ -391,41 +407,33 @@ export default function RappelsPage() {
     const done = r.isCompleted;
     const content = (
       <>
-        <span className="flex w-[58px] shrink-0 flex-col items-center rounded-[12px] bg-[#fbeee6] py-1.5">
-          <span className="font-display text-[15px] font-extrabold tabular-nums text-[#a4511f]">{time}</span>
+        <span className="flex w-[58px] shrink-0 flex-col items-center rounded-xl bg-brand-pale py-1.5">
+          <span className="font-display text-[15px] font-extrabold tabular-nums text-brand-dark">{time}</span>
           {done && (
-            <span className="text-[10.5px] font-semibold text-[#8a8577]">
+            <span className="text-[10.5px] font-semibold text-ink-faint">
               {at.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
             </span>
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
-          <span className="truncate text-[15px] font-semibold text-[#25291f]">{r.title}</span>
-          <span className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#6b6459]">
+          <span className="truncate text-[15px] font-semibold text-ink-strong">{r.title}</span>
+          <span className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-soft">
             <span className="flex items-center gap-[5px]">
-              <RepeatIcon />
+              <Repeat size={13} aria-hidden />
               {recurrenceLabel(r.recurrence)}
             </span>
-            <span className="text-[#c9c4ba]" aria-hidden="true">·</span>
+            <span className="text-ink-ghost" aria-hidden="true">·</span>
             <span className="flex items-center gap-[5px]">
-              <BellIcon />
+              <Bell size={13} aria-hidden />
               {noticeLabel(r.notifyBeforeMinutes)}
             </span>
-            <span className="text-[#c9c4ba] sm:hidden" aria-hidden="true">·</span>
+            <span className="text-ink-ghost sm:hidden" aria-hidden="true">·</span>
             <span className="sm:hidden">pour {forLabel(r)}</span>
-            {r.isPaused && !done && (
-              <span className="rounded-[6px] bg-[#f1eee8] px-[7px] py-0.5 text-[11.5px] font-bold text-[#5c5748]">
-                En pause
-              </span>
-            )}
-            {done && (
-              <span className="rounded-[6px] bg-[#f1eee8] px-[7px] py-0.5 text-[11.5px] font-bold text-[#5c5748]">
-                Passé
-              </span>
-            )}
+            {r.isPaused && !done && <span className={BADGE}>En pause</span>}
+            {done && <span className={BADGE}>Passé</span>}
           </span>
         </span>
-        <span className="hidden w-[150px] shrink-0 truncate text-right text-[13px] font-semibold text-[#25291f] sm:block">
+        <span className="hidden w-[150px] shrink-0 truncate text-right text-[13px] font-semibold text-ink-strong sm:block">
           {forLabel(r)}
         </span>
       </>
@@ -434,7 +442,7 @@ export default function RappelsPage() {
     return (
       <li
         key={r.id}
-        className={`flex items-center gap-4 py-3.5 ${index > 0 ? "border-t border-[#ece8e0]" : ""} ${
+        className={`flex items-center gap-4 py-3.5 ${index > 0 ? "border-t border-line-soft" : ""} ${
           r.isPaused || done ? "opacity-55" : ""
         }`}
       >
@@ -442,7 +450,7 @@ export default function RappelsPage() {
           <button
             type="button"
             onClick={() => openEdit(r)}
-            className="flex min-w-0 flex-1 items-center gap-4 text-left"
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             aria-label={`Modifier le rappel « ${r.title} »`}
           >
             {content}
@@ -451,258 +459,165 @@ export default function RappelsPage() {
           <div className="flex min-w-0 flex-1 items-center gap-4">{content}</div>
         )}
         {manageable && !done && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={!r.isPaused}
-            aria-label={r.isPaused ? `Réactiver « ${r.title} »` : `Mettre en pause « ${r.title} »`}
-            disabled={busy === r.id}
-            onClick={() => togglePause(r)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
-          >
-            <span
-              className="relative block h-6 w-10 rounded-full transition-colors"
-              style={{ background: r.isPaused ? "#d8d3c8" : ACCENT }}
-            >
-              <span
-                className="absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow transition-[left]"
-                style={{ left: r.isPaused ? 3 : 19 }}
-              />
-            </span>
-          </button>
+          <span className="flex size-11 shrink-0 items-center justify-center">
+            <Switch
+              checked={!r.isPaused}
+              onChange={() => togglePause(r)}
+              disabled={busy === r.id}
+              aria-label={r.isPaused ? `Réactiver « ${r.title} »` : `Mettre en pause « ${r.title} »`}
+            />
+          </span>
         )}
       </li>
     );
   }
 
-  if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-[#8a8577]">Chargement…</p>;
-  }
+  if (loading) return <Loader />;
+
+  const footer = (
+    <>
+      {editing && (
+        <Button variant="danger-ghost" fullWidth={false} onClick={() => setConfirming(true)} disabled={busy === "submit"}>
+          Supprimer
+        </Button>
+      )}
+      <span className="flex-1" />
+      <Button variant="secondary" size="form" fullWidth={false} onClick={closeModal} disabled={busy === "submit"}>
+        Annuler
+      </Button>
+      <Button type="submit" form={FORM_ID} size="form" fullWidth={false} loading={busy === "submit"}>
+        {editing ? "Enregistrer" : "Créer le rappel"}
+      </Button>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
-      <main className="mx-auto flex w-full max-w-[960px] flex-col gap-6 px-4 pb-16 pt-7 sm:px-10 sm:pt-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="font-display text-[22px] font-extrabold text-[#25291f] sm:text-[26px]">Rappels</h1>
-            <span className="text-[14px] text-[#6b6459]">{subtitle}</span>
+    <div>
+      <main className="mx-auto flex w-full max-w-[960px] flex-col gap-6 px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">
+        <header className="flex items-start justify-between gap-4 lg:items-end">
+          <div className="flex flex-col gap-0.5 lg:gap-1">
+            <h1 className="font-display text-[22px] font-extrabold text-ink lg:text-[26px]">Rappels</h1>
+            <p className="text-[13px] text-ink-soft lg:text-sm">{subtitle}</p>
           </div>
-          {!isGuest && (
-            <button
-              type="button"
-              onClick={openCreate}
-              className="rounded-[12px] bg-[#c1622a] px-5 py-3 text-[14px] font-bold text-white hover:bg-[#93481a]"
-            >
-              + Nouveau rappel
-            </button>
+          {!isGuest && !loadError && (
+            <Button size="form" fullWidth={false} icon={<Plus size={16} aria-hidden />} onClick={openCreate}>
+              Nouveau rappel
+            </Button>
           )}
-        </div>
+        </header>
 
-        {error && (
-          <p role="alert" className="rounded-[12px] border border-[#f0d9d9] bg-white px-4 py-3 text-[13px] text-[#b23a3a]">
-            {error}
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex gap-1 rounded-[12px] bg-[#efece6] p-1" role="tablist" aria-label="Type de rappel">
-            {typeTabs.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                role="tab"
-                aria-selected={typeFilter === t.key}
-                onClick={() => setTypeFilter(t.key)}
-                className={`flex h-8 items-center gap-1.5 rounded-[9px] px-3.5 text-[13px] font-semibold ${
-                  typeFilter === t.key ? "bg-white text-[#25291f] shadow-sm" : "text-[#6b6459]"
-                }`}
-              >
-                {t.label}
-                <span className="text-[11.5px] font-bold text-[#8a8577]">{t.count}</span>
-              </button>
-            ))}
-          </div>
-          <span className="hidden h-[22px] w-px bg-[#e6e2da] sm:block" aria-hidden="true" />
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMemberMenu((v) => !v)}
-              aria-expanded={memberMenu}
-              className={`flex h-9 items-center gap-2 rounded-full border-[1.5px] bg-white px-3 text-[13px] font-semibold text-[#25291f] ${
-                memberFilter.length ? "border-[#c1622a]" : "border-[#e6e2da]"
-              }`}
-            >
-              <span className="text-[#6b6459]">Pour</span>
-              <span className="max-w-[220px] truncate">{memberLabel}</span>
-              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-            {memberMenu && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Fermer le filtre"
-                  className="fixed inset-0 z-10 cursor-default"
-                  onClick={() => setMemberMenu(false)}
-                />
-                <div className="absolute left-0 top-11 z-20 flex w-[260px] flex-col rounded-[16px] bg-white p-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,.25),0_0_0_1px_#ece8e0]">
-                  <div className="flex items-center justify-between px-2 pb-2 pt-1.5">
-                    <span className="text-[12px] font-bold uppercase tracking-[.04em] text-[#6b6459]">Pour</span>
-                    <button
-                      type="button"
-                      onClick={() => setMemberFilter([])}
-                      className="text-[12.5px] font-bold text-[#a4511f]"
-                    >
-                      Tout le foyer
-                    </button>
-                  </div>
-                  {members.map((m) => {
-                    const on = memberFilter.includes(m.userId);
-                    const count = pending.filter((r) => r.recipientIds.includes(m.userId)).length;
-                    return (
-                      <label
-                        key={m.userId}
-                        className="flex h-10 cursor-pointer items-center gap-2.5 rounded-[10px] px-2 text-[14px] text-[#25291f] hover:bg-[#faf9f6]"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() =>
-                            setMemberFilter((f) => (on ? f.filter((x) => x !== m.userId) : [...f, m.userId]))
-                          }
-                          className="h-[18px] w-[18px] accent-[#c1622a]"
-                        />
-                        <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#f1eee8] font-display text-[11px] font-extrabold text-[#5c5748]">
-                          {m.firstName.charAt(0).toUpperCase()}
-                        </span>
-                        <span className="flex-1 font-semibold">{m.userId === user.id ? `${m.firstName} (vous)` : m.firstName}</span>
-                        <span className="text-[12px] text-[#6b6459]">
-                          {count ? `${count} rappel${count > 1 ? "s" : ""}` : ""}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {pending.length === 0 && sent.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-[20px] bg-white px-5 py-12 text-center">
-            <span className="font-display text-[16px] font-extrabold text-[#25291f]">Aucun rappel pour le moment</span>
-            <span className="max-w-[340px] text-[13.5px] text-[#6b6459]">
-              Loyer, poubelles, rendez-vous : créez un rappel et choisissez qui prévenir.
-            </span>
-            {!isGuest && (
-              <button
-                type="button"
-                onClick={openCreate}
-                className="mt-2 rounded-[12px] bg-[#c1622a] px-5 py-3 text-[14px] font-bold text-white hover:bg-[#93481a]"
-              >
-                Créer un rappel
-              </button>
-            )}
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-[20px] bg-white px-5 py-12 text-center">
-            <span className="font-display text-[16px] font-extrabold text-[#25291f]">Aucun rappel pour ce filtre</span>
-            <span className="text-[13.5px] text-[#6b6459]">Essayez un autre type ou d&apos;autres membres.</span>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-5">
-            {groups.map((rows) => (
-              <section key={rows[0].id} className="flex flex-col gap-2">
-                <h2 className="pl-1 text-[12.5px] font-bold uppercase tracking-[.04em] text-[#6b6459]">
-                  {dayTitle(new Date(rows[0].remindAt))}
-                </h2>
-                <ul className="flex flex-col rounded-[18px] bg-white px-4 py-1 sm:px-5">{rows.map(renderRow)}</ul>
-              </section>
-            ))}
-          </div>
-        )}
-
-        {sent.length > 0 && (
-          <section className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => setShowSent((v) => !v)}
-              aria-expanded={showSent}
-              className="self-start pl-1 text-[12.5px] font-bold uppercase tracking-[.04em] text-[#6b6459]"
-            >
-              Passés · {sent.length} {showSent ? "▴" : "▾"}
-            </button>
-            {showSent && (
-              <ul className="flex flex-col rounded-[18px] bg-white px-4 py-1 sm:px-5">{sent.map(renderRow)}</ul>
-            )}
-          </section>
-        )}
-      </main>
-
-      {modal && form && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
-          <button
-            type="button"
-            aria-label="Fermer"
-            className="absolute inset-0 cursor-default bg-[rgba(32,36,27,.4)]"
-            onClick={closeModal}
+        {loadError ? (
+          <EmptyState
+            tone="danger"
+            icon={<TriangleAlert aria-hidden />}
+            title="Impossible de charger les rappels"
+            message="Vérifiez votre connexion puis réessayez."
+            action={<Button variant="secondary" onClick={retry}>Réessayer</Button>}
+            className={CARD}
           />
-          {confirming && editing ? (
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="reminder-delete-title"
-              className="relative flex w-full max-w-[400px] flex-col items-center gap-3 rounded-[24px] bg-white p-7 text-center shadow-xl"
-            >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fbe9e9] text-[#b23a3a]" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-                </svg>
-              </span>
-              <h2 id="reminder-delete-title" className="font-display text-[18px] font-extrabold text-[#25291f]">
-                Tu veux vraiment supprimer ?
-              </h2>
-              <p className="text-[13.5px] text-[#6b6459]">
-                « {editing.title} » ne sera plus envoyé. Cette action est irréversible.
+        ) : (
+          <>
+            {error && (
+              <p role="alert" className="rounded-xl border border-danger-line bg-white px-4 py-3 text-[13px] text-danger">
+                {error}
               </p>
-              <div className="mt-2 flex w-full gap-2.5">
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <ViewSwitch label="Type de rappel" options={typeTabs} value={typeFilter} onChange={setTypeFilter} />
+              <span className="hidden h-5.5 w-px bg-line sm:block" aria-hidden="true" />
+              <div className="relative shrink-0">
                 <button
                   type="button"
-                  onClick={() => setConfirming(false)}
-                  className="flex-1 rounded-[12px] border-[1.5px] border-[#e6e2da] bg-white py-3 text-[14px] font-bold text-[#25291f]"
+                  onClick={() => setMemberMenu(true)}
+                  aria-haspopup="dialog"
+                  aria-label={`Filtrer par destinataire : ${memberLabel}`}
+                  className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-white pl-1.5 pr-3 lg:h-9 lg:gap-2.5 ${
+                    memberFilter.length ? "border-brand" : "border-line"
+                  }`}
                 >
-                  Annuler
+                  <AvatarGroup
+                    members={selectedMembers.length ? selectedMembers : avatarMembers}
+                    max={3}
+                    size={26}
+                    currentUserId={user.id}
+                  />
+                  <span className="text-[13px] font-semibold text-ink-strong">{memberLabel}</span>
+                  <ChevronDown size={14} strokeWidth={2.5} className="text-ink-faint" aria-hidden />
                 </button>
-                <button
-                  type="button"
-                  disabled={busy === "delete"}
-                  onClick={handleDelete}
-                  className="flex-1 rounded-[12px] bg-[#b23a3a] py-3 text-[14px] font-bold text-white disabled:opacity-50"
-                >
-                  {busy === "delete" ? "…" : "Supprimer"}
-                </button>
+                <CheckboxMenu
+                  open={memberMenu}
+                  onClose={() => setMemberMenu(false)}
+                  title="Rappels pour"
+                  options={members.map((m) => ({
+                    value: m.userId,
+                    label: m.userId === user.id ? `${m.firstName} (moi)` : m.firstName,
+                    count: pending.filter((r) => r.recipientIds.includes(m.userId)).length,
+                    leading: <Avatar firstName={m.firstName} size={28} isMe={m.userId === user.id} />,
+                  }))}
+                  selected={memberFilter}
+                  onApply={setMemberFilter}
+                />
               </div>
             </div>
-          ) : (
-            <form
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="reminder-modal-title"
-              onSubmit={handleSubmit}
-              className="relative flex max-h-[92vh] w-full max-w-[480px] flex-col gap-[18px] overflow-y-auto rounded-[24px] bg-white p-6 shadow-xl sm:p-8"
-            >
-              <div className="flex items-center justify-between">
-                <h2 id="reminder-modal-title" className="font-display text-[19px] font-extrabold text-[#25291f]">
-                  {editing ? "Modifier le rappel" : "Nouveau rappel"}
-                </h2>
-                <button type="button" onClick={closeModal} aria-label="Fermer" className="text-[20px] text-[#6b6459]">
-                  ×
-                </button>
-              </div>
 
+            {pending.length === 0 && sent.length === 0 ? (
+              <EmptyState
+                icon={<BellRing aria-hidden />}
+                title="Aucun rappel pour le moment"
+                message="Loyer, poubelles, rendez-vous : créez un rappel et choisissez qui prévenir."
+                role={household.role}
+                action={<Button icon={<Plus size={16} aria-hidden />} onClick={openCreate}>Créer un rappel</Button>}
+                className={CARD}
+              />
+            ) : visible.length === 0 ? (
+              <EmptyState
+                tone="neutral"
+                title="Aucun rappel pour ce filtre"
+                message="Essayez un autre type ou d’autres membres."
+                className={CARD}
+              />
+            ) : (
+              <div className="flex flex-col gap-5">
+                {groups.map((rows) => (
+                  <section key={rows[0].id} className="flex flex-col gap-2">
+                    <h2 className="pl-1 text-[12.5px] font-bold uppercase tracking-[.04em] text-ink-soft">
+                      {dayTitle(new Date(rows[0].remindAt))}
+                    </h2>
+                    <ul className={`flex flex-col px-4 py-1 sm:px-5 ${CARD}`}>{rows.map(renderRow)}</ul>
+                  </section>
+                ))}
+              </div>
+            )}
+
+            {sent.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSent((v) => !v)}
+                  aria-expanded={showSent}
+                  className="flex cursor-pointer items-center gap-1 self-start pl-1 text-[12.5px] font-bold uppercase tracking-[.04em] text-ink-soft hover:text-ink"
+                >
+                  Passés · {sent.length}
+                  <ChevronDown size={14} strokeWidth={2.5} className={showSent ? "rotate-180" : ""} aria-hidden />
+                </button>
+                {showSent && <ul className={`flex flex-col px-4 py-1 sm:px-5 ${CARD}`}>{sent.map(renderRow)}</ul>}
+              </section>
+            )}
+          </>
+        )}
+
+        {form && (
+          <Modal
+            open={modal !== null && !confirming}
+            onClose={closeModal}
+            title={editing ? "Modifier le rappel" : "Nouveau rappel"}
+            size="lg"
+            footer={footer}
+          >
+            <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-[18px]">
               <div className="flex flex-col gap-2">
-                <label htmlFor="reminder-title" className={label}>Rappel</label>
+                <label htmlFor="reminder-title" className={LABEL}>Rappel</label>
                 <input
                   id="reminder-title"
                   value={form.title}
@@ -714,21 +629,20 @@ export default function RappelsPage() {
                   placeholder="Ex. Payer la cantine"
                   aria-invalid={!!fieldErrors.title}
                   aria-describedby={fieldErrors.title ? "reminder-title-error" : undefined}
-                  className={`${field} px-3.5 text-[14.5px] ${fieldErrors.title ? "border-[#b23a3a]" : ""}`}
+                  className={`${FIELD} ${fieldErrors.title ? "border-danger!" : ""}`}
                 />
                 {fieldErrors.title && (
-                  <p id="reminder-title-error" className="text-[12.5px] font-semibold text-[#b23a3a]">{fieldErrors.title}</p>
+                  <p id="reminder-title-error" className={FIELD_ERROR}>{fieldErrors.title}</p>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1.3fr_1fr_.8fr]">
                 <div className="col-span-2 flex flex-col gap-2 sm:col-span-1">
-                  <label htmlFor="reminder-for" className={label}>Pour</label>
-                  <select
+                  <label htmlFor="reminder-for" className={LABEL}>Pour</label>
+                  <Select
                     id="reminder-for"
                     value={form.forWho}
                     onChange={(e) => setForm({ ...form, forWho: e.target.value })}
-                    className={field}
                   >
                     {members.length > 1 && <option value={ALL}>Tout le foyer</option>}
                     {form.forWho === SEVERAL && editing && (
@@ -736,42 +650,44 @@ export default function RappelsPage() {
                     )}
                     {members.map((m) => (
                       <option key={m.userId} value={m.userId}>
-                        {m.userId === user.id ? `${m.firstName} (vous)` : m.firstName}
+                        {m.userId === user.id ? `${m.firstName} (moi)` : m.firstName}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="reminder-date" className={label}>Date</label>
+                  <label htmlFor="reminder-date" className={LABEL}>Date</label>
                   <input
                     id="reminder-date"
                     type="date"
                     value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
                     aria-invalid={!!fieldErrors.when}
-                    className={`${field} ${fieldErrors.when ? "border-[#b23a3a]" : ""}`}
+                    aria-describedby={fieldErrors.when ? "reminder-when-error" : undefined}
+                    className={`${FIELD} ${fieldErrors.when ? "border-danger!" : ""}`}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="reminder-time" className={label}>Heure</label>
+                  <label htmlFor="reminder-time" className={LABEL}>Heure</label>
                   <input
                     id="reminder-time"
                     type="time"
                     value={form.time}
                     onChange={(e) => setForm({ ...form, time: e.target.value })}
                     aria-invalid={!!fieldErrors.when}
-                    className={`${field} ${fieldErrors.when ? "border-[#b23a3a]" : ""}`}
+                    aria-describedby={fieldErrors.when ? "reminder-when-error" : undefined}
+                    className={`${FIELD} ${fieldErrors.when ? "border-danger!" : ""}`}
                   />
                 </div>
                 {fieldErrors.when && (
-                  <p role="alert" className="col-span-2 -mt-1 text-[12.5px] font-semibold text-[#b23a3a] sm:col-span-3">
+                  <p id="reminder-when-error" role="alert" className={`col-span-2 -mt-1 sm:col-span-3 ${FIELD_ERROR}`}>
                     {fieldErrors.when}
                   </p>
                 )}
               </div>
 
               <fieldset className="flex flex-col gap-2">
-                <legend className={`${label} mb-2`}>Répétition</legend>
+                <legend className={`${LABEL} mb-2`}>Répétition</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {RECURRENCES.map((r) => (
                     <Chip key={r.value} on={form.recurrence === r.value} onClick={() => setForm({ ...form, recurrence: r.value })}>
@@ -782,7 +698,7 @@ export default function RappelsPage() {
               </fieldset>
 
               <fieldset className="flex flex-col gap-2">
-                <legend className={`${label} mb-2`}>Prévenir</legend>
+                <legend className={`${LABEL} mb-2`}>Prévenir</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {NOTICES.map((n) => (
                     <Chip key={n.key} on={form.notice === n.key} onClick={() => setForm({ ...form, notice: n.key })}>
@@ -794,66 +710,52 @@ export default function RappelsPage() {
                   </Chip>
                 </div>
                 {form.notice === "custom" && (
-                  <div className="flex items-center gap-2 rounded-[10px] bg-[#fbeee6] px-3 py-2.5">
+                  <div className="flex items-center gap-2 rounded-[10px] bg-brand-pale px-3 py-2.5">
                     <input
                       value={form.customN}
                       onChange={(e) => setForm({ ...form, customN: e.target.value.replace(/[^0-9]/g, "") })}
                       inputMode="numeric"
                       aria-label="Valeur"
-                      className="h-[38px] w-16 rounded-[8px] border-[1.5px] border-[#ecd3c3] bg-white px-2.5 text-center text-[14px]"
+                      className="h-[38px] w-16 rounded-lg border-[1.5px] border-brand-soft bg-white px-2.5 text-center text-[14px] text-ink outline-none focus:border-brand"
                     />
-                    <select
+                    <Select
                       value={form.customUnit}
                       onChange={(e) => setForm({ ...form, customUnit: e.target.value as Unit })}
                       aria-label="Unité"
-                      className="h-[38px] rounded-[8px] border-[1.5px] border-[#ecd3c3] bg-white px-2.5 text-[14px] text-[#25291f]"
+                      className="h-[38px] border-brand-soft! bg-white! py-0"
                     >
                       {UNITS.map((u) => (
                         <option key={u.value} value={u.value}>{u.many}</option>
                       ))}
-                    </select>
-                    <span className="text-[13.5px] font-semibold text-[#a4511f]">avant</span>
+                    </Select>
+                    <span className="text-[13.5px] font-semibold text-brand-dark">avant</span>
                   </div>
                 )}
                 {fieldErrors.notice && (
-                  <p role="alert" className="text-[12.5px] font-semibold text-[#b23a3a]">{fieldErrors.notice}</p>
+                  <p role="alert" className={FIELD_ERROR}>{fieldErrors.notice}</p>
                 )}
               </fieldset>
 
               {formError && (
-                <p role="alert" className="text-[13px] text-[#b23a3a]">{formError}</p>
+                <p role="alert" className="text-[13px] text-danger">{formError}</p>
               )}
-
-              <div className="sticky -bottom-6 -mx-6 -mb-6 mt-1 flex items-center gap-2.5 border-t border-[#ece8e0] bg-white px-6 py-4 sm:-bottom-8 sm:-mx-8 sm:-mb-8 sm:px-8">
-                {editing && (
-                  <button
-                    type="button"
-                    onClick={() => setConfirming(true)}
-                    className="px-1 py-3 text-[14px] font-bold text-[#b23a3a]"
-                  >
-                    Supprimer
-                  </button>
-                )}
-                <span className="flex-1" />
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="rounded-[12px] border-[1.5px] border-[#e6e2da] bg-white px-[18px] py-3 text-[14px] font-bold text-[#25291f]"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  disabled={busy === "submit"}
-                  className="rounded-[12px] bg-[#c1622a] px-5 py-3 text-[14px] font-bold text-white hover:bg-[#93481a] disabled:opacity-50"
-                >
-                  {busy === "submit" ? "…" : editing ? "Enregistrer" : "Créer le rappel"}
-                </button>
-              </div>
             </form>
-          )}
-        </div>
-      )}
+          </Modal>
+        )}
+
+        <ConfirmDialog
+          open={confirming && editing !== null}
+          title="Supprimer ce rappel ?"
+          message={editing ? `« ${editing.title} » ne sera plus envoyé. Cette action est irréversible.` : ""}
+          confirmLabel="Supprimer"
+          loadingLabel="Suppression…"
+          danger
+          loading={busy === "delete"}
+          icon={<Trash2 size={22} aria-hidden />}
+          onConfirm={handleDelete}
+          onCancel={() => setConfirming(false)}
+        />
+      </main>
     </div>
   );
 }

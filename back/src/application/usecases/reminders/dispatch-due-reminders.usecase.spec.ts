@@ -128,6 +128,25 @@ describe('DispatchDueRemindersUseCase', () => {
     expect((await reminders.findById('nobody'))?.isCompleted).toBe(true);
   });
 
+  it('skips recipients who became guests', async () => {
+    await members.save(
+      new HouseholdMember({
+        id: 'm-bob',
+        userId: 'bob',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+    await reminders.save(
+      reminder('both', '2026-12-08T19:00:00Z', 'none', ['alice', 'bob']),
+    );
+
+    await useCase.execute();
+
+    expect(sent[0].recipientIds).toEqual(['alice']);
+  });
+
   it('keeps going when one notification fails, without retrying it', async () => {
     (notifier.notify as jest.Mock)
       .mockRejectedValueOnce(new Error('push down'))

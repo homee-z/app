@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { HouseholdsModule } from '../households/households.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { ChoreOrmEntity } from '../../../repositories/postgres/chore.orm-entity';
 import { ChorePostgresRepository } from '../../../repositories/postgres/chore.postgres.repository';
 import { ReminderOrmEntity } from '../../../repositories/postgres/reminder.orm-entity';
@@ -30,6 +31,7 @@ import { DeleteChoreUseCase } from '../../../../application/usecases/chores/dele
 import { UpdateChoreStatusUseCase } from '../../../../application/usecases/chores/update-chore-status.usecase';
 import { ListChoresUseCase } from '../../../../application/usecases/chores/list-chores.usecase';
 import { WatchChoresUseCase } from '../../../../application/usecases/chores/watch-chores.usecase';
+import { NotifyUserUsecase } from '../../../../application/usecases/notifications/notify-user.usecase';
 import { ChoresController } from './chores.controller';
 
 type Chores = ChoreRepositoryInterface;
@@ -43,11 +45,14 @@ const CHORE_DEPS = [
   ChoreReminders,
 ];
 
+const CHORE_DEPS_WITH_NOTIFY = [...CHORE_DEPS, NotifyUserUsecase];
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([ChoreOrmEntity, ReminderOrmEntity]),
     AuthModule,
     HouseholdsModule,
+    NotificationsModule,
   ],
   controllers: [ChoresController],
   providers: [
@@ -68,8 +73,9 @@ const CHORE_DEPS = [
         members: Members,
         events: Events,
         reminders: ChoreReminders,
-      ) => new CreateChoreUseCase(repo, members, events, reminders),
-      inject: CHORE_DEPS,
+        notifyUser: NotifyUserUsecase,
+      ) => new CreateChoreUseCase(repo, members, events, reminders, notifyUser),
+      inject: CHORE_DEPS_WITH_NOTIFY,
     },
     {
       provide: UpdateChoreUseCase,
@@ -78,8 +84,9 @@ const CHORE_DEPS = [
         members: Members,
         events: Events,
         reminders: ChoreReminders,
-      ) => new UpdateChoreUseCase(repo, members, events, reminders),
-      inject: CHORE_DEPS,
+        notifyUser: NotifyUserUsecase,
+      ) => new UpdateChoreUseCase(repo, members, events, reminders, notifyUser),
+      inject: CHORE_DEPS_WITH_NOTIFY,
     },
     {
       provide: DeleteChoreUseCase,
@@ -114,5 +121,6 @@ const CHORE_DEPS = [
       inject: [HOUSEHOLD_MEMBER_REPOSITORY, CHORE_EVENTS],
     },
   ],
+  exports: [CHORE_REPOSITORY],
 })
 export class ChoresModule {}

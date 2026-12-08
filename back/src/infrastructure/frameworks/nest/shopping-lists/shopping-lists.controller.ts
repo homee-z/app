@@ -15,6 +15,7 @@ import { CreateShoppingListUseCase } from '../../../../application/usecases/shop
 import { UpdateShoppingListUseCase } from '../../../../application/usecases/shopping-lists/update-shopping-list.usecase';
 import { DeleteShoppingListUseCase } from '../../../../application/usecases/shopping-lists/delete-shopping-list.usecase';
 import { LinkShoppingListToChoreUseCase } from '../../../../application/usecases/shopping-lists/link-shopping-list-to-chore.usecase';
+import { UnlinkShoppingListFromChoreUseCase } from '../../../../application/usecases/shopping-lists/unlink-shopping-list-from-chore.usecase';
 import { GetShoppingListUseCase } from '../../../../application/usecases/shopping-lists/get-shopping-list.usecase';
 import { ListShoppingListsUseCase } from '../../../../application/usecases/shopping-lists/list-shopping-lists.usecase';
 import { CreateShoppingListDto } from './dto/create-shopping-list.dto';
@@ -35,6 +36,7 @@ export class ShoppingListsController {
     private readonly updateShoppingList: UpdateShoppingListUseCase,
     private readonly deleteShoppingList: DeleteShoppingListUseCase,
     private readonly linkShoppingListToChore: LinkShoppingListToChoreUseCase,
+    private readonly unlinkShoppingListFromChore: UnlinkShoppingListFromChoreUseCase,
     private readonly getShoppingList: GetShoppingListUseCase,
     private readonly listShoppingLists: ListShoppingListsUseCase,
   ) {}
@@ -96,6 +98,19 @@ export class ShoppingListsController {
       householdId,
       id,
       choreId: dto.choreId,
+    });
+  }
+
+  @Delete(':id/chore')
+  unlinkFromChore(
+    @CurrentUser() user: AuthUser,
+    @Param('householdId', uuid) householdId: string,
+    @Param('id', uuid) id: string,
+  ) {
+    return this.unlinkShoppingListFromChore.execute({
+      userId: user.sub,
+      householdId,
+      id,
     });
   }
 

@@ -12,6 +12,7 @@ import {
   ChoreEventListener,
   ChoreEventsInterface,
 } from '../../services/chore-events.interface';
+import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 import { ChoreReminders } from './chore-reminders';
 import { CreateChoreUseCase } from './create-chore.usecase';
 import { DeleteChoreUseCase } from './delete-chore.usecase';
@@ -57,6 +58,7 @@ describe('Chores use cases', () => {
   let events: RecordingChoreEvents;
   let reminderRepo: ReminderInMemoryRepository;
   let reminders: ChoreReminders;
+  let notifyUser: { execute: jest.Mock };
   let create: CreateChoreUseCase;
   let update: UpdateChoreUseCase;
   let updateStatus: UpdateChoreStatusUseCase;
@@ -69,8 +71,21 @@ describe('Chores use cases', () => {
     events = new RecordingChoreEvents();
     reminderRepo = new ReminderInMemoryRepository();
     reminders = new ChoreReminders(reminderRepo, () => NOW);
-    create = new CreateChoreUseCase(chores, members, events, reminders);
-    update = new UpdateChoreUseCase(chores, members, events, reminders);
+    notifyUser = { execute: jest.fn().mockResolvedValue(undefined) };
+    create = new CreateChoreUseCase(
+      chores,
+      members,
+      events,
+      reminders,
+      notifyUser as unknown as NotifyUserUsecase,
+    );
+    update = new UpdateChoreUseCase(
+      chores,
+      members,
+      events,
+      reminders,
+      notifyUser as unknown as NotifyUserUsecase,
+    );
     updateStatus = new UpdateChoreStatusUseCase(
       chores,
       members,
@@ -140,6 +155,34 @@ describe('Chores use cases', () => {
         InvalidChoreException,
       );
       expect(events.published).toHaveLength(0);
+    });
+
+    it('notifies the assignee when the chore is not self-assigned', async () => {
+      await createAs('alice', 'bob');
+
+      expect(notifyUser.execute).toHaveBeenCalledTimes(1);
+      expect(notifyUser.execute).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'bob',
+          payload: expect.objectContaining({
+            body: expect.stringContaining('Faire la vaisselle'),
+          }),
+        }),
+      );
+    });
+
+    it('does not notify when self-assigning', async () => {
+      await createAs('alice', 'alice');
+
+      expect(notifyUser.execute).not.toHaveBeenCalled();
+    });
+
+    it('still creates the chore when notifying the assignee fails', async () => {
+      notifyUser.execute.mockRejectedValueOnce(new Error('push failed'));
+
+      const result = await createAs('alice', 'bob');
+
+      expect(result.assignedToId).toBe('bob');
     });
   });
 
@@ -242,6 +285,66 @@ describe('Chores use cases', () => {
           name: 'Vaisselle',
         }),
       ).rejects.toThrow(NotFoundError);
+    });
+
+    it('notifies the new assignee on reassignment', async () => {
+      const created = await createAs('alice', 'bob');
+      notifyUser.execute.mockClear();
+
+      await update.execute({
+        userId: 'bob',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        assignedToId: 'alice',
+      });
+
+      expect(notifyUser.execute).toHaveBeenCalledTimes(1);
+      expect(notifyUser.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'alice' }),
+      );
+    });
+
+    it('does not notify when the assignee does not change', async () => {
+      const created = await createAs('alice', 'bob');
+      notifyUser.execute.mockClear();
+
+      await update.execute({
+        userId: 'bob',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        name: 'Vaisselle',
+      });
+
+      expect(notifyUser.execute).not.toHaveBeenCalled();
+    });
+
+    it('does not notify when the acting user reassigns the chore to themselves', async () => {
+      const created = await createAs('alice', 'alice');
+      notifyUser.execute.mockClear();
+
+      await update.execute({
+        userId: 'bob',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        assignedToId: 'bob',
+      });
+
+      expect(notifyUser.execute).not.toHaveBeenCalled();
+    });
+
+    it('still updates the chore when notifying the new assignee fails', async () => {
+      const created = await createAs('alice', 'bob');
+      notifyUser.execute.mockClear();
+      notifyUser.execute.mockRejectedValueOnce(new Error('push failed'));
+
+      const result = await update.execute({
+        userId: 'bob',
+        householdId: HOUSEHOLD,
+        choreId: created.id,
+        assignedToId: 'alice',
+      });
+
+      expect(result.assignedToId).toBe('alice');
     });
   });
 
@@ -457,7 +560,13 @@ describe('Chores use cases', () => {
         reminderRepo,
         () => new Date('2026-12-11T00:00:00Z'),
       );
-      const lateUpdate = new UpdateChoreUseCase(chores, members, events, late);
+      const lateUpdate = new UpdateChoreUseCase(
+        chores,
+        members,
+        events,
+        late,
+        notifyUser as unknown as NotifyUserUsecase,
+      );
 
       const result = await lateUpdate.execute({
         userId: 'alice',
@@ -555,6 +664,7 @@ describe('Chores use cases', () => {
         members,
         stream,
         reminders,
+        notifyUser as unknown as NotifyUserUsecase,
       );
       const onEvent = jest.fn();
 

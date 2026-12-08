@@ -27,6 +27,7 @@ type AvatarProps = {
     variant?: "member" | "unassigned" | "household" | "pending" | "overflow";
     stacked?: boolean;
     count?: undefined | number;
+    src?: string | null;
 };
 
 export function Avatar({
@@ -35,7 +36,8 @@ export function Avatar({
     isMe = false,
     variant = "member",
     stacked = false,
-    count
+    count,
+    src,
 }: AvatarProps) {
     const initial = firstName ? firstName.charAt(0).toUpperCase() : "?";
 
@@ -56,6 +58,17 @@ export function Avatar({
     }[variant];
 
     const content = variant === "unassigned" ? <User className={ICON[size]} /> : variant === "household" ? <Users className={ICON[size]} /> : variant === "overflow" ? `+${count}` : initial;
+
+    if (variant === "member" && src) {
+        return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+                src={src}
+                alt={label}
+                className={`shrink-0 rounded-full object-cover ${SIZE[size]} ${stacked ? "ring-2 ring-white" : ""}`}
+            />
+        );
+    }
 
     return (
         <span

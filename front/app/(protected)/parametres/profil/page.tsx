@@ -95,6 +95,7 @@ export default function ProfilPage() {
     setAvatarBusy(true);
     try {
       setProfile(await uploadAvatar(file));
+      router.refresh(); // met à jour la photo dans la barre de navigation
     } catch (err) {
       if (err instanceof UnauthorizedError) return handleError(err);
       setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
@@ -108,6 +109,7 @@ export default function ProfilPage() {
     setAvatarBusy(true);
     try {
       setProfile(await deleteAvatar());
+      router.refresh();
     } catch (err) {
       if (err instanceof UnauthorizedError) return handleError(err);
       setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
@@ -222,7 +224,7 @@ export default function ProfilPage() {
   if (loading) return <p className="p-8 text-ink-faint">Chargement…</p>;
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div>
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 sm:gap-7 sm:px-6 sm:pb-20 sm:pt-12">
         <header>
           <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">

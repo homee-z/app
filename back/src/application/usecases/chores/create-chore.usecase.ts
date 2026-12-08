@@ -11,6 +11,7 @@ import {
   ChoreEventsInterface,
 } from '../../services/chore-events.interface';
 import { requireActiveMember } from '../households/household-access';
+import { NotifyUserUsecase } from '../notifications/notify-user.usecase';
 import {
   ChoreReminderInput,
   ChoreReminders,
@@ -36,6 +37,7 @@ export class CreateChoreUseCase {
     private readonly householdMemberRepository: HouseholdMemberRepositoryInterface,
     private readonly choreEvents: ChoreEventsInterface,
     private readonly choreReminders: ChoreReminders,
+    private readonly notifyUser?: NotifyUserUsecase,
   ) {}
 
   public async execute(
@@ -85,6 +87,23 @@ export class CreateChoreUseCase {
       householdId: chore.householdId,
       chore: result,
     });
+
+    if (this.notifyUser && chore.assignedToId !== command.userId) {
+      try {
+        await this.notifyUser.execute({
+          userId: chore.assignedToId,
+          payload: {
+            title: 'Nouvelle corvée',
+            body: `La corvée "${chore.name}" t'a été assignée.`,
+          },
+        });
+      } catch (error) {
+        console.warn(
+          `Failed to notify assignee for chore ${chore.id}:`,
+          error instanceof Error ? error.message : error,
+        );
+      }
+    }
 
     return result;
   }

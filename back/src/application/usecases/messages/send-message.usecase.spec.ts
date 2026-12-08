@@ -2,6 +2,7 @@ import { SendMessageUseCase } from './send-message.usecase';
 import { MessageRepositoryInterface } from '../../repositories/message.repository.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 
 describe('SendMessageUseCase', () => {
@@ -62,6 +63,27 @@ describe('SendMessageUseCase', () => {
         content: 'Bonjour tout le monde !',
       }),
     ).rejects.toThrow(NotFoundError);
+    expect(messageRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        content: 'Bonjour',
+      }),
+    ).rejects.toThrow(ForbiddenError);
     expect(messageRepository.save).not.toHaveBeenCalled();
   });
 });

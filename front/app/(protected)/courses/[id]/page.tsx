@@ -18,12 +18,15 @@ import { frenchError } from "@/lib/errors";
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { GuestBanner } from "@/components/ui/GuestMode";
 
 
 export default function ShoppingListDetailPage() {
   const params = useParams<{ id: string }>();
   const listId = params.id;
   const household = useHousehold();
+  // Un invité voit la liste mais ne peut rien modifier.
+  const isGuest = household.role === "guest";
 
   const [list, setList] = useState<ShoppingList | null>(null);
   const [items, setItems] = useState<ShoppingItem[]>([]);
@@ -59,14 +62,19 @@ export default function ShoppingListDetailPage() {
     })();
   }, [load]);
 
-  async function run(key: string, action: () => Promise<unknown>) {
+  // Renvoie true si l'action a réussi, false si elle a échoué. Les appelants
+  // n'effacent la saisie / ne ferment le formulaire d'édition que sur succès,
+  // pour ne jamais perdre ce que l'utilisateur a tapé en cas d'erreur.
+  async function run(key: string, action: () => Promise<unknown>): Promise<boolean> {
     setBusy(key);
     setError(null);
     try {
       const result = await action();
       if (result !== null) await load();
+      return true;
     } catch (err) {
       setError(frenchError(err));
+      return false;
     } finally {
       setBusy(null);
       setConfirmDelete(null);
@@ -77,21 +85,25 @@ export default function ShoppingListDetailPage() {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
-    await run("add", () => addShoppingItem(household.id, listId, trimmed, quantity.trim() || null));
-    setName("");
-    setQuantity("");
+    const success = await run("add", () => addShoppingItem(household.id, listId, trimmed, quantity.trim() || null));
+    if (success) {
+      setName("");
+      setQuantity("");
+    }
   }
 
   async function handleEdit(id: string) {
     const trimmed = editName.trim();
     if (!trimmed) return;
-    await run(id, () =>
+    const success = await run(id, () =>
       updateShoppingItem(household.id, listId, id, {
         name: trimmed,
         quantity: editQuantity.trim() || null,
       }),
     );
-    setEditingId(null);
+    if (success) {
+      setEditingId(null);
+    }
   }
 
   if (loading) {
@@ -100,7 +112,7 @@ export default function ShoppingListDetailPage() {
 
   if (!list) {
     return (
-      <div className="min-h-screen bg-surface px-5 py-12">
+      <div className="px-5 py-12">
         <p className="text-[14px] text-danger">{error ?? "Liste introuvable."}</p>
         <Link href="/courses" className="mt-3 inline-block text-[13.5px] font-bold text-brand">
           ← Retour aux listes
@@ -110,8 +122,9 @@ export default function ShoppingListDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div>
       <main className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
+        {isGuest && <GuestBanner />}
         <div className="flex flex-col gap-1">
           <Link href="/courses" className="text-[13px] font-semibold text-ink-faint">
             ← Listes de courses
@@ -127,33 +140,35 @@ export default function ShoppingListDetailPage() {
           </p>
         )}
 
-        <Card className="flex flex-col gap-3">
-          <form className="flex flex-col gap-3 lg:flex-row" onSubmit={handleAdd}>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={100}
-              placeholder="Nom de l'item"
-              aria-label="Nom de l'item"
-              variant="field" className="flex-1 lg:text-[14.5px]"
-            />
-            <Input
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              maxLength={50}
-              placeholder="Quantité (optionnel)"
-              aria-label="Quantité"
-              variant="field" className="lg:w-[180px] lg:text-[14.5px]"
-            />
-            <Button
-              type="submit"
-              disabled={busy === "add" || name.trim().length === 0}
-              size="form"
-            >
-              {busy === "add" ? "…" : "Ajouter un item"}
-            </Button>
-          </form>
-        </Card>
+        {!isGuest && (
+          <Card className="flex flex-col gap-3">
+            <form className="flex flex-col gap-3 lg:flex-row" onSubmit={handleAdd}>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={100}
+                placeholder="Nom de l'item"
+                aria-label="Nom de l'item"
+                variant="field" className="flex-1 lg:text-[14.5px]"
+              />
+              <Input
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                maxLength={50}
+                placeholder="Quantité (optionnel)"
+                aria-label="Quantité"
+                variant="field" className="lg:w-[180px] lg:text-[14.5px]"
+              />
+              <Button
+                type="submit"
+                disabled={busy === "add" || name.trim().length === 0}
+                size="form"
+              >
+                {busy === "add" ? "…" : "Ajouter un item"}
+              </Button>
+            </form>
+          </Card>
+        )}
 
         {items.length === 0 ? (
           <Card className="flex flex-col items-center gap-3 py-10 text-center">
@@ -208,7 +223,7 @@ export default function ShoppingListDetailPage() {
                     <input
                       type="checkbox"
                       checked={item.isChecked}
-                      disabled={busy === item.id}
+                      disabled={isGuest || busy === item.id}
                       onChange={() =>
                         run(item.id, async () => {
                           const updated = await toggleShoppingItemChecked(
@@ -229,7 +244,7 @@ export default function ShoppingListDetailPage() {
                         })
                       }
                       aria-label={`Cocher ${item.name}`}
-                      className="size-5 shrink-0 accent-brand"
+                      className="size-5 shrink-0 accent-brand disabled:cursor-not-allowed"
                     />
                     <div className="min-w-0 flex-1">
                       <p
@@ -241,34 +256,36 @@ export default function ShoppingListDetailPage() {
                         <p className="text-[12px] text-ink-faint">{item.quantity}</p>
                       )}
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Button
-                        onClick={() => {
-                          setEditingId(item.id);
-                          setEditName(item.name);
-                          setEditQuantity(item.quantity ?? "");
-                        }}
-                        variant="link" size="text" className="text-[12.5px]"
-                      >
-                        Modifier
-                      </Button>
-                      {confirmDelete === item.id ? (
+                    {!isGuest && (
+                      <div className="flex items-center gap-3">
                         <Button
-                          disabled={busy === item.id}
-                          onClick={() => run(item.id, () => deleteShoppingItem(household.id, listId, item.id))}
-                          variant="link-danger" size="text" className="text-[12.5px]"
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setEditName(item.name);
+                            setEditQuantity(item.quantity ?? "");
+                          }}
+                          variant="link" size="text" className="text-[12.5px]"
                         >
-                          Confirmer
+                          Modifier
                         </Button>
-                      ) : (
-                        <Button
-                          onClick={() => setConfirmDelete(item.id)}
-                          variant="link-danger" size="text" className="text-[12.5px]"
-                        >
-                          Supprimer
-                        </Button>
-                      )}
-                    </div>
+                        {confirmDelete === item.id ? (
+                          <Button
+                            disabled={busy === item.id}
+                            onClick={() => run(item.id, () => deleteShoppingItem(household.id, listId, item.id))}
+                            variant="link-danger" size="text" className="text-[12.5px]"
+                          >
+                            Confirmer
+                          </Button>
+                        ) : (
+                          <Button
+                            onClick={() => setConfirmDelete(item.id)}
+                            variant="link-danger" size="text" className="text-[12.5px]"
+                          >
+                            Supprimer
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </>
                 )}
               </li>
@@ -278,4 +295,4 @@ export default function ShoppingListDetailPage() {
       </main>
     </div>
   );
-}
+}

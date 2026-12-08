@@ -1,5 +1,6 @@
 import { MessageRepositoryInterface } from '../../repositories/message.repository.interface';
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { requireActiveMember } from '../households/household-access';
 
 export interface GetMessageHistoryCommand {
@@ -28,11 +29,15 @@ export class GetMessageHistoryUseCase {
   public async execute(
     command: GetMessageHistoryCommand,
   ): Promise<MessageSummary[]> {
-    await requireActiveMember(
+    const membership = await requireActiveMember(
       this.householdMemberRepository,
       command.householdId,
       command.userId,
     );
+    // Le chat est privé : les invités n'y ont pas accès.
+    if (membership.role === 'guest') {
+      throw new ForbiddenError('Un invité n’a pas accès au chat');
+    }
 
     const messages = await this.messageRepository.findAllByHousehold(
       command.householdId,

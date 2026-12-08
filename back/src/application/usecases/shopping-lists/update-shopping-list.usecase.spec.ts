@@ -3,6 +3,7 @@ import { ShoppingListRepositoryInterface } from '../../repositories/shopping-lis
 import { HouseholdMemberRepositoryInterface } from '../../repositories/household-member.repository.interface';
 import { ShoppingListEntity } from '../../../domain/entities/shopping-list.entity';
 import { HouseholdMember } from '../../../domain/entities/household-member.entity';
+import { ForbiddenError } from '../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../domain/errors/not-found.error';
 
 describe('UpdateShoppingListUseCase', () => {
@@ -14,6 +15,7 @@ describe('UpdateShoppingListUseCase', () => {
     shoppingListRepository = {
       findById: jest.fn(),
       findAllByHousehold: jest.fn(),
+      findByChoreId: jest.fn(),
       save: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -93,5 +95,27 @@ describe('UpdateShoppingListUseCase', () => {
         name: 'X',
       }),
     ).rejects.toThrow(NotFoundError);
+  });
+
+  it('throws ForbiddenError when the user is a guest', async () => {
+    (householdMemberRepository.findOne as jest.Mock).mockResolvedValue(
+      new HouseholdMember({
+        id: 'member-1',
+        userId: 'user-1',
+        householdId: 'household-1',
+        role: 'guest',
+        status: 'active',
+      }),
+    );
+
+    await expect(
+      useCase.execute({
+        userId: 'user-1',
+        householdId: 'household-1',
+        id: 'list-1',
+        name: 'X',
+      }),
+    ).rejects.toThrow(ForbiddenError);
+    expect(shoppingListRepository.findById).not.toHaveBeenCalled();
   });
 });

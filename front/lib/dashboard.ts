@@ -79,7 +79,52 @@ export const toMembers = (members: HouseholdMember[]): Member[] =>
         .filter((member) => member.status === "active")
         .map((member) => ({ id: member.userId, firstName: member.firstName, role: member.role }));
 
-export function toAgendaItems(chores: Chore[], events: CalendarEvent[], reminders: Reminder[]): AgendaItem[] {
+const MAX_OCCURRENCES = 400;
+
+// Même calcul que le back (en UTC) : le 31 janvier devient le 28 février, le 29 février le 28 l'année suivante.
+export function nextReminderDate(date: Date, recurrence: Reminder["recurrence"]): Date | null {
+    if (recurrence === "none") return null;
+    const next = new Date(date);
+    if (recurrence === "daily" || recurrence === "weekly") {
+        next.setUTCDate(next.getUTCDate() + (recurrence === "daily" ? 1 : 7));
+        return next;
+    }
+    const day = next.getUTCDate();
+    next.setUTCDate(1);
+    next.setUTCMonth(next.getUTCMonth() + (recurrence === "monthly" ? 1 : 12));
+    const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+    next.setUTCDate(Math.min(day, lastDay));
+    return next;
+}
+
+// La prochaine échéance, puis les suivantes d'un rappel répété jusqu'à `until`.
+export function reminderOccurrences(reminder: Reminder, until?: Date): Date[] {
+    const first = parseISO(reminder.remindAt);
+    const dates = [first];
+    if (!until || reminder.isCompleted) return dates;
+    let next = nextReminderDate(first, reminder.recurrence);
+    while (next && next <= until && dates.length < MAX_OCCURRENCES) {
+        dates.push(next);
+        next = nextReminderDate(next, reminder.recurrence);
+    }
+    return dates;
+}
+
+// Dernier jour affiché par le calendrier (au moins la fin d'aujourd'hui), pour y répéter les rappels.
+export function agendaHorizon(view: CalendarView, anchor: Date, today: Date = new Date()): Date {
+    const lastShown = view === "month" ? monthDays(anchor).at(-1)! : view === "week" ? endOfWeek(anchor, WEEK) : anchor;
+    const end = endOfDay(lastShown);
+    const endOfToday = endOfDay(today);
+    return end > endOfToday ? end : endOfToday;
+}
+
+// Avec `until`, un rappel répété apparaît à chacune de ses dates jusqu'à `until` ; sans, une seule fois.
+export function toAgendaItems(
+    chores: Chore[],
+    events: CalendarEvent[],
+    reminders: Reminder[],
+    until?: Date,
+): AgendaItem[] {
     const fromChores = chores.map((chore): AgendaItem => {
         const day = parseISO(chore.dueDate);
         return {
@@ -109,20 +154,21 @@ export function toAgendaItems(chores: Chore[], events: CalendarEvent[], reminder
 
     const fromReminders = reminders
         .filter((reminder) => !reminder.isPaused)
-        .map((reminder): AgendaItem => {
-            const at = parseISO(reminder.remindAt);
-            return {
-                key: `reminder:${reminder.id}`,
-                kind: "reminder",
-                id: reminder.id,
-                title: reminder.title,
-                start: at,
-                end: at,
-                timed: true,
-                memberIds: reminder.recipientIds,
-                done: reminder.isCompleted,
-            };
-        });
+        .flatMap((reminder) =>
+            reminderOccurrences(reminder, until).map(
+                (at, index): AgendaItem => ({
+                    key: index === 0 ? `reminder:${reminder.id}` : `reminder:${reminder.id}:${at.getTime()}`,
+                    kind: "reminder",
+                    id: reminder.id,
+                    title: reminder.title,
+                    start: at,
+                    end: at,
+                    timed: true,
+                    memberIds: reminder.recipientIds,
+                    done: reminder.isCompleted,
+                }),
+            ),
+        );
 
     return [...fromChores, ...fromEvents, ...fromReminders];
 }

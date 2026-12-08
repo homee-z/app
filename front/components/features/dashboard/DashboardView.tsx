@@ -22,6 +22,7 @@ import { listMembers } from "@/lib/api/households.api";
 import { createReminder, listReminders, updateReminder } from "@/lib/api/reminders.api";
 import { applyChoreChange, tagOptions } from "@/lib/chores";
 import {
+    agendaHorizon,
     applyEventChange,
     dayTitle,
     filterAgenda,
@@ -95,7 +96,8 @@ export function DashboardView({ initial }: DashboardViewProps) {
             const [choreList, eventList, reminderList, memberList] = await Promise.all([
                 listChores(household.id),
                 listEvents(household.id),
-                listReminders(household.id),
+                // Les rappels sont privés : un invité n'y a pas accès.
+                isGuest ? Promise.resolve([]) : listReminders(household.id),
                 listMembers(household.id),
             ]);
             setChores(choreList);
@@ -108,7 +110,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
         } finally {
             setLoading(false);
         }
-    }, [household.id]);
+    }, [household.id, isGuest]);
 
     useEffect(() => {
         if (initial === null) {
@@ -139,8 +141,15 @@ export function DashboardView({ initial }: DashboardViewProps) {
     );
 
     const members = useMemo(() => toMembers(rawMembers), [rawMembers]);
+    // allItems : chaque rappel une fois (compteurs, panneau « Aujourd'hui ») ;
+    // calendarItems : les rappels répétés apparaissent à chacune de leurs dates dans la période affichée.
     const allItems = useMemo(() => toAgendaItems(chores, events, reminders), [chores, events, reminders]);
-    const items = useMemo(() => filterAgenda(allItems, filters), [allItems, filters]);
+    const horizon = useMemo(() => agendaHorizon(view, anchor, today), [view, anchor, today]);
+    const calendarItems = useMemo(
+        () => toAgendaItems(chores, events, reminders, horizon),
+        [chores, events, reminders, horizon],
+    );
+    const items = useMemo(() => filterAgenda(calendarItems, filters), [calendarItems, filters]);
     const upcoming = useMemo(() => upcomingReminders(reminders, today), [reminders, today]);
     const choreTags = useMemo(() => tagOptions(chores), [chores]);
 
@@ -176,7 +185,11 @@ export function DashboardView({ initial }: DashboardViewProps) {
     const canToggle = (item: AgendaItem) => {
         if (isGuest) return false;
         if (item.kind === "chore") return canChangeStatusOf(chores.find((chore) => chore.id === item.id) ?? null);
-        return item.kind === "reminder";
+        if (item.kind !== "reminder") return false;
+        // Terminer un rappel répété arrêterait toute la série : on ne coche que les rappels ponctuels,
+        // et seulement si on peut les modifier (auteur ou admin, comme côté back).
+        const reminder = reminders.find((r) => r.id === item.id);
+        return !!reminder && reminder.recurrence === "none" && (reminder.createdById === user.id || isAdmin);
     };
 
     const toggleItem = async (item: AgendaItem) => {
@@ -288,8 +301,8 @@ export function DashboardView({ initial }: DashboardViewProps) {
                         {mounted &&
                             `${longDate(today)} · ${
                                 tasks === 0
-                                    ? "rien de prévu pour toi aujourd'hui"
-                                    : `${tasks} tâche${tasks > 1 ? "s" : ""} pour toi aujourd'hui`
+                                    ? "rien de prévu pour vous aujourd'hui"
+                                    : `${tasks} tâche${tasks > 1 ? "s" : ""} pour vous aujourd'hui`
                             }`}
                     </p>
                 </div>
@@ -312,7 +325,7 @@ export function DashboardView({ initial }: DashboardViewProps) {
                     tone="danger"
                     icon={<TriangleAlert aria-hidden />}
                     title="Impossible de charger le tableau de bord"
-                    message="Vérifie ta connexion puis réessaie."
+                    message="Vérifiez votre connexion puis réessayez."
                     action={
                         <Button variant="secondary" onClick={() => load()}>
                             Réessayer
@@ -368,13 +381,15 @@ export function DashboardView({ initial }: DashboardViewProps) {
                             onToggle={toggleItem}
                             onOpen={openItem}
                         />
-                        <UpcomingReminders
-                            reminders={upcoming}
-                            day={anchor}
-                            canCreate={!isGuest}
-                            memberNames={memberNames}
-                            onCreate={createQuickReminder}
-                        />
+                        {!isGuest && (
+                            <UpcomingReminders
+                                reminders={upcoming}
+                                day={anchor}
+                                canCreate
+                                memberNames={memberNames}
+                                onCreate={createQuickReminder}
+                            />
+                        )}
                     </aside>
                 </div>
             )}

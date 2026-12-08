@@ -10,12 +10,16 @@ import { MessageRateLimiter } from './message-rate-limiter';
 
 const HOUSEHOLD = '6f1c2a4e-8b3d-4c5e-9f7a-1b2c3d4e5f60';
 
-const member = (userId: string, status: 'active' | 'pending' = 'active') =>
+const member = (
+  userId: string,
+  status: 'active' | 'pending' = 'active',
+  role: 'member' | 'guest' = 'member',
+) =>
   new HouseholdMember({
     id: `m-${userId}`,
     userId,
     householdId: HOUSEHOLD,
-    role: 'member',
+    role,
     status,
   });
 
@@ -171,6 +175,44 @@ describe('MessagesGateway', () => {
       expect(expelled.leave).toHaveBeenCalledWith(`household:${HOUSEHOLD}`);
       expect(revoked.emit).not.toHaveBeenCalled();
       expect(revoked.disconnect).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('guests', () => {
+    beforeEach(async () => {
+      sessions['s-gina'] = { userId: 'gina', isRevoked: false };
+      await members.save(member('gina', 'active', 'guest'));
+    });
+
+    it('refuses a guest in the chat room', async () => {
+      const gina = fakeClient({ userId: 'gina', sessionId: 's-gina' });
+
+      await gateway.handleJoinHousehold(gina as never, {
+        householdId: HOUSEHOLD,
+      });
+
+      expect(gina.join).not.toHaveBeenCalled();
+      expect(gina.emit).toHaveBeenCalledWith('error', {
+        message: 'Un invité n’a pas accès au chat',
+      });
+    });
+
+    it('does not deliver messages to a guest still in the room', async () => {
+      const alice = fakeClient({ userId: 'alice', sessionId: 's-alice' });
+      const gina = fakeClient({ userId: 'gina', sessionId: 's-gina' });
+      roomSockets = [alice, gina];
+
+      await gateway.handleSendMessage(alice as never, {
+        householdId: HOUSEHOLD,
+        content: 'Salut',
+      });
+
+      expect(alice.emit).toHaveBeenCalledWith('newMessage', {
+        id: 'msg-1',
+        content: 'Salut',
+      });
+      expect(gina.emit).not.toHaveBeenCalled();
+      expect(gina.leave).toHaveBeenCalledWith(`household:${HOUSEHOLD}`);
     });
   });
 });
