@@ -24,6 +24,7 @@ const PRIMARY: NavItem[] = [
 const MORE: NavItem[] = [
     { href: "/budget", label: "Budget" },
     { href: "/rappels", label: "Rappels" },
+    { href: "/chat", label: "Chat" },
 ];
 
 const ITEM = "rounded-lg px-3.5 py-2 text-[13.5px] font-semibold";
