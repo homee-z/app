@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface FeatureGalleryItem {
   id: string;
@@ -112,19 +112,69 @@ function FeatureIcon({ id }: { id: string }) {
 
 export default function FeaturesGallery() {
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % FEATURES.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [isPaused]);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
+
+  const handleCardSelect = (index: number) => {
+    setActiveIndex(index);
+    setIsPaused(true);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setIsPaused(false);
+    }, 8000);
+  };
 
   return (
-    <div className="mt-10 flex flex-col gap-3.5 lg:h-[420px] lg:flex-row">
+    <div
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="mt-10 flex flex-col gap-3.5 lg:h-[420px] lg:flex-row"
+    >
       {FEATURES.map((feature, index) => {
         const isActive = index === activeIndex;
 
         return (
-          <Link
+          <div
             key={feature.id}
-            href={`#${feature.id}`}
+            role="button"
+            tabIndex={0}
+            aria-expanded={isActive}
+            onClick={() => handleCardSelect(index)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleCardSelect(index);
+              }
+            }}
             onMouseEnter={() => setActiveIndex(index)}
-            onFocus={() => setActiveIndex(index)}
-            className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-brand-soft/40 p-4 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark motion-safe:transition-[flex-grow,min-height,box-shadow] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            onFocus={() => {
+              setActiveIndex(index);
+              setIsPaused(true);
+            }}
+            onBlur={() => setIsPaused(false)}
+            className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl bg-brand-soft/40 p-4 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark motion-safe:transition-[flex-grow,min-height,box-shadow] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isActive
                 ? "min-h-[280px] p-5 shadow-md lg:min-h-0 lg:flex-[2.6] lg:p-6"
                 : "min-h-[120px] opacity-90 hover:opacity-100 lg:min-h-0 lg:flex-1"
@@ -181,13 +231,17 @@ export default function FeaturesGallery() {
                   <p className="max-w-[36ch] text-sm leading-relaxed text-white/90">
                     {feature.description}
                   </p>
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-brand-soft">
+                  <Link
+                    href={`#${feature.id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-1 inline-flex w-fit items-center gap-1 rounded-md text-xs font-bold text-brand-soft underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
                     Découvrir en détail →
-                  </span>
+                  </Link>
                 </>
               )}
             </div>
-          </Link>
+          </div>
         );
       })}
     </div>

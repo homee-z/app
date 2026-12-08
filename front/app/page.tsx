@@ -200,7 +200,7 @@ export default function HomePage() {
                 Tout ce qu&apos;il faut pour souffler un peu.
               </h2>
               <p className="text-base text-muted">
-                Six essentiels du quotidien familial, réunis au même endroit. Survolez une photo ou cliquez pour accéder au détail.
+                Six essentiels du quotidien familial, réunis au même endroit. Parcourez les cartes puis cliquez sur le lien pour accéder au détail.
               </p>
             </div>
             <Link
