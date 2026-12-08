@@ -263,7 +263,7 @@ export default function HomePage() {
               className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/10"
             />
             <div className="relative z-10 flex flex-col gap-2">
-              <h2 className="font-heading text-2xl font-extrabold md:text-[32px]">
+              <h2 className="font-heading text-[26px] font-extrabold md:text-[32px]">
                 Prêts à souffler un peu ?
               </h2>
               <p className="max-w-[460px] text-[15px] text-white/90">
@@ -344,9 +344,11 @@ export default function HomePage() {
               </p>
               <h2
                 id="contact-heading"
-                className="font-heading text-[28px] font-extrabold leading-tight text-ink md:text-[34px]"
+                className="font-heading text-[26px] font-extrabold leading-tight text-ink md:text-[28px] lg:text-[32px]"
               >
-                Une question sur Homee&apos;z ? Écrivez-nous.
+                Une question sur Homee&apos;z&nbsp;?
+                <br />
+                Écrivez-nous.
               </h2>
               <p className="text-[15px] leading-relaxed text-muted">
                 Un doute sur l&apos;organisation de votre foyer, une remarque sur

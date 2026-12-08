@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface FeatureGalleryItem {
   id: string;
@@ -115,6 +115,25 @@ export default function FeaturesGallery() {
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const pauseWithInactivityResume = useCallback(() => {
+    setIsPaused(true);
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setIsPaused(false);
+    }, 4000);
+  }, []);
+
+  const resumeImmediately = useCallback(() => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    setIsPaused(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     if (isPaused) return;
     if (
@@ -131,53 +150,27 @@ export default function FeaturesGallery() {
     return () => clearInterval(interval);
   }, [isPaused]);
 
-  useEffect(() => {
-    return () => {
-      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-    };
-  }, []);
-
-  const handleCardSelect = (index: number) => {
-    setActiveIndex(index);
-    setIsPaused(true);
-    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-    resumeTimerRef.current = setTimeout(() => {
-      setIsPaused(false);
-    }, 8000);
-  };
-
   return (
     <div
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={pauseWithInactivityResume}
+      onMouseMove={pauseWithInactivityResume}
+      onMouseLeave={resumeImmediately}
       className="mt-10 flex flex-col gap-3.5 lg:h-[420px] lg:flex-row"
     >
       {FEATURES.map((feature, index) => {
         const isActive = index === activeIndex;
 
         return (
-          <div
+          <article
             key={feature.id}
-            role="button"
-            tabIndex={0}
-            aria-expanded={isActive}
-            onClick={() => handleCardSelect(index)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                handleCardSelect(index);
-              }
-            }}
-            onMouseEnter={() => setActiveIndex(index)}
-            onFocus={() => {
+            onMouseEnter={() => {
               setActiveIndex(index);
-              setIsPaused(true);
+              pauseWithInactivityResume();
             }}
-            onBlur={() => setIsPaused(false)}
-            className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl bg-brand-soft/40 p-4 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-dark motion-safe:transition-[flex-grow,min-height,box-shadow] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative flex flex-col justify-between overflow-hidden rounded-3xl bg-brand-soft/40 p-4 text-left shadow-xs motion-safe:transition-[flex-grow,height,padding,opacity,box-shadow] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] lg:p-5 ${
               isActive
-                ? "min-h-[280px] p-5 shadow-md lg:min-h-0 lg:flex-[2.6] lg:p-6"
-                : "min-h-[120px] opacity-90 hover:opacity-100 lg:min-h-0 lg:flex-1"
+                ? "h-[280px] p-5 shadow-md lg:h-auto lg:flex-[2.6] lg:p-6"
+                : "h-[112px] opacity-90 lg:h-auto lg:flex-1"
             }`}
           >
             <Image
@@ -189,17 +182,17 @@ export default function FeaturesGallery() {
                   ? "(max-width: 1024px) 100vw, 480px"
                   : "(max-width: 1024px) 100vw, 180px"
               }
-              className={`object-cover motion-safe:transition-transform motion-safe:duration-500 ${
-                isActive ? "scale-100" : "motion-safe:group-hover:scale-105"
+              className={`object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isActive ? "scale-100" : "scale-105"
               }`}
             />
 
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
                 isActive
-                  ? "bg-gradient-to-t from-ink/85 via-ink/25 to-black/10"
-                  : "bg-gradient-to-t from-ink/80 via-ink/35 to-black/20"
+                  ? "bg-gradient-to-t from-ink/85 via-ink/25 to-black/10 opacity-100"
+                  : "bg-gradient-to-t from-ink/80 via-ink/35 to-black/20 opacity-95"
               }`}
             />
 
@@ -211,37 +204,53 @@ export default function FeaturesGallery() {
                 <FeatureIcon id={feature.id} />
               </span>
 
-              {isActive && (
-                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-dark shadow-xs">
-                  {feature.shortLabel}
-                </span>
-              )}
+              <span
+                aria-hidden={!isActive}
+                className={`rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-dark shadow-xs motion-safe:transition-all motion-safe:duration-500 ${
+                  isActive
+                    ? "translate-y-0 opacity-100"
+                    : "pointer-events-none -translate-y-1 opacity-0"
+                }`}
+              >
+                {feature.shortLabel}
+              </span>
             </div>
 
-            <div className="relative z-10 flex flex-col gap-1.5">
+            <div className="relative z-10 flex flex-col">
               <span
-                className={`font-heading font-extrabold leading-snug text-white ${
+                className={`font-heading font-extrabold leading-snug text-white motion-safe:transition-all motion-safe:duration-500 ${
                   isActive ? "text-lg lg:text-xl" : "text-sm leading-tight"
                 }`}
               >
                 {feature.title}
               </span>
-              {isActive && (
-                <>
+              <div
+                aria-hidden={!isActive}
+                className={`grid motion-safe:transition-[grid-template-rows,opacity,margin] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? "mt-1.5 grid-rows-[1fr] opacity-100"
+                    : "pointer-events-none mt-0 grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="flex flex-col gap-1.5 overflow-hidden">
                   <p className="max-w-[36ch] text-sm leading-relaxed text-white/90">
                     {feature.description}
                   </p>
                   <Link
                     href={`#${feature.id}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-1 inline-flex w-fit items-center gap-1 rounded-md text-xs font-bold text-brand-soft underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    tabIndex={isActive ? 0 : -1}
+                    onMouseEnter={() => setIsPaused(true)}
+                    onMouseLeave={() => setIsPaused(false)}
+                    onFocus={() => setIsPaused(true)}
+                    onBlur={() => setIsPaused(false)}
+                    className="mt-1 inline-flex w-fit items-center gap-1 rounded-md text-xs font-bold text-brand-soft underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     Découvrir en détail →
                   </Link>
-                </>
-              )}
+                </div>
+              </div>
             </div>
-          </div>
+          </article>
         );
       })}
     </div>

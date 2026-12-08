@@ -120,7 +120,7 @@ export default function PwaInstallSection() {
           </span>
           <h2
             id="installer-app-heading"
-            className="font-heading text-[28px] font-extrabold leading-tight text-ink md:text-[36px]"
+            className="font-heading text-[26px] font-extrabold leading-tight text-ink md:whitespace-nowrap md:text-[28px] lg:text-[32px]"
           >
             Emportez Homee&apos;z partout avec vous.
           </h2>
