@@ -18,6 +18,8 @@ export interface VerifyMagicLinkResult {
   firstName: string;
   lastName: string;
   role: string;
+  requiresTwoFactor: boolean;
+  isPasswordExpired: boolean;
 }
 
 export class VerifyMagicLinkUseCase {
@@ -57,6 +59,8 @@ export class VerifyMagicLinkUseCase {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role,
+      requiresTwoFactor: user.twoFactorEnabled,
+      isPasswordExpired: user.isPasswordExpired(60),
     };
   }
 }

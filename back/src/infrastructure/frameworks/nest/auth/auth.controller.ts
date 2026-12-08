@@ -49,7 +49,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { SetPasswordDto } from './dto/set-password.dto';
 import { UnlinkGoogleDto } from './dto/unlink-google.dto';
 import { AuthGuard } from '../guards/auth.guard';
-import { GoogleAuthGuard } from '../guards/google-auth.guard';
+import { GoogleAuthGuard, OAUTH_STATE_COOKIE } from '../guards/google-auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { AuthSessionService } from '../services/auth-session.service';
 import {
@@ -166,6 +166,18 @@ export class AuthController {
         email: payload.email,
         tokenId: payload.jti,
       });
+
+      if (user.requiresTwoFactor) {
+        const tempToken = await this.jwtService.signAsync(
+          { sub: user.userId, email: user.email, type: '2fa_pending' },
+          { expiresIn: '5m' },
+        );
+        return {
+          requiresTwoFactor: true,
+          tempToken,
+          message: 'Code d authentification à deux facteurs requis',
+        };
+      }
 
       const { accessToken, refreshToken } =
         await this.authSessionService.generateTokens(
@@ -364,6 +376,13 @@ export class AuthController {
 
       const user = await this.refreshTokenUseCase.execute({ userId: payload.sub });
 
+      if (user.isPasswordExpired) {
+        this.authSessionService.clearAuthCookies(response);
+        throw new ForbiddenException(
+          'Votre mot de passe a expiré (plus de 60 jours). Veuillez le réinitialiser via "Mot de passe oublié".',
+        );
+      }
+
       const { accessToken, refreshToken } =
         await this.authSessionService.generateTokens(
           {
@@ -383,7 +402,10 @@ export class AuthController {
       );
 
       return { message: 'Session renouvelée avec succès' };
-    } catch {
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        throw error;
+      }
       throw new UnauthorizedException('Session expirée, veuillez vous reconnecter');
     }
   }
@@ -519,7 +541,10 @@ export class AuthController {
       });
 
       return await this.issueMagicLinkSession(user, response, request);
-    } catch {
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        throw error;
+      }
       throw new UnauthorizedException('Lien de connexion invalide ou expiré');
     }
   }
@@ -539,7 +564,10 @@ export class AuthController {
       });
 
       return await this.issueMagicLinkSession(user, response, request);
-    } catch {
+    } catch (error) {
+      if (error instanceof ForbiddenException) {
+        throw error;
+      }
       throw new UnauthorizedException('Code de connexion invalide ou expiré');
     }
   }
@@ -550,10 +578,29 @@ export class AuthController {
       email: string;
       firstName: string;
       role: string;
+      requiresTwoFactor?: boolean;
+      isPasswordExpired?: boolean;
     },
     response: Response,
     request?: Request,
   ) {
+    if (user.requiresTwoFactor) {
+      const tempToken = await this.jwtService.signAsync(
+        { sub: user.userId, email: user.email, type: '2fa_pending' },
+        { expiresIn: '5m' },
+      );
+      return {
+        requiresTwoFactor: true,
+        tempToken,
+        message: 'Code d authentification à deux facteurs requis',
+      };
+    }
+
+    if (user.isPasswordExpired) {
+      throw new ForbiddenException(
+        'Votre mot de passe a expiré (plus de 60 jours). Veuillez le réinitialiser via "Mot de passe oublié".',
+      );
+    }
     const { accessToken, refreshToken } =
       await this.authSessionService.generateTokens(
         {
@@ -858,6 +905,21 @@ export class AuthController {
     @Res() response: Response,
   ) {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const expectedState = request.cookies?.[OAUTH_STATE_COOKIE];
+    const receivedState =
+      typeof request.query?.state === 'string' ? request.query.state : undefined;
+
+    response.clearCookie(OAUTH_STATE_COOKIE, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+    });
+
+    if (!expectedState || !receivedState || expectedState !== receivedState) {
+      return response.redirect(`${frontendUrl}/login?error=oauth_failed`);
+    }
+
     const googleUser = (request as any).user;
     const linkCookie = request.cookies?.['google_link'];
 
