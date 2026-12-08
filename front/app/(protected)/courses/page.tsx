@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from "@/components/ui/loading/ProgressBar";
+import { Modal } from "@/components/ui/modal/Modal";
 import { GuestBanner } from "@/components/ui/GuestMode";
 
 
@@ -144,7 +145,7 @@ export default function CoursesPage() {
   }
 
   return (
-    <div>
+    <div className="min-h-screen bg-surface">
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         {isGuest && <GuestBanner />}
         <div className="flex items-start justify-between gap-4">
@@ -194,47 +195,34 @@ export default function CoursesPage() {
           </button>
         </div>
 
-        {showCreate && !isGuest && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
-            role="dialog"
-            aria-modal="true"
-            onClick={() => setShowCreate(false)}
-          >
-            <div
-              className="w-full max-w-[420px] rounded-[18px] bg-white p-6"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2 className="text-[16px] font-extrabold text-ink">Nouvelle liste</h2>
-              <form className="mt-4 flex flex-col gap-3" onSubmit={handleCreate}>
-                <Input
-                  autoFocus
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={100}
-                  placeholder="Nom de la liste"
-                  aria-label="Nom de la liste"
-                  variant="field"
-                />
-                <div className="flex justify-end gap-3">
-                  <Button
-                    onClick={() => setShowCreate(false)}
-                    variant="link" size="text" className="text-[13px]"
-                  >
-                    Annuler
-                  </Button>
-                  <button
-                    type="submit"
-                    disabled={busy === "create" || name.trim().length === 0}
-                    className="rounded-[10px] bg-brand px-5 py-2.5 text-[13.5px] font-bold text-white disabled:opacity-50"
-                  >
-                    {busy === "create" ? "…" : "Créer"}
-                  </button>
-                </div>
-              </form>
+        <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Nouvelle liste">
+          <form className="flex flex-col gap-3" onSubmit={handleCreate}>
+            <Input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={100}
+              placeholder="Nom de la liste"
+              aria-label="Nom de la liste"
+              variant="field"
+            />
+            <div className="flex justify-end gap-3">
+              <Button
+                onClick={() => setShowCreate(false)}
+                variant="link" size="text" className="text-[13px]"
+              >
+                Annuler
+              </Button>
+              <button
+                type="submit"
+                disabled={busy === "create" || name.trim().length === 0}
+                className="rounded-[10px] bg-brand px-5 py-2.5 text-[13.5px] font-bold text-white disabled:opacity-50"
+              >
+                {busy === "create" ? "…" : "Créer"}
+              </button>
             </div>
-          </div>
-        )}
+          </form>
+        </Modal>
 
         {visibleLists.length === 0 ? (
           <Card className="flex flex-col items-center gap-3 py-10 text-center">

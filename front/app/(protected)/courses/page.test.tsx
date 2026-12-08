@@ -121,6 +121,22 @@ describe("CoursesPage", () => {
     expect(screen.getByLabelText("Renommer la liste")).toHaveValue("Courses du mois");
   });
 
+  it("ferme la modale de création avec la touche Échap", async () => {
+    const user = userEvent.setup();
+    mockedListShoppingLists.mockResolvedValue([]);
+
+    render(<CoursesPage />);
+
+    await screen.findByText("Aucune liste de courses");
+
+    await user.click(screen.getByRole("button", { name: /nouvelle liste/i }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("affiche les listes en lecture seule pour un invité", async () => {
     mockedUseHousehold.mockReturnValue({ ...household, role: "guest" });
     mockedListShoppingLists.mockResolvedValue([

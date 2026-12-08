@@ -97,4 +97,21 @@ describe("BudgetPage", () => {
     await screen.findByText("Budget");
     expect(screen.queryByRole("button", { name: /réessayer/i })).not.toBeInTheDocument();
   });
+
+  it("ferme la modale d'ajout avec la touche Échap", async () => {
+    const user = userEvent.setup();
+    mockedListBudgetEntries.mockResolvedValue([]);
+    mockedListMembers.mockResolvedValue([member]);
+
+    render(<BudgetPage />);
+
+    await screen.findByText("Budget");
+
+    await user.click(screen.getByRole("button", { name: /ajouter une dépense/i }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
