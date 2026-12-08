@@ -30,6 +30,7 @@ services:
       - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN}
       - TWO_FACTOR_ENCRYPTION_KEY=${TWO_FACTOR_ENCRYPTION_KEY}
       - FRONTEND_URL=${FRONTEND_URL:-https://home-ez.app}
+      - PUBLIC_API_URL=${PUBLIC_API_URL:-https://api.home-ez.app}
       - BREVO_API_KEY=${BREVO_API_KEY:-}
       - MAIL_HOST=${MAIL_HOST:-}
       - MAIL_PORT=${MAIL_PORT:-587}
