@@ -13,6 +13,7 @@ export interface CachedEntry<T = unknown> {
 
 export interface QueuedMutation {
   id: string;
+  userId?: string;
   path: string;
   method: OfflineMutationMethod;
   body?: unknown;

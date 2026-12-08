@@ -230,6 +230,7 @@ export default function ShoppingListDetailPage() {
                             household.id,
                             listId,
                             item.id,
+                            !item.isChecked,
                           );
                           if (!updated) {
                             setItems((prev) =>
