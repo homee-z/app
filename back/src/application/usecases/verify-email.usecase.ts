@@ -17,6 +17,7 @@ export interface VerifyEmailResult {
   firstName: string;
   lastName: string;
   role: string;
+  requiresTwoFactor: boolean;
 }
 
 export class VerifyEmailUseCase {
@@ -46,6 +47,7 @@ export class VerifyEmailUseCase {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role,
+      requiresTwoFactor: user.twoFactorEnabled,
     };
   }
 }

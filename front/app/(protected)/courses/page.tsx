@@ -306,6 +306,7 @@ export default function CoursesPage() {
                                   household.id,
                                   list.id,
                                   item.id,
+                                  !item.isChecked,
                                 );
                                 if (!updated) {
                                   setItemsByList((prev) => ({

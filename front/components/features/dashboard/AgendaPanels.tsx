@@ -256,7 +256,7 @@ export function UpcomingReminders({ reminders, day, canCreate, memberNames, onCr
                         type="submit"
                         aria-label="Ajouter le rappel"
                         disabled={saving || !title.trim()}
-                        className="flex w-10.5 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-brand-pale text-brand hover:bg-brand-tint disabled:cursor-not-allowed"
+                        className="flex w-10.5 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-brand-pale text-brand enabled:hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {saving ? <Spinner tone="brand" /> : <Plus size={20} strokeWidth={2.75} aria-hidden />}
                     </button>

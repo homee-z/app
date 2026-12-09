@@ -18,6 +18,60 @@ export interface TokenUserPayload {
   householdId: string | null;
 }
 
+export function resolveCookieDomain(): string | undefined {
+  const explicit = process.env.COOKIE_DOMAIN?.trim();
+  if (explicit) return explicit;
+  if (process.env.NODE_ENV !== 'production') return undefined;
+
+  const frontendUrl = process.env.FRONTEND_URL?.trim();
+  if (!frontendUrl) return undefined;
+
+  try {
+    const hostname = new URL(frontendUrl).hostname.toLowerCase();
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return undefined;
+    }
+    const rootHost = hostname.startsWith('www.') ? hostname.slice(4) : hostname;
+    return `.${rootHost}`;
+  } catch {
+    return undefined;
+  }
+}
+
+export function getAuthCookieBaseOptions() {
+  const isProd = process.env.NODE_ENV === 'production';
+  const domain = resolveCookieDomain();
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax' as const,
+    path: '/',
+    ...(domain ? { domain } : {}),
+  };
+}
+
+const DEFAULT_ACCESS_EXPIRES_IN = '2h';
+const DEFAULT_REFRESH_EXPIRES_IN = '7d';
+const DEFAULT_ACCESS_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+const DEFAULT_REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function parseDurationToMs(value: string | undefined, fallbackMs: number): number {
+  const trimmed = value?.trim();
+  if (!trimmed) return fallbackMs;
+  const match = /^(\d+)(ms|s|m|h|d)?$/i.exec(trimmed);
+  if (!match) return fallbackMs;
+  const amount = Number(match[1]);
+  const unit = (match[2] ?? 's').toLowerCase();
+  const multipliers: Record<string, number> = {
+    ms: 1,
+    s: 1000,
+    m: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+  };
+  return amount * (multipliers[unit] ?? 1000);
+}
+
 @Injectable()
 export class AuthSessionService {
   constructor(
@@ -70,8 +124,10 @@ export class AuthSessionService {
       accessPayload.sessionId = sessionId;
     }
 
+    const accessExpiresIn =
+      process.env.JWT_EXPIRES_IN?.trim() || DEFAULT_ACCESS_EXPIRES_IN;
     const accessToken = await this.jwtService.signAsync(accessPayload, {
-      expiresIn: '15m',
+      expiresIn: accessExpiresIn as never,
     });
 
     const refreshPayload: Record<string, any> = {
@@ -82,46 +138,18 @@ export class AuthSessionService {
       refreshPayload.sessionId = sessionId;
     }
 
+    const refreshExpiresIn =
+      process.env.JWT_REFRESH_EXPIRES_IN?.trim() || DEFAULT_REFRESH_EXPIRES_IN;
     const refreshToken = await this.jwtService.signAsync(refreshPayload, {
       secret: this.getRefreshSecret(),
-      expiresIn: '7d',
+      expiresIn: refreshExpiresIn as never,
     });
 
     return { accessToken, refreshToken, sessionId };
   }
 
   private getBaseCookieOptions() {
-    const isProd = process.env.NODE_ENV === 'production';
-    const domain = this.resolveCookieDomain();
-    return {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax' as const,
-      path: '/',
-      ...(domain ? { domain } : {}),
-    };
-  }
-
-  private resolveCookieDomain(): string | undefined {
-    const explicit = process.env.COOKIE_DOMAIN?.trim();
-    if (explicit) return explicit;
-    if (process.env.NODE_ENV !== 'production') return undefined;
-
-    const frontendUrl = process.env.FRONTEND_URL?.trim();
-    if (!frontendUrl) return undefined;
-
-    try {
-      const hostname = new URL(frontendUrl).hostname.toLowerCase();
-      if (hostname === 'localhost' || hostname === '127.0.0.1') {
-        return undefined;
-      }
-      const rootHost = hostname.startsWith('www.')
-        ? hostname.slice(4)
-        : hostname;
-      return `.${rootHost}`;
-    } catch {
-      return undefined;
-    }
+    return getAuthCookieBaseOptions();
   }
 
   public setTokenCookies(
@@ -130,15 +158,23 @@ export class AuthSessionService {
     refreshToken: string,
   ): void {
     const baseOptions = this.getBaseCookieOptions();
+    const accessMaxAge = parseDurationToMs(
+      process.env.JWT_EXPIRES_IN,
+      DEFAULT_ACCESS_MAX_AGE_MS,
+    );
+    const refreshMaxAge = parseDurationToMs(
+      process.env.JWT_REFRESH_EXPIRES_IN,
+      DEFAULT_REFRESH_MAX_AGE_MS,
+    );
 
     response.cookie('access_token', accessToken, {
       ...baseOptions,
-      maxAge: 15 * 60 * 1000,
+      maxAge: accessMaxAge,
     });
 
     response.cookie('refresh_token', refreshToken, {
       ...baseOptions,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      maxAge: refreshMaxAge,
     });
   }
 

@@ -56,12 +56,14 @@ export class ShoppingItemsController {
     @Param('householdId', uuid) householdId: string,
     @Param('listId', uuid) listId: string,
     @Param('id', uuid) id: string,
+    @Body() body?: { isChecked?: boolean },
   ) {
     return this.toggleShoppingItemChecked.execute({
       userId: user.sub,
       householdId,
       shoppingListId: listId,
       id,
+      ...(typeof body?.isChecked === 'boolean' ? { isChecked: body.isChecked } : {}),
     });
   }
 

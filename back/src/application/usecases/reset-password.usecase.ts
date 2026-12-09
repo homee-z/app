@@ -53,11 +53,15 @@ export class ResetPasswordUseCase {
     await this.userRepository.update(user);
 
     if (this.authMailer) {
-      await this.authMailer.sendPasswordChangedAlert({
-        to: user.email.getValue(),
-        firstName: user.firstName,
-        source: 'reset',
-      });
+      try {
+        await this.authMailer.sendPasswordChangedAlert({
+          to: user.email.getValue(),
+          firstName: user.firstName,
+          source: 'reset',
+        });
+      } catch {
+        // L'échec de l'envoi d'alerte email ne doit pas bloquer la révocation des sessions.
+      }
     }
 
     return { userId: user.id };

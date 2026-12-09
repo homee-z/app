@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { SettingsTabs } from '@/components/navigation/SettingsTabs';
 import { useRouter } from 'next/navigation';
 import {
   deleteAvatar,
@@ -17,7 +17,7 @@ import {
 } from '@/lib/api/users.api';
 import { type NotificationPreferences, type UserProfile } from '@/types/user.types';
 import { HouseholdsCard } from './households-card';
-import { UnauthorizedError } from '@/lib/errors';
+import { ApiError, UnauthorizedError, frenchError } from '@/lib/errors';
 import {
   subscribeDeviceToPush,
   unsubscribeDeviceFromPush,
@@ -28,6 +28,19 @@ import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+const AVATAR_ERRORS = {
+  400: 'La photo doit être au format JPG ou PNG et ne pas dépasser 2 Mo.',
+  413: 'La photo ne doit pas dépasser 2 Mo.',
+};
+
+// Les erreurs levées par lib/pwa/push.ts sont déjà en français (Error simple).
+// Celles de l'API ou du navigateur (DOMException…) sont traduites ou remplacées.
+function prefsErrorMessage(err: unknown): string {
+  if (err instanceof ApiError || err instanceof TypeError) return frenchError(err);
+  if (err instanceof Error && err.name === 'Error' && err.message) return err.message;
+  return "Impossible d'enregistrer ce réglage. Réessayez.";
+}
 
 const NOTIFICATION_OPTIONS: { key: keyof NotificationPreferences; label: string }[] = [
   { key: 'weeklySummary', label: 'Résumé hebdomadaire' },
@@ -68,7 +81,13 @@ export default function ProfilPage() {
       router.push('/login');
       return;
     }
-    setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+    setError(
+      frenchError(err, {
+        400: 'Vérifiez vos informations : adresse email valide, 100 caractères maximum par champ.',
+        403: 'Mot de passe actuel requis ou incorrect pour modifier l’adresse email.',
+        409: 'Cette adresse email est déjà utilisée.',
+      }),
+    );
   };
 
   useEffect(() => {
@@ -98,7 +117,7 @@ export default function ProfilPage() {
       router.refresh(); // met à jour la photo dans la barre de navigation
     } catch (err) {
       if (err instanceof UnauthorizedError) return handleError(err);
-      setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setAvatarError(frenchError(err, AVATAR_ERRORS));
     } finally {
       setAvatarBusy(false);
     }
@@ -112,7 +131,7 @@ export default function ProfilPage() {
       router.refresh();
     } catch (err) {
       if (err instanceof UnauthorizedError) return handleError(err);
-      setAvatarError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setAvatarError(frenchError(err, AVATAR_ERRORS));
     } finally {
       setAvatarBusy(false);
     }
@@ -152,11 +171,7 @@ export default function ProfilPage() {
     } catch (err) {
       setPrefs(previous);
       if (err instanceof UnauthorizedError) return handleError(err);
-      setPrefsError(
-        err instanceof Error && err.message
-          ? err.message
-          : "Impossible d'enregistrer ce réglage. Réessayez.",
-      );
+      setPrefsError(prefsErrorMessage(err));
     } finally {
       if (key === 'pushEnabled') setPushBusy(false);
     }
@@ -230,23 +245,7 @@ export default function ProfilPage() {
           <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">
             Paramètres du profil
           </h1>
-          <nav className="mt-1 flex gap-[18px] sm:gap-5">
-            <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand sm:text-[13.5px]">
-              Profil
-            </span>
-            <Link
-              href="/parametres/securite"
-              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
-            >
-              Sécurité
-            </Link>
-            <Link
-              href="/parametres/foyer"
-              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
-            >
-              Foyer
-            </Link>
-          </nav>
+          <SettingsTabs active="profil" />
         </header>
 
         {error && (
