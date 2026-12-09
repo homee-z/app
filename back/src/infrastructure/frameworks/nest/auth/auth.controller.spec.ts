@@ -392,7 +392,11 @@ describe('AuthController - Flux Magic Link', () => {
 
     await controller.googleAuthRedirect(
       {
-        cookies: { google_link: cookiesSet['google_link'] },
+        cookies: {
+          google_link: cookiesSet['google_link'],
+          oauth_state: 'test-oauth-state',
+        },
+        query: { state: 'test-oauth-state' },
         user: {
           googleId: 'google-sub-999',
           email: 'karen.gmail@gmail.com',
@@ -437,7 +441,8 @@ describe('AuthController - Flux Magic Link', () => {
 
     await controller.googleAuthRedirect(
       {
-        cookies: {},
+        cookies: { oauth_state: 'test-oauth-state-2' },
+        query: { state: 'test-oauth-state-2' },
         user: {
           googleId: 'google-only-123',
           email: 'googleonly@gmail.com',
