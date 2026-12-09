@@ -7,6 +7,34 @@ export const OAUTH_STATE_COOKIE = 'oauth_state';
 
 @Injectable()
 export class GoogleAuthGuard extends AuthGuard('google') {
+  public canActivate(context: ExecutionContext) {
+    const http = context.switchToHttp();
+    const request = http.getRequest<Request>();
+    const response = http.getResponse<Response>();
+
+    if (request && response && request.url?.includes('/callback')) {
+      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+      const expectedState = request.cookies?.[OAUTH_STATE_COOKIE];
+      const receivedState =
+        typeof request.query?.state === 'string' ? request.query.state : undefined;
+      const hasCode =
+        typeof request.query?.code === 'string' && request.query.code.length > 0;
+
+      if (!hasCode || !expectedState || !receivedState || expectedState !== receivedState) {
+        response.clearCookie(OAUTH_STATE_COOKIE, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          path: '/',
+        });
+        response.redirect(`${frontendUrl}/login?error=oauth_failed`);
+        return false;
+      }
+    }
+
+    return super.canActivate(context);
+  }
+
   public getAuthenticateOptions(context: ExecutionContext) {
     const http = context.switchToHttp();
     const request = http.getRequest<Request>();
