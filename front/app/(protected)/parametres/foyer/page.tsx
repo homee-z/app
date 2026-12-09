@@ -26,6 +26,9 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { Modal } from '@/components/ui/modal/Modal';
+import { ConfirmDialog } from '@/components/ui/modal/ConfirmDialog';
+import { Skeleton } from '@/components/ui/loading/Skeleton';
 
 const AVATAR_COLORS = ['var(--avatar-1)', 'var(--avatar-2)', 'var(--avatar-3)', 'var(--avatar-4)'];
 const ROLE_LABEL: Record<HouseholdRole, string> = {
@@ -100,15 +103,6 @@ function FoyerSettings() {
     })();
   }, [load]);
 
-  useEffect(() => {
-    if (!inviteOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setInviteOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [inviteOpen]);
-
   async function run(key: string, action: () => Promise<unknown>, overrides?: Partial<Record<number, string>>) {
     setBusy(key);
     setError(null);
@@ -147,12 +141,13 @@ function FoyerSettings() {
     }
   }
 
-  if (loading) return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+  if (loading) return <FoyerSkeleton />;
   if (!household) return <p className="px-5 py-12 text-[14px] text-danger">{error}</p>;
 
   const active = members.filter((m) => m.status === 'active');
   const pending = members.filter((m) => m.status === 'pending');
   const adminCount = active.filter((m) => m.role === 'admin').length;
+  const removing = confirmRemove ? members.find((m) => m.userId === confirmRemove) : undefined;
 
   return (
     <div>
@@ -311,22 +306,12 @@ function FoyerSettings() {
                       <option value="member">Membre</option>
                       <option value="guest">Invité</option>
                     </select>
-                    {confirmRemove === m.userId ? (
-                      <Button
-                        disabled={busy === m.userId}
-                        onClick={() => run(m.userId, () => removeMember(household.id, m.userId))}
-                        variant="link-danger" size="text" className="text-[12.5px]"
-                      >
-                        Confirmer
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={() => setConfirmRemove(m.userId)}
-                        variant="link-danger" size="text" className="text-[12.5px]"
-                      >
-                        Retirer
-                      </Button>
-                    )}
+                    <Button
+                      onClick={() => setConfirmRemove(m.userId)}
+                      variant="link-danger" size="text" className="text-[12.5px]"
+                    >
+                      Retirer
+                    </Button>
                   </div>
                 ) : (
                   lastAdmin && <span className="text-[11px] text-ink-faint">Seul admin</span>
@@ -342,71 +327,96 @@ function FoyerSettings() {
         <p className="text-[12.5px] text-ink-faint lg:text-[13px]">
           Supprime définitivement le foyer et toutes ses données pour tous les membres.
         </p>
-        {confirmDelete ? (
-          <div className="flex gap-2.5">
-            <Button
-              disabled={busy === 'delete'}
-              onClick={async () => {
-                setBusy('delete');
-                setError(null);
-                try {
-                  await deleteHousehold(household.id);
-                  router.replace('/foyer');
-                } catch (err) {
-                  setError(frenchError(err));
-                  setBusy(null);
-                  setConfirmDelete(false);
-                }
-              }}
-              variant="danger" size="compact" className="flex-1 lg:flex-none"
-            >
-              {busy === 'delete' ? '…' : 'Confirmer'}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(false)}>
-              Annuler
-            </Button>
-          </div>
-        ) : (
-          <Button
-            onClick={() => setConfirmDelete(true)}
-            variant="danger-outline" size="compact" className="lg:self-start"
-          >
-            Supprimer le foyer
-          </Button>
-        )}
-      </section>
-      {inviteOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-          onClick={() => setInviteOpen(false)}
+        <Button
+          onClick={() => setConfirmDelete(true)}
+          variant="danger-outline" size="compact" className="lg:self-start"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="invite-title"
-            onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-[420px] flex-col gap-4 rounded-[20px] bg-white p-6 shadow-xl"
-          >
-            <h2 id="invite-title" className="font-display text-[17px] font-extrabold text-ink">
-              Inviter un membre
-            </h2>
-            <p className="text-[13.5px] text-ink-soft">
-              Envoyez ce code à la personne. Elle le saisit sur la page « Rejoindre un foyer », puis vous validez sa
-              demande ici.
-            </p>
-            <InviteShare code={code} householdName={household.name} />
-            <Button
-              autoFocus
-              onClick={() => setInviteOpen(false)}
-              variant="link" size="text" className="text-[13px]"
-            >
-              Fermer
-            </Button>
-          </div>
-        </div>
-      )}
+          Supprimer le foyer
+        </Button>
+      </section>
+
+      <Modal open={inviteOpen} onClose={() => setInviteOpen(false)} title="Inviter un membre">
+        <p className="text-[13.5px] text-ink-soft">
+          Envoyez ce code à la personne. Elle le saisit sur la page « Rejoindre un foyer », puis vous validez sa
+          demande ici.
+        </p>
+        <InviteShare code={code} householdName={household.name} />
+        <Button
+          autoFocus
+          onClick={() => setInviteOpen(false)}
+          variant="link" size="text" className="text-[13px]"
+        >
+          Fermer
+        </Button>
+      </Modal>
+
+      <ConfirmDialog
+        open={removing !== undefined}
+        title="Retirer ce membre ?"
+        message={`${removing?.firstName ?? 'Ce membre'} n'aura plus accès au foyer « ${household.name} ». Il pourra le rejoindre à nouveau avec le code d'invitation.`}
+        confirmLabel="Retirer"
+        loadingLabel="Retrait…"
+        danger
+        loading={removing !== undefined && busy === removing.userId}
+        onConfirm={() => removing && run(removing.userId, () => removeMember(household.id, removing.userId))}
+        onCancel={() => setConfirmRemove(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Supprimer le foyer ?"
+        message={`Le foyer « ${household.name} » et toutes ses données seront supprimés définitivement, pour tous les membres.`}
+        confirmLabel="Supprimer"
+        loadingLabel="Suppression…"
+        danger
+        loading={busy === 'delete'}
+        onConfirm={async () => {
+          setBusy('delete');
+          setError(null);
+          try {
+            await deleteHousehold(household.id);
+            router.replace('/foyer');
+          } catch (err) {
+            setError(frenchError(err));
+            setBusy(null);
+            setConfirmDelete(false);
+          }
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </main>
     </div>
+  );
+}
+
+function FoyerSkeleton() {
+  return (
+    <main
+      aria-busy="true"
+      aria-label="Chargement des paramètres du foyer"
+      className="mx-auto flex w-full max-w-[640px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12"
+    >
+      <Skeleton className="h-6 w-56" />
+      <Skeleton className="h-4 w-64" />
+      {[0, 1].map((i) => (
+        <Card key={i} className="flex flex-col gap-3">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-11 w-full" />
+        </Card>
+      ))}
+      <Card className="flex flex-col gap-3">
+        <Skeleton className="h-3.5 w-28" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-3 rounded-[14px] bg-surface p-3">
+            <Skeleton round className="size-8 shrink-0 lg:size-9" />
+            <div className="flex flex-1 flex-col gap-1.5">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-2.5 w-20" />
+            </div>
+          </div>
+        ))}
+      </Card>
+    </main>
   );
 }
 
