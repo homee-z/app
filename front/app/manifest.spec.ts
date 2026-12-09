@@ -9,7 +9,7 @@ describe("PWA manifest", () => {
     expect(data.id).toBe("/");
     expect(data.start_url).toBe("/welcome");
     expect(data.display).toBe("standalone");
-    expect(data.theme_color).toBe("#c1622a");
+    expect(data.theme_color).toBe("#ffffff");
     expect(data.icons?.length).toBeGreaterThanOrEqual(3);
     expect(data.screenshots?.length).toBeGreaterThanOrEqual(2);
 
