@@ -36,6 +36,21 @@ type SyncListener = () => void;
 
 const listeners = new Set<SyncListener>();
 let syncInFlight: Promise<void> | null = null;
+let activeUserId: string | null = null;
+
+export function setOfflineUserId(userId: string | null): void {
+  activeUserId = userId;
+}
+
+function belongsToActiveUser(mutation: QueuedMutation): boolean {
+  if (!mutation.userId) return true;
+  return activeUserId !== null && mutation.userId === activeUserId;
+}
+
+async function getActiveUserPendingMutations(): Promise<QueuedMutation[]> {
+  const all = await getPendingMutations();
+  return all.filter(belongsToActiveUser);
+}
 
 let state: OfflineSyncState = {
   isOnline: typeof navigator === "undefined" ? true : navigator.onLine,
@@ -79,7 +94,7 @@ export function updateOnlineStatus(isOnline: boolean): void {
 }
 
 export async function refreshPendingCount(): Promise<number> {
-  const pending = await getPendingMutations();
+  const pending = await getActiveUserPendingMutations();
   emit({ pendingCount: pending.length });
   return pending.length;
 }
@@ -104,12 +119,12 @@ export async function flushOfflineQueue(): Promise<void> {
 
   syncInFlight = (async () => {
     if (!isBrowserOnline()) {
-      const pending = await getPendingMutations();
+      const pending = await getActiveUserPendingMutations();
       emit({ isOnline: false, pendingCount: pending.length });
       return;
     }
 
-    const pending = await getPendingMutations();
+    const pending = await getActiveUserPendingMutations();
     if (pending.length === 0) {
       emit({ isOnline: true, pendingCount: 0, isSyncing: false });
       return;
@@ -233,6 +248,7 @@ export async function mutateWithOfflineQueue<T = unknown>(
   const queueInput = {
     path,
     method: options.method,
+    ...(activeUserId ? { userId: activeUserId } : {}),
     ...(options.body !== undefined ? { body: options.body } : {}),
     ...(options.label ? { label: options.label } : {}),
   };
@@ -263,6 +279,7 @@ export async function mutateWithOfflineQueue<T = unknown>(
 
 /** Clears cached data and pending offline mutations (used on logout). */
 export async function clearOfflineSession(): Promise<void> {
+  activeUserId = null;
   await clearOfflineStore();
   emit({
     pendingCount: 0,

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useContext, useEffect, useSyncExternalStore } from "react";
+import { AuthContext } from "@/components/context/AuthProvider";
 import {
   flushOfflineQueue,
   getSyncState,
   isBrowserOnline,
   refreshPendingCount,
+  setOfflineUserId,
   subscribeSyncState,
   updateOnlineStatus,
   type OfflineSyncState,
@@ -28,11 +30,17 @@ function getServerSnapshot(): OfflineSyncState {
  * automatically replaying pending changes when the connection comes back.
  */
 export function useOfflineSync() {
+  const user = useContext(AuthContext);
   const syncState = useSyncExternalStore(
     subscribeSyncState,
     getSyncState,
     getServerSnapshot,
   );
+
+  useEffect(() => {
+    setOfflineUserId(user?.id ?? null);
+    void refreshPendingCount();
+  }, [user?.id]);
 
   useEffect(() => {
     updateOnlineStatus(isBrowserOnline());

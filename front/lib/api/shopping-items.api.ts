@@ -37,11 +37,13 @@ export const toggleShoppingItemChecked = async (
   householdId: string,
   listId: string,
   id: string,
+  isChecked?: boolean,
 ): Promise<ShoppingItem | null> => {
   const res = await mutateWithOfflineQueue<ShoppingItem>(
     `${base(householdId, listId)}/${id}/toggle`,
     {
       method: 'PATCH',
+      ...(typeof isChecked === 'boolean' ? { body: { isChecked } } : {}),
       label: 'Article de courses',
     },
   );
