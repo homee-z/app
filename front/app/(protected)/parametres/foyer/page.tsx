@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { SettingsTabs } from '@/components/navigation/SettingsTabs';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getProfile } from '@/lib/api/users.api';
 import {
@@ -161,17 +161,7 @@ function FoyerSettings() {
         <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
           Paramètres du foyer
         </h1>
-        <div className="flex gap-[18px] lg:gap-5">
-          <Link href="/parametres/profil" className="pb-1.5 text-[13px] font-semibold text-ink-faint lg:text-[13.5px]">
-            Profil
-          </Link>
-          <Link href="/parametres/securite" className="pb-1.5 text-[13px] font-semibold text-ink-faint lg:text-[13.5px]">
-            Sécurité
-          </Link>
-          <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand lg:text-[13.5px]">
-            Foyer
-          </span>
-        </div>
+        <SettingsTabs active="foyer" />
       </div>
 
       {adminHouseholds.length > 1 && (

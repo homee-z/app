@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { SettingsTabs } from '@/components/navigation/SettingsTabs';
 import { useRouter } from 'next/navigation';
 import {
   deleteAvatar,
@@ -230,23 +230,7 @@ export default function ProfilPage() {
           <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">
             Paramètres du profil
           </h1>
-          <nav className="mt-1 flex gap-[18px] sm:gap-5">
-            <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand sm:text-[13.5px]">
-              Profil
-            </span>
-            <Link
-              href="/parametres/securite"
-              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
-            >
-              Sécurité
-            </Link>
-            <Link
-              href="/parametres/foyer"
-              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
-            >
-              Foyer
-            </Link>
-          </nav>
+          <SettingsTabs active="profil" />
         </header>
 
         {error && (

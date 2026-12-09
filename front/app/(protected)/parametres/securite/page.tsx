@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { SettingsTabs } from '@/components/navigation/SettingsTabs';
 import { ChangePasswordCard } from './change-password-card';
 import { SecurityCard } from './security-card';
 import { DeleteAccountCard } from './delete-account-card';
@@ -18,23 +18,7 @@ export default function SecuritePage() {
           <h1 className="font-display font-extrabold text-[21px] text-ink sm:text-[26px]">
             Paramètres de sécurité
           </h1>
-          <nav className="mt-1 flex gap-[18px] sm:gap-5">
-            <Link
-              href="/parametres/profil"
-              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
-            >
-              Profil
-            </Link>
-            <span className="border-b-2 border-brand pb-1.5 text-[13px] font-bold text-brand sm:text-[13.5px]">
-              Sécurité
-            </span>
-            <Link
-              href="/parametres/foyer"
-              className="pb-1.5 text-[13px] font-semibold text-ink-faint sm:text-[13.5px]"
-            >
-              Foyer
-            </Link>
-          </nav>
+          <SettingsTabs active="securite" />
         </header>
 
         <ChangePasswordCard
