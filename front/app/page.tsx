@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import ContactForm from "./_components/ContactForm";
-import EssentialsShowcase from "./_components/EssentialsShowcase";
-import FeaturesGallery from "./_components/FeaturesGallery";
-import PwaInstallSection from "./_components/PwaInstallSection";
-import UsageSlider from "./_components/UsageSlider";
+import ContactForm from "@/components/features/landing/ContactForm";
+import EssentialsShowcase from "@/components/features/landing/EssentialsShowcase";
+import FeaturesGallery from "@/components/features/landing/FeaturesGallery";
+import PwaInstallSection from "@/components/features/landing/PwaInstallSection";
+import UsageSlider from "@/components/features/landing/UsageSlider";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://home-ez.app";
 

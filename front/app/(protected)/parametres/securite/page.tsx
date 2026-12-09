@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { SettingsTabs } from '@/components/navigation/SettingsTabs';
-import { ChangePasswordCard } from './change-password-card';
-import { SecurityCard } from './security-card';
-import { DeleteAccountCard } from './delete-account-card';
+import { ChangePasswordCard } from '@/components/features/securite/change-password-card';
+import { SecurityCard } from '@/components/features/securite/security-card';
+import { DeleteAccountCard } from '@/components/features/securite/delete-account-card';
 
 export default function SecuritePage() {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
