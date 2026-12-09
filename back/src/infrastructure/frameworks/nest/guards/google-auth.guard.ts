@@ -1,5 +1,5 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
-import { AuthGuard, type IAuthModuleOptions } from '@nestjs/passport';
+import { AuthGuard } from '@nestjs/passport';
 import { randomUUID } from 'crypto';
 import type { Request, Response } from 'express';
 
@@ -7,9 +7,7 @@ export const OAUTH_STATE_COOKIE = 'oauth_state';
 
 @Injectable()
 export class GoogleAuthGuard extends AuthGuard('google') {
-  public getAuthenticateOptions(
-    context: ExecutionContext,
-  ): IAuthModuleOptions | undefined {
+  public getAuthenticateOptions(context: ExecutionContext) {
     const http = context.switchToHttp();
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
