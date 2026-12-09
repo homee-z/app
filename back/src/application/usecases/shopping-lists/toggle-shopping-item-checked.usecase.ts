@@ -10,6 +10,7 @@ export interface ToggleShoppingItemCheckedCommand {
   householdId: string;
   shoppingListId: string;
   id: string;
+  isChecked?: boolean;
 }
 
 export interface ToggleShoppingItemCheckedResult {
@@ -56,7 +57,13 @@ export class ToggleShoppingItemCheckedUseCase {
       throw new NotFoundError(`Shopping item ${command.id} not found`);
     }
 
-    shoppingItem.toggleChecked();
+    if (typeof command.isChecked === 'boolean') {
+      if (shoppingItem.isChecked !== command.isChecked) {
+        shoppingItem.toggleChecked();
+      }
+    } else {
+      shoppingItem.toggleChecked();
+    }
 
     await this.shoppingItemRepository.update(shoppingItem);
 

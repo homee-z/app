@@ -87,6 +87,7 @@ export default function UsageSlider() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [liveStatus, setLiveStatus] = useState("");
+  const [isPaused, setIsPaused] = useState(false);
 
   const findNearestSlideIndex = useCallback(() => {
     const track = trackRef.current;
@@ -172,7 +173,7 @@ export default function UsageSlider() {
     };
   }, [findNearestSlideIndex, handleSettle]);
 
-  const scrollToSlide = (targetIndex: number) => {
+  const scrollToSlide = useCallback((targetIndex: number) => {
     const track = trackRef.current;
     const targetEl = slideRefs.current[targetIndex];
     if (!track || !targetEl) return;
@@ -197,7 +198,25 @@ export default function UsageSlider() {
       );
       pendingTargetRef.current = null;
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      const base = pendingTargetRef.current ?? activeIndex;
+      const next = (base + 1) % USAGE_SLIDES.length;
+      scrollToSlide(next);
+    }, 6000);
+
+    return () => clearInterval(interval);
+  }, [activeIndex, isPaused, scrollToSlide]);
 
   const handleStep = (delta: number) => {
     const base = pendingTargetRef.current ?? activeIndex;
@@ -232,7 +251,14 @@ export default function UsageSlider() {
       </div>
 
       {/* Piste plein écran horizontale avec scroll-snap natif */}
-      <div className="relative bg-ink">
+      <div
+        className="relative bg-ink"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={() => setIsPaused(false)}
+      >
         {/* Contrôles discrets Précédent / Suivant avant la piste dans l'ordre DOM */}
         <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 mx-auto flex w-full max-w-[1200px] justify-end px-6">
           <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-ink/50 p-1 backdrop-blur-sm">

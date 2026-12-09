@@ -20,7 +20,7 @@ type View = 'loading' | 'choice' | 'create' | 'join' | 'pending' | 'invite';
 const input =
   'w-full rounded-xl border-[1.5px] border-line bg-surface px-4 py-3.5 text-[15px] text-ink placeholder:text-placeholder focus:border-brand focus:outline-none';
 const primaryBtn =
-  'w-full rounded-xl bg-brand px-7 py-[15px] text-[15.5px] font-bold text-white transition-colors hover:bg-brand-darker disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-xl bg-brand px-7 py-[15px] text-[15.5px] font-bold text-white transition-colors enabled:hover:bg-brand-darker disabled:cursor-not-allowed disabled:opacity-60';
 const backLink = 'self-start text-[13.5px] font-bold text-brand underline';
 
 const JOIN_ERRORS = {

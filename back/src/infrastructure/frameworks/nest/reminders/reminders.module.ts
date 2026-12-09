@@ -2,9 +2,11 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { HouseholdsModule } from '../households/households.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { ReminderOrmEntity } from '../../../repositories/postgres/reminder.orm-entity';
 import { ReminderPostgresRepository } from '../../../repositories/postgres/reminder.postgres.repository';
-import { LogReminderNotifier } from '../../../services/log-reminder-notifier';
+import { PushReminderNotifier } from '../../../services/push-reminder-notifier';
+import { NotifyUserUsecase } from '../../../../application/usecases/notifications/notify-user.usecase';
 import {
   REMINDER_REPOSITORY,
   ReminderRepositoryInterface,
@@ -33,11 +35,17 @@ type Members = HouseholdMemberRepositoryInterface;
     TypeOrmModule.forFeature([ReminderOrmEntity]),
     AuthModule,
     HouseholdsModule,
+    NotificationsModule,
   ],
   controllers: [RemindersController],
   providers: [
     { provide: REMINDER_REPOSITORY, useClass: ReminderPostgresRepository },
-    { provide: REMINDER_NOTIFIER, useClass: LogReminderNotifier },
+    {
+      provide: REMINDER_NOTIFIER,
+      useFactory: (notifyUser: NotifyUserUsecase) =>
+        new PushReminderNotifier(notifyUser),
+      inject: [NotifyUserUsecase],
+    },
     {
       provide: CreateReminderUseCase,
       useFactory: (repo: Reminders, members: Members) =>

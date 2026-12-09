@@ -50,6 +50,28 @@ export function getAuthCookieBaseOptions() {
   };
 }
 
+const DEFAULT_ACCESS_EXPIRES_IN = '2h';
+const DEFAULT_REFRESH_EXPIRES_IN = '7d';
+const DEFAULT_ACCESS_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+const DEFAULT_REFRESH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function parseDurationToMs(value: string | undefined, fallbackMs: number): number {
+  const trimmed = value?.trim();
+  if (!trimmed) return fallbackMs;
+  const match = /^(\d+)(ms|s|m|h|d)?$/i.exec(trimmed);
+  if (!match) return fallbackMs;
+  const amount = Number(match[1]);
+  const unit = (match[2] ?? 's').toLowerCase();
+  const multipliers: Record<string, number> = {
+    ms: 1,
+    s: 1000,
+    m: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+  };
+  return amount * (multipliers[unit] ?? 1000);
+}
+
 @Injectable()
 export class AuthSessionService {
   constructor(
@@ -102,8 +124,10 @@ export class AuthSessionService {
       accessPayload.sessionId = sessionId;
     }
 
+    const accessExpiresIn =
+      process.env.JWT_EXPIRES_IN?.trim() || DEFAULT_ACCESS_EXPIRES_IN;
     const accessToken = await this.jwtService.signAsync(accessPayload, {
-      expiresIn: '15m',
+      expiresIn: accessExpiresIn as never,
     });
 
     const refreshPayload: Record<string, any> = {
@@ -114,9 +138,11 @@ export class AuthSessionService {
       refreshPayload.sessionId = sessionId;
     }
 
+    const refreshExpiresIn =
+      process.env.JWT_REFRESH_EXPIRES_IN?.trim() || DEFAULT_REFRESH_EXPIRES_IN;
     const refreshToken = await this.jwtService.signAsync(refreshPayload, {
       secret: this.getRefreshSecret(),
-      expiresIn: '7d',
+      expiresIn: refreshExpiresIn as never,
     });
 
     return { accessToken, refreshToken, sessionId };
@@ -132,15 +158,23 @@ export class AuthSessionService {
     refreshToken: string,
   ): void {
     const baseOptions = this.getBaseCookieOptions();
+    const accessMaxAge = parseDurationToMs(
+      process.env.JWT_EXPIRES_IN,
+      DEFAULT_ACCESS_MAX_AGE_MS,
+    );
+    const refreshMaxAge = parseDurationToMs(
+      process.env.JWT_REFRESH_EXPIRES_IN,
+      DEFAULT_REFRESH_MAX_AGE_MS,
+    );
 
     response.cookie('access_token', accessToken, {
       ...baseOptions,
-      maxAge: 15 * 60 * 1000,
+      maxAge: accessMaxAge,
     });
 
     response.cookie('refresh_token', refreshToken, {
       ...baseOptions,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      maxAge: refreshMaxAge,
     });
   }
 

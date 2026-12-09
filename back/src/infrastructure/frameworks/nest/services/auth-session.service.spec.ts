@@ -55,5 +55,51 @@ describe('AuthSessionService cookie domain', () => {
     expect(options.domain).toBeUndefined();
     expect(options.secure).toBe(false);
   });
+
+  it('uses JWT_EXPIRES_IN and JWT_REFRESH_EXPIRES_IN for token signing and cookie maxAge', async () => {
+    process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
+    process.env.JWT_EXPIRES_IN = '2h';
+    process.env.JWT_REFRESH_EXPIRES_IN = '14d';
+    const signAsync = jest.fn().mockResolvedValue('signed-token');
+    const service = new AuthSessionService(
+      { signAsync } as unknown as JwtService,
+      undefined,
+      undefined,
+    );
+
+    await service.generateTokens({
+      id: 'user-1',
+      email: 'test@example.com',
+      firstName: 'Test',
+      role: 'admin',
+      householdId: null,
+    });
+
+    expect(signAsync).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ sub: 'user-1', type: 'access' }),
+      { expiresIn: '2h' },
+    );
+    expect(signAsync).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ sub: 'user-1', type: 'refresh' }),
+      expect.objectContaining({ expiresIn: '14d' }),
+    );
+
+    const cookie = jest.fn();
+    service.setTokenCookies({ cookie } as never, 'acc', 'ref');
+    expect(cookie).toHaveBeenNthCalledWith(
+      1,
+      'access_token',
+      'acc',
+      expect.objectContaining({ maxAge: 2 * 60 * 60 * 1000 }),
+    );
+    expect(cookie).toHaveBeenNthCalledWith(
+      2,
+      'refresh_token',
+      'ref',
+      expect.objectContaining({ maxAge: 14 * 24 * 60 * 60 * 1000 }),
+    );
+  });
 });
 
