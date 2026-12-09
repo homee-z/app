@@ -153,8 +153,8 @@ describe('AuthController - Flux Magic Link', () => {
     );
 
     expect(verifyResult.message).toBe('Connexion réussie');
-    expect(verifyResult.user.firstName).toBe('Karen');
-    expect(verifyResult.user.email).toBe('karen@homeez.fr');
+    expect(verifyResult.user?.firstName).toBe('Karen');
+    expect(verifyResult.user?.email).toBe('karen@homeez.fr');
 
     expect(cookiesSet['access_token']).toBeDefined();
     expect(cookiesSet['access_token'].options.httpOnly).toBe(true);
@@ -508,7 +508,7 @@ describe('AuthController - Flux Magic Link', () => {
       { email: 'magiccode@homeez.fr', code: codeMatch![1] },
       mockResponse,
     );
-    expect(loginRes.user.email).toBe('magiccode@homeez.fr');
+    expect(loginRes.user?.email).toBe('magiccode@homeez.fr');
     expect(cookiesSet['access_token']).toBeDefined();
 
     await expect(
