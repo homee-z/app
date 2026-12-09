@@ -106,9 +106,10 @@ import { GoogleStrategy } from '../strategies/google.strategy';
             'Variable d environnement TWO_FACTOR_ENCRYPTION_KEY manquante.',
           );
         }
+        const expiresIn = config.get<string>('JWT_EXPIRES_IN')?.trim() || '2h';
         return {
           secret,
-          signOptions: { expiresIn: '15m' },
+          signOptions: { expiresIn: expiresIn as never },
         };
       },
     }),
