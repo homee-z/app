@@ -18,6 +18,38 @@ export interface TokenUserPayload {
   householdId: string | null;
 }
 
+export function resolveCookieDomain(): string | undefined {
+  const explicit = process.env.COOKIE_DOMAIN?.trim();
+  if (explicit) return explicit;
+  if (process.env.NODE_ENV !== 'production') return undefined;
+
+  const frontendUrl = process.env.FRONTEND_URL?.trim();
+  if (!frontendUrl) return undefined;
+
+  try {
+    const hostname = new URL(frontendUrl).hostname.toLowerCase();
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return undefined;
+    }
+    const rootHost = hostname.startsWith('www.') ? hostname.slice(4) : hostname;
+    return `.${rootHost}`;
+  } catch {
+    return undefined;
+  }
+}
+
+export function getAuthCookieBaseOptions() {
+  const isProd = process.env.NODE_ENV === 'production';
+  const domain = resolveCookieDomain();
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax' as const,
+    path: '/',
+    ...(domain ? { domain } : {}),
+  };
+}
+
 const DEFAULT_ACCESS_EXPIRES_IN = '2h';
 const DEFAULT_REFRESH_EXPIRES_IN = '7d';
 const DEFAULT_ACCESS_MAX_AGE_MS = 2 * 60 * 60 * 1000;
@@ -117,37 +149,7 @@ export class AuthSessionService {
   }
 
   private getBaseCookieOptions() {
-    const isProd = process.env.NODE_ENV === 'production';
-    const domain = this.resolveCookieDomain();
-    return {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax' as const,
-      path: '/',
-      ...(domain ? { domain } : {}),
-    };
-  }
-
-  private resolveCookieDomain(): string | undefined {
-    const explicit = process.env.COOKIE_DOMAIN?.trim();
-    if (explicit) return explicit;
-    if (process.env.NODE_ENV !== 'production') return undefined;
-
-    const frontendUrl = process.env.FRONTEND_URL?.trim();
-    if (!frontendUrl) return undefined;
-
-    try {
-      const hostname = new URL(frontendUrl).hostname.toLowerCase();
-      if (hostname === 'localhost' || hostname === '127.0.0.1') {
-        return undefined;
-      }
-      const rootHost = hostname.startsWith('www.')
-        ? hostname.slice(4)
-        : hostname;
-      return `.${rootHost}`;
-    } catch {
-      return undefined;
-    }
+    return getAuthCookieBaseOptions();
   }
 
   public setTokenCookies(

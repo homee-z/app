@@ -7,6 +7,12 @@ export function validatePasswordPolicy(password: string): void {
     );
   }
 
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    throw new WeakPasswordException(
+      'Le mot de passe ne doit pas dépasser 72 octets.',
+    );
+  }
+
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
   const hasNumber = /[0-9]/.test(password);

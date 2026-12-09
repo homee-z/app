@@ -153,8 +153,8 @@ describe('AuthController - Flux Magic Link', () => {
     );
 
     expect(verifyResult.message).toBe('Connexion réussie');
-    expect(verifyResult.user.firstName).toBe('Karen');
-    expect(verifyResult.user.email).toBe('karen@homeez.fr');
+    expect(verifyResult.user?.firstName).toBe('Karen');
+    expect(verifyResult.user?.email).toBe('karen@homeez.fr');
 
     expect(cookiesSet['access_token']).toBeDefined();
     expect(cookiesSet['access_token'].options.httpOnly).toBe(true);
@@ -392,7 +392,11 @@ describe('AuthController - Flux Magic Link', () => {
 
     await controller.googleAuthRedirect(
       {
-        cookies: { google_link: cookiesSet['google_link'] },
+        cookies: {
+          google_link: cookiesSet['google_link'],
+          oauth_state: 'test-oauth-state',
+        },
+        query: { state: 'test-oauth-state' },
         user: {
           googleId: 'google-sub-999',
           email: 'karen.gmail@gmail.com',
@@ -437,7 +441,8 @@ describe('AuthController - Flux Magic Link', () => {
 
     await controller.googleAuthRedirect(
       {
-        cookies: {},
+        cookies: { oauth_state: 'test-oauth-state-2' },
+        query: { state: 'test-oauth-state-2' },
         user: {
           googleId: 'google-only-123',
           email: 'googleonly@gmail.com',
@@ -508,7 +513,7 @@ describe('AuthController - Flux Magic Link', () => {
       { email: 'magiccode@homeez.fr', code: codeMatch![1] },
       mockResponse,
     );
-    expect(loginRes.user.email).toBe('magiccode@homeez.fr');
+    expect(loginRes.user?.email).toBe('magiccode@homeez.fr');
     expect(cookiesSet['access_token']).toBeDefined();
 
     await expect(

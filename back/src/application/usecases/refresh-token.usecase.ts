@@ -13,6 +13,7 @@ export interface RefreshTokenResult {
   email: string;
   firstName: string;
   role: string;
+  isPasswordExpired: boolean;
 }
 
 export class RefreshTokenUseCase {
@@ -34,6 +35,7 @@ export class RefreshTokenUseCase {
       email: user.email.getValue(),
       firstName: user.firstName,
       role: user.role,
+      isPasswordExpired: user.isPasswordExpired(60),
     };
   }
 }
