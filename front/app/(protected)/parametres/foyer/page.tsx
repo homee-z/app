@@ -29,6 +29,7 @@ import { Select } from '@/components/ui/Select';
 import { Modal } from '@/components/ui/modal/Modal';
 import { ConfirmDialog } from '@/components/ui/modal/ConfirmDialog';
 import { Skeleton } from '@/components/ui/loading/Skeleton';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 
 const AVATAR_COLORS = ['var(--avatar-1)', 'var(--avatar-2)', 'var(--avatar-3)', 'var(--avatar-4)'];
 const ROLE_LABEL: Record<HouseholdRole, string> = {
@@ -141,7 +142,15 @@ function FoyerSettings() {
     }
   }
 
-  if (loading) return <FoyerSkeleton />;
+  if (loading) {
+    return (
+      <BrandLoader
+        feature="parametres"
+        label="Chargement…"
+        skeleton={<FoyerSkeleton />}
+      />
+    );
+  }
   if (!household) return <p className="px-5 py-12 text-[14px] text-danger">{error}</p>;
 
   const active = members.filter((m) => m.status === 'active');

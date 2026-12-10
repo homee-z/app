@@ -1,3 +1,13 @@
+import type { ReactNode } from "react";
+import { DashboardSkeleton } from "@/components/features/dashboard/DashboardSkeleton";
+import { Skeleton } from "@/components/ui/loading/Skeleton";
+import {
+  SkeletonCard,
+  SkeletonList,
+  SkeletonStat,
+  SkeletonTable,
+} from "@/components/ui/loading/SkeletonPresets";
+
 export type LoaderFeature =
   | "courses"
   | "corvees"
@@ -78,9 +88,119 @@ const FEATURE_CONFIG: Record<LoaderFeature, FeatureLoaderConfig> = {
   },
 };
 
+function PageSkeleton({ feature }: { feature: LoaderFeature }) {
+  if (feature === "default") {
+    return (
+      <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-6 lg:px-10 lg:pt-10">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  if (feature === "chat") {
+    return (
+      <div className="mx-auto flex h-full w-full max-w-[720px] flex-col gap-4 px-5 pb-12 pt-7 lg:px-6 lg:pt-12">
+        <Skeleton className="h-7 w-40" />
+        <div className="flex flex-1 flex-col gap-3.5 rounded-2xl border border-line bg-white p-5">
+          <Skeleton className="h-10 w-3/5 rounded-2xl" />
+          <Skeleton className="ml-auto h-10 w-1/2 rounded-2xl" />
+          <Skeleton className="h-12 w-2/3 rounded-2xl" />
+          <Skeleton className="ml-auto h-10 w-2/5 rounded-2xl" />
+          <Skeleton className="h-10 w-1/2 rounded-2xl" />
+          <Skeleton className="ml-auto h-12 w-3/5 rounded-2xl" />
+          <Skeleton className="h-10 w-2/5 rounded-2xl" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 flex-1 rounded-xl" />
+          <Skeleton className="h-11 w-24 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (feature === "parametres") {
+    return (
+      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5 px-4 pb-12 pt-7 sm:px-10 sm:pt-10">
+        <div className="flex gap-2">
+          <Skeleton className="h-9 w-24 rounded-xl" />
+          <Skeleton className="h-9 w-24 rounded-xl" />
+          <Skeleton className="h-9 w-24 rounded-xl" />
+        </div>
+        <SkeletonCard />
+        <SkeletonCard />
+        <SkeletonCard />
+        <SkeletonList count={4} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-6 px-5 pb-12 pt-7 lg:px-6 lg:pt-12">
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-7 w-40" />
+          <Skeleton className="h-3.5 w-60" />
+        </div>
+        <Skeleton className="h-10 w-36 rounded-xl" />
+      </div>
+
+      {feature === "courses" && (
+        <>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-28 rounded-[10px]" />
+            <Skeleton className="h-9 w-28 rounded-[10px]" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        </>
+      )}
+
+      {feature === "corvees" && (
+        <>
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-20 rounded-full" />
+            <Skeleton className="h-8 w-24 rounded-full" />
+            <Skeleton className="h-8 w-24 rounded-full" />
+          </div>
+          <SkeletonList count={8} />
+        </>
+      )}
+
+      {feature === "budget" && (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <SkeletonStat />
+            <SkeletonStat />
+            <SkeletonStat />
+          </div>
+          <SkeletonTable rows={8} />
+        </>
+      )}
+
+      {feature === "rappels" && (
+        <>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-24 rounded-full" />
+            <Skeleton className="h-9 w-24 rounded-full" />
+            <Skeleton className="h-9 w-28 rounded-full" />
+          </div>
+          <SkeletonList count={7} />
+        </>
+      )}
+    </div>
+  );
+}
+
 type BrandLoaderProps = {
   label?: string;
   feature?: LoaderFeature;
+  skeleton?: ReactNode;
   fullScreen?: boolean;
   className?: string;
 };
@@ -88,6 +208,7 @@ type BrandLoaderProps = {
 export function BrandLoader({
   label = "Chargement de votre espace…",
   feature = "default",
+  skeleton,
   fullScreen = false,
   className = "",
 }: BrandLoaderProps) {
@@ -99,11 +220,20 @@ export function BrandLoader({
     <div
       role="status"
       aria-live="polite"
-      className={`flex flex-col items-center justify-center px-6 py-12 text-center ${
-        fullScreen ? "min-h-dvh bg-background" : "min-h-[72dvh]"
+      className={`relative flex flex-col items-center justify-center overflow-hidden px-6 py-12 text-center ${
+        fullScreen ? "min-h-dvh bg-background" : "min-h-[calc(100dvh-4.5rem)]"
       } ${className}`}
     >
-      <div className="animate-soft-rise flex w-full max-w-md flex-col items-center gap-8">
+      {!fullScreen && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-85"
+        >
+          {skeleton ?? <PageSkeleton feature={feature} />}
+        </div>
+      )}
+
+      <div className="animate-soft-rise relative z-10 flex w-full max-w-md flex-col items-center gap-8 rounded-3xl bg-background/80 px-5 py-6 backdrop-blur-[3px]">
         {/* Image organique + blobs flottants (sans cadre) */}
         <div className="relative mx-auto h-56 w-56 sm:h-68 sm:w-68">
           <div

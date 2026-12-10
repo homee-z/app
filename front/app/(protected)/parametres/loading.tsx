@@ -1,14 +1,5 @@
-import { Skeleton } from "@/components/ui/loading/Skeleton";
-import { SkeletonCard } from "@/components/ui/loading/SkeletonPresets";
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 
 export default function Loading() {
-  return (
-    <div>
-      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pb-16 pt-7 sm:px-10 sm:pt-10">
-        <Skeleton className="h-7 w-40" />
-        <SkeletonCard />
-        <SkeletonCard />
-      </div>
-    </div>
-  );
+  return <BrandLoader feature="parametres" label="Chargement…" />;
 }

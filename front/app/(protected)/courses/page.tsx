@@ -146,7 +146,7 @@ export default function CoursesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="bg-surface">
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         {isGuest && <GuestBanner />}
         <div className="flex items-start justify-between gap-4">
