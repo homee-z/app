@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { ResendVerificationButton } from '@/components/auth/ResendVerificationButton';
 import { TwoFactorStep } from '@/components/auth/TwoFactorStep';
@@ -297,13 +298,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
-          Chargement...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader fullScreen />}>
       <LoginContent />
     </Suspense>
   );

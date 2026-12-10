@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from "@/components/ui/loading/ProgressBar";
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 import { Modal } from "@/components/ui/modal/Modal";
 import { GuestBanner } from "@/components/ui/GuestMode";
 
@@ -141,11 +142,11 @@ export default function CoursesPage() {
   }, [lists, itemsByList]);
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+    return <BrandLoader feature="courses" label="Chargement…" />;
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="bg-surface">
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-[22px] px-5 pb-12 pt-7 lg:gap-7 lg:px-6 lg:pb-20 lg:pt-12">
         {isGuest && <GuestBanner />}
         <div className="flex items-start justify-between gap-4">

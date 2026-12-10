@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 import { PasswordCriteria, isPasswordValid } from '@/components/auth/PasswordCriteria';
 import { authApi } from '@/lib/api/auth.api';
 import { getAuthErrorMessage } from '@/lib/errors';
@@ -131,13 +132,7 @@ function ResetPasswordContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
-          Chargement...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader fullScreen />}>
       <ResetPasswordContent />
     </Suspense>
   );

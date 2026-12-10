@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { GuestBanner } from "@/components/ui/GuestMode";
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 
 
 export default function ShoppingListDetailPage() {
@@ -107,7 +108,7 @@ export default function ShoppingListDetailPage() {
   }
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+    return <BrandLoader feature="courses" label="Chargement…" />;
   }
 
   if (!list) {
