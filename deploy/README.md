@@ -120,6 +120,46 @@ docker run --rm -v homeez_uptime_data:/data -v "$PWD":/backup alpine tar czf /ba
 
 > Uptime Kuma tourne sur le même VPS : si le VPS entier tombe, il ne peut pas prévenir. Une sonde externe (ex. UptimeRobot sur `/health`) couvre ce cas.
 
+## 7. Sauvegardes (3-2-1)
+
+Chaque nuit, `deploy/backup.sh` sauvegarde la base, les fichiers uploadés (photos de profil) et le `.env`.
+
+| Règle | Application |
+| --- | --- |
+| **3** copies | la production, une archive sur le VPS (`backups/`), une archive externe |
+| **2** supports | le disque du VPS et un stockage objet compatible S3 |
+| **1** hors site | chez un autre hébergeur que le VPS, chiffrée avant l'envoi |
+
+Conservation : 7 archives sur le VPS, 30 jours à l'extérieur. Après chaque envoi, la copie externe est relue, déchiffrée et comparée à l'archive locale.
+
+### Mise en place (une seule fois)
+
+1. **Stockage externe** : créer un bucket **privé** chez un autre hébergeur que le VPS, de préférence en Europe (données personnelles), et une clé d'accès limitée à ce bucket.
+2. **Configuration** : ajouter les variables `BACKUP_*` de `.env.prod.example` dans `/opt/homeez/.env`. Générer `BACKUP_PASSPHRASE` avec `openssl rand -hex 32` et **la garder aussi dans un gestionnaire de mots de passe** : si le VPS est perdu, elle est indispensable pour lire les sauvegardes.
+3. **Sonde Uptime Kuma** : type **Push**, nom `Sauvegarde`, intervalle `93600` s (26 h), 0 essai supplémentaire. Copier l'URL dans `BACKUP_KUMA_PUSH_URL`. Discord est alerté si la sauvegarde échoue ou n'a pas eu lieu.
+4. **Premier lancement** :
+   ```bash
+   cd /opt/homeez && ./deploy/backup.sh && ./deploy/restore.sh --list
+   ```
+5. **Cron** (`crontab -e`, utilisateur `deploy`) :
+   ```
+   30 3 * * * /opt/homeez/deploy/backup.sh >> /opt/homeez/backups/backup.log 2>&1
+   ```
+
+### Restaurer
+
+```bash
+cd /opt/homeez
+./deploy/restore.sh --list           # archives disponibles
+./deploy/restore.sh --fetch <nom>    # rapatrier une archive externe
+./deploy/restore.sh --test <nom>     # vérifier qu'elle se restaure, sans toucher à la production
+./deploy/restore.sh <nom>            # REMPLACE la production (confirmation demandée)
+```
+
+Faire un `--test` une fois par mois : une sauvegarde jamais restaurée n'est pas une sauvegarde sûre.
+
+**VPS perdu** : préparer un nouveau VPS (sections 1 à 3) avec un `.env` contenant les variables `BACKUP_*` et des valeurs provisoires `POSTGRES_*`, `REGISTRY` et `CERTBOT_EMAIL`. Lancer `--fetch <nom>`, puis récupérer l'ancien `.env` **avant le premier démarrage** : `tar -xOf backups/<nom> env > .env && chmod 600 .env`. Continuer avec la section 4, puis `./deploy/restore.sh <nom>`.
+
 ## Commandes utiles (sur le VPS)
 
 ```bash
