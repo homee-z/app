@@ -7,6 +7,7 @@ interface PasswordCriteriaProps {
 export function validatePasswordRules(password: string) {
   return {
     minLength: password.length >= 12,
+    maxBytes: new TextEncoder().encode(password).length <= 72,
     hasUpper: /[A-Z]/.test(password),
     hasLower: /[a-z]/.test(password),
     hasNumber: /[0-9]/.test(password),
@@ -18,6 +19,7 @@ export function isPasswordValid(password: string): boolean {
   const rules = validatePasswordRules(password);
   return (
     rules.minLength &&
+    rules.maxBytes &&
     rules.hasUpper &&
     rules.hasLower &&
     rules.hasNumber &&
@@ -32,6 +34,7 @@ export function PasswordCriteria({ value }: PasswordCriteriaProps) {
 
   const criteria = [
     { label: 'Au moins 12 caractères', valid: rules.minLength },
+    { label: '72 octets maximum', valid: rules.maxBytes },
     { label: 'Majuscule et minuscule', valid: rules.hasUpper && rules.hasLower },
     { label: 'Au moins un chiffre', valid: rules.hasNumber },
     { label: 'Au moins un caractère spécial', valid: rules.hasSpecial },

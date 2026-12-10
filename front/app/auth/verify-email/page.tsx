@@ -84,9 +84,9 @@ function EmailVerifyContent() {
 
           <p className="text-[15px] text-ink-soft leading-[23px]">
             {status === 'ready' &&
-              'Cliquez sur le bouton ci-dessous pour activer votre compte Homee-z.'}
+              "Cliquez sur le bouton ci-dessous pour activer votre compte Homee'z."}
             {status === 'loading' &&
-              'Nous activons votre compte Homee-z, veuillez patienter.'}
+              "Nous activons votre compte Homee'z, veuillez patienter."}
             {status === 'success' &&
               'Votre compte est activé. Redirection vers votre espace…'}
             {status === 'error' && errorMessage}
