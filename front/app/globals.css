@@ -238,6 +238,52 @@ body {
   }
 }
 
+@keyframes loader-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+@keyframes loader-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
+.animate-loader-float {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: loader-float 3s ease-in-out infinite;
+  }
+}
+
+.animate-loader-bar {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: loader-bar 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes loader-tip-2 {
+  0% { opacity: 0; translate: 0 6px; }
+  6%, 44% { opacity: 1; translate: 0 0; }
+  50%, 100% { opacity: 0; translate: 0 -4px; }
+}
+
+@keyframes loader-tip-3 {
+  0% { opacity: 0; translate: 0 6px; }
+  4%, 29% { opacity: 1; translate: 0 0; }
+  33.33%, 100% { opacity: 0; translate: 0 -4px; }
+}
+
+.animate-loader-tip-2 {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: loader-tip-2 5s ease-in-out infinite both;
+  }
+}
+
+.animate-loader-tip-3 {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: loader-tip-3 7.5s ease-in-out infinite both;
+  }
+}
+
 .skip-link:where(:not(:focus-visible, :active)) {
   position: absolute;
   clip-path: inset(50%);

@@ -26,6 +26,7 @@ import { Card, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
@@ -236,7 +237,7 @@ export default function ProfilPage() {
     }
   };
 
-  if (loading) return <p className="p-8 text-ink-faint">Chargement…</p>;
+  if (loading) return <BrandLoader feature="parametres" label="Chargement…" />;
 
   return (
     <div>

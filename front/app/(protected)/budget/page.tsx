@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ProgressBar } from "@/components/ui/loading/ProgressBar";
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 import { Modal } from "@/components/ui/modal/Modal";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -238,7 +239,7 @@ export default function BudgetPage() {
   }
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+    return <BrandLoader feature="budget" label="Chargement…" />;
   }
 
   if (error && !hasLoaded) {

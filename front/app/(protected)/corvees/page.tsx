@@ -197,7 +197,7 @@ export default function CorveesPage() {
         }
     };
 
-    if (loading) return <Loader />;
+    if (loading) return <Loader feature="corvees" />;
 
     return (
         <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-6 lg:px-10 lg:pb-16 lg:pt-10">

@@ -1,5 +1,5 @@
-"use client"
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 
 export default function Loading() {
-    return <p>Chargement…</p>;
+  return <BrandLoader feature="chat" label="Chargement…" />;
 }
