@@ -83,7 +83,7 @@ function MagicLinkVerifyContent() {
 
           <p className="text-[15px] text-ink-soft leading-[23px]">
             {status === 'ready' &&
-              'Cliquez sur le bouton ci-dessous pour vous connecter à votre compte Homee-z.'}
+              "Cliquez sur le bouton ci-dessous pour vous connecter à votre compte Homee'z."}
             {status === 'loading' && 'Vous allez être redirigé vers votre foyer dans un instant.'}
             {status === 'success' && 'Vous allez être redirigé vers votre tableau de bord dans un instant.'}
             {status === 'error' && errorMessage}
