@@ -1,5 +1,5 @@
 import { Loader } from "@/components/ui/loading/Loader";
 
 export default function RappelsLoading() {
-    return <Loader />;
+    return <Loader feature="rappels" />;
 }
