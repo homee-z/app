@@ -22,7 +22,6 @@ import {
   RegisterPushSubscriptionUsecase,
   RemovePushSubscriptionUsecase,
 } from '../../../../application/usecases/users/push-subscription.usecase';
-import { SendPushNotificationUsecase } from '../../../../application/usecases/users/send-push-notification.usecase';
 import { UpdateNotificationPreferencesDto } from './dto/notification-preferences.dto';
 import {
   RegisterPushSubscriptionDto,
@@ -44,7 +43,6 @@ export class UserSettingsController {
     private readonly updateNotifications: UpdateNotificationPreferencesUsecase,
     private readonly registerPush: RegisterPushSubscriptionUsecase,
     private readonly removePush: RemovePushSubscriptionUsecase,
-    private readonly sendPush: SendPushNotificationUsecase,
   ) {}
 
   @Post('avatar')
@@ -103,18 +101,5 @@ export class UserSettingsController {
     @Body() dto: RemovePushSubscriptionDto,
   ) {
     await this.removePush.execute(user.sub, dto.endpoint);
-  }
-
-  @Post('push-subscriptions/test')
-  sendTestPush(@CurrentUser() user: Me) {
-    return this.sendPush.execute(
-      user.sub,
-      {
-        title: "Homee'z",
-        body: 'Les notifications push sont bien activées sur cet appareil.',
-        url: '/parametres/profil',
-      },
-      { ignorePreference: true },
-    );
   }
 }
