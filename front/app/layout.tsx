@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import Script from "next/script";
-import CookieBanner from "./_components/cookie-banner";
-import PwaRegister from "./_components/pwa-register";
+import CookieBanner from "@/components/ui/cookie-banner";
+import PwaRegister from "@/components/ui/pwa-register";
 import "./globals.css";
 import { NotificationProvider } from "@/components/context/NotificationProvider";
 
