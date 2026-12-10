@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { SettingsTabs } from '@/components/navigation/SettingsTabs';
 import { useRouter } from 'next/navigation';
 import {
@@ -10,7 +10,6 @@ import {
   getPushPublicKey,
   registerPushSubscription,
   removePushSubscription,
-  sendTestPushNotification,
   updateNotificationPreferences,
   updateProfile,
   uploadAvatar,
@@ -19,6 +18,9 @@ import { type NotificationPreferences, type UserProfile } from '@/types/user.typ
 import { HouseholdsCard } from './households-card';
 import { ApiError, UnauthorizedError, frenchError } from '@/lib/errors';
 import {
+  getDeviceLabel,
+  getDevicePushHint,
+  hasDevicePushSubscription,
   subscribeDeviceToPush,
   unsubscribeDeviceFromPush,
 } from '@/lib/pwa/push';
@@ -26,6 +28,7 @@ import { Card, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
@@ -44,7 +47,6 @@ function prefsErrorMessage(err: unknown): string {
 
 const NOTIFICATION_OPTIONS: { key: keyof NotificationPreferences; label: string }[] = [
   { key: 'weeklySummary', label: 'Résumé hebdomadaire' },
-  { key: 'pushEnabled', label: 'Notifications push' },
   { key: 'choreReminders', label: 'Rappels de corvées' },
 ];
 
@@ -65,7 +67,17 @@ export default function ProfilPage() {
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
   const [prefsError, setPrefsError] = useState<string | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
-  const [pushTesting, setPushTesting] = useState(false);
+  const [deviceSubscribed, setDeviceSubscribed] = useState(false);
+  const deviceLabel = useSyncExternalStore(
+    () => () => {},
+    getDeviceLabel,
+    () => 'Cet appareil',
+  );
+  const devicePushHint = useSyncExternalStore(
+    () => () => {},
+    getDevicePushHint,
+    () => null,
+  );
   const [pushStatus, setPushStatus] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -137,8 +149,14 @@ export default function ProfilPage() {
     }
   };
 
+  useEffect(() => {
+    void hasDevicePushSubscription()
+      .then(setDeviceSubscribed)
+      .catch(() => setDeviceSubscribed(false));
+  }, []);
+
   const togglePref = async (key: keyof NotificationPreferences) => {
-    if (!prefs || (key === 'pushEnabled' && pushBusy)) return;
+    if (!prefs) return;
     const previous = prefs;
     const nextValue = !prefs[key];
     setPrefsError(null);
@@ -146,63 +164,49 @@ export default function ProfilPage() {
     setPrefs({ ...prefs, [key]: nextValue });
 
     try {
-      if (key === 'pushEnabled') {
-        setPushBusy(true);
-        if (nextValue) {
-          const { publicKey } = await getPushPublicKey();
-          if (!publicKey) {
-            throw new Error(
-              "Les notifications push ne sont pas encore configurées sur le serveur.",
-            );
-          }
-          const subscription = await subscribeDeviceToPush(publicKey);
-          await registerPushSubscription(subscription);
-          setPushStatus('Notifications push activées sur cet appareil.');
-        } else {
-          const endpoint = await unsubscribeDeviceFromPush();
-          if (endpoint) {
-            await removePushSubscription(endpoint);
-          }
-          setPushStatus('Notifications push désactivées.');
-        }
-      }
-
       setPrefs(await updateNotificationPreferences({ [key]: nextValue }));
     } catch (err) {
       setPrefs(previous);
       if (err instanceof UnauthorizedError) return handleError(err);
       setPrefsError(prefsErrorMessage(err));
-    } finally {
-      if (key === 'pushEnabled') setPushBusy(false);
     }
   };
 
-  const handleTestPush = async () => {
-    if (pushTesting) return;
+  const handleToggleDevicePush = async (enable: boolean) => {
+    if (!prefs || pushBusy) return;
+    const previous = prefs;
     setPrefsError(null);
     setPushStatus(null);
-    setPushTesting(true);
+    setPushBusy(true);
 
     try {
-      const res = await sendTestPushNotification();
-      if (!res.configured) {
-        setPrefsError(
-          "Les clés VAPID ne sont pas configurées sur le serveur.",
-        );
-      } else if (res.sent === 0) {
-        setPrefsError(
-          "Aucun appareil actif trouvé. Désactivez puis réactivez « Notifications push » sur cet appareil.",
-        );
+      if (enable) {
+        const { publicKey } = await getPushPublicKey();
+        if (!publicKey) {
+          throw new Error(
+            "Les notifications push ne sont pas encore configurées sur le serveur.",
+          );
+        }
+        const subscription = await subscribeDeviceToPush(publicKey);
+        await registerPushSubscription(subscription);
+        setDeviceSubscribed(true);
+        setPrefs(await updateNotificationPreferences({ pushEnabled: true }));
+        setPushStatus(`Notifications push activées sur ${deviceLabel}.`);
       } else {
-        setPushStatus(
-          `Notification test envoyée (${res.sent} appareil${res.sent > 1 ? 's' : ''}).`,
-        );
+        const endpoint = await unsubscribeDeviceFromPush();
+        if (endpoint) {
+          await removePushSubscription(endpoint);
+        }
+        setDeviceSubscribed(false);
+        setPrefs(await updateNotificationPreferences({ pushEnabled: false }));
+        setPushStatus(`Notifications push désactivées sur ${deviceLabel}.`);
       }
     } catch (err) {
+      setPrefs(previous);
       if (err instanceof UnauthorizedError) return handleError(err);
-      setPrefsError("Impossible d'envoyer la notification test.");
+      setPrefsError(prefsErrorMessage(err));
     } finally {
-      setPushTesting(false);
+      setPushBusy(false);
     }
   };
 
@@ -236,7 +240,7 @@ export default function ProfilPage() {
     }
   };
 
-  if (loading) return <p className="p-8 text-ink-faint">Chargement…</p>;
+  if (loading) return <BrandLoader feature="parametres" label="Chargement…" />;
 
   return (
     <div>
@@ -342,36 +346,79 @@ export default function ProfilPage() {
 
         {profile && <HouseholdsCard userId={profile.id} />}
 
-        <Card breakpoint="sm" className="space-y-3.5">
+        <Card breakpoint="sm" className="space-y-4">
           <CardTitle breakpoint="sm">Notifications</CardTitle>
-          {NOTIFICATION_OPTIONS.map(({ key, label }) => {
-            const on = Boolean(prefs?.[key]);
-            return (
-              <div key={key} className="flex items-center justify-between">
-                <span id={`pref-${key}`} className="text-[13.5px] text-ink">
-                  {label}
+
+          <div className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[13.5px] font-semibold text-ink">
+                  Notifications push
                 </span>
-                <Switch
-                  checked={on}
-                  aria-labelledby={`pref-${key}`}
-                  disabled={!prefs || (key === 'pushEnabled' && pushBusy)}
-                  onChange={() => togglePref(key)}
-                />
+                {prefs?.pushEnabled && deviceSubscribed ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-0.5 text-[11.5px] font-bold text-success">
+                    <span className="size-1.5 rounded-full bg-success" />
+                    Activées
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-2.5 py-0.5 text-[11.5px] font-bold text-ink-soft">
+                    Désactivées
+                  </span>
+                )}
               </div>
-            );
-          })}
-          {prefs?.pushEnabled && (
-            <div className="pt-1">
-              <button
-                type="button"
-                disabled={pushTesting || pushBusy}
-                onClick={() => void handleTestPush()}
-                className="rounded-xl border border-line bg-surface px-3.5 py-2 text-[12.5px] font-bold text-ink-strong transition-colors hover:bg-surface-alt disabled:opacity-50"
-              >
-                {pushTesting ? 'Envoi…' : 'Envoyer une notification test'}
-              </button>
+              <p className="mt-0.5 text-[12.5px] text-ink-faint">
+                Appareil actuel : {deviceLabel}
+              </p>
+              {devicePushHint && (
+                <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
+                  {devicePushHint}
+                </p>
+              )}
             </div>
-          )}
+
+            {prefs?.pushEnabled && deviceSubscribed ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="form"
+                loading={pushBusy}
+                disabled={!prefs}
+                onClick={() => void handleToggleDevicePush(false)}
+              >
+                Désactiver
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="form"
+                loading={pushBusy}
+                disabled={!prefs}
+                onClick={() => void handleToggleDevicePush(true)}
+              >
+                Activer sur cet appareil
+              </Button>
+            )}
+          </div>
+
+          <div className="space-y-3 border-t border-line-soft pt-3">
+            {NOTIFICATION_OPTIONS.map(({ key, label }) => {
+              const on = Boolean(prefs?.[key]);
+              return (
+                <div key={key} className="flex items-center justify-between">
+                  <span id={`pref-${key}`} className="text-[13.5px] text-ink">
+                    {label}
+                  </span>
+                  <Switch
+                    checked={on}
+                    aria-labelledby={`pref-${key}`}
+                    disabled={!prefs}
+                    onChange={() => togglePref(key)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
           {pushStatus && (
             <p role="status" className="text-[13px] text-ink">
               {pushStatus}

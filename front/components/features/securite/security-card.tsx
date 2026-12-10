@@ -681,7 +681,7 @@ export function SecurityCard({
           <div>
             <CardTitle breakpoint="sm">Mes Appareils Connectés</CardTitle>
             <p className="mt-0.5 text-[13px] text-ink-faint">
-              Sessions actives sur votre compte Homee-z.
+              Sessions actives sur votre compte Homee&apos;z.
             </p>
           </div>
           {sessions.length > 1 && (

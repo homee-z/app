@@ -472,7 +472,7 @@ export default function RappelsPage() {
     );
   }
 
-  if (loading) return <Loader />;
+  if (loading) return <Loader feature="rappels" />;
 
   const footer = (
     <>

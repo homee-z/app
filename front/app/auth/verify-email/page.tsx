@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { authApi } from '@/lib/api/auth.api';
 import { ApiError } from '@/lib/errors';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 
 function EmailVerifyContent() {
   const router = useRouter();
@@ -83,9 +84,9 @@ function EmailVerifyContent() {
 
           <p className="text-[15px] text-ink-soft leading-[23px]">
             {status === 'ready' &&
-              'Cliquez sur le bouton ci-dessous pour activer votre compte Homee-z.'}
+              "Cliquez sur le bouton ci-dessous pour activer votre compte Homee'z."}
             {status === 'loading' &&
-              'Nous activons votre compte Homee-z, veuillez patienter.'}
+              "Nous activons votre compte Homee'z, veuillez patienter."}
             {status === 'success' &&
               'Votre compte est activé. Redirection vers votre espace…'}
             {status === 'error' && errorMessage}
@@ -117,13 +118,7 @@ function EmailVerifyContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
-          Chargement...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader fullScreen />}>
       <EmailVerifyContent />
     </Suspense>
   );

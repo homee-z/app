@@ -1,5 +1,5 @@
-"use client"
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 
-export default function CourseLoading() {
-    return <p>Chargement…</p>;
+export default function Loading() {
+  return <BrandLoader feature="courses" label="Chargement…" />;
 }

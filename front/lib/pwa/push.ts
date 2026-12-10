@@ -21,15 +21,49 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuf
   return outputArray;
 }
 
+const SW_READY_TIMEOUT_MS = 10_000;
+const PUSH_SUBSCRIBE_TIMEOUT_MS = 12_000;
+
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  message: string,
+): Promise<T> {
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timerId = setTimeout(() => reject(new Error(message)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timerId !== undefined) clearTimeout(timerId);
+  }
+}
+
 async function getReadyRegistration(): Promise<ServiceWorkerRegistration> {
   const existing = await navigator.serviceWorker.getRegistration("/");
-  if (!existing) {
-    await navigator.serviceWorker.register("/sw.js", {
+  if (existing?.active) {
+    return existing;
+  }
+
+  const registration =
+    existing ??
+    (await navigator.serviceWorker.register("/sw.js", {
       scope: "/",
       updateViaCache: "none",
-    });
+    }));
+
+  if (registration.active) {
+    return registration;
   }
-  return navigator.serviceWorker.ready;
+
+  return withTimeout(
+    navigator.serviceWorker.ready,
+    SW_READY_TIMEOUT_MS,
+    "Le service worker met trop de temps à démarrer. Rechargez la page puis réessayez.",
+  );
 }
 
 export async function subscribeDeviceToPush(
@@ -59,10 +93,14 @@ export async function subscribeDeviceToPush(
   let subscription = await registration.pushManager.getSubscription();
 
   if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey),
-    });
+    subscription = await withTimeout(
+      registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      }),
+      PUSH_SUBSCRIBE_TIMEOUT_MS,
+      "Impossible d'enregistrer l'abonnement push auprès du navigateur (délai dépassé).",
+    );
   }
 
   const json = subscription.toJSON();
@@ -91,5 +129,61 @@ export async function unsubscribeDeviceFromPush(): Promise<string | null> {
   const { endpoint } = subscription;
   await subscription.unsubscribe();
   return endpoint;
+}
+
+export async function hasDevicePushSubscription(): Promise<boolean> {
+  if (!isPushSupported() || Notification.permission !== "granted") {
+    return false;
+  }
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const subscription = await registration?.pushManager.getSubscription();
+  return Boolean(subscription);
+}
+
+export function getDeviceLabel(): string {
+  if (typeof navigator === "undefined") return "Cet appareil";
+  const ua = navigator.userAgent;
+  const browser = /Edg\//i.test(ua)
+    ? "Edge"
+    : /Chrome|CriOS/i.test(ua)
+      ? "Chrome"
+      : /Firefox|FxiOS/i.test(ua)
+        ? "Firefox"
+        : /Safari/i.test(ua)
+          ? "Safari"
+          : "Navigateur";
+
+  const os = /iPhone|iPad|iPod/i.test(ua)
+    ? "iOS"
+    : /Android/i.test(ua)
+      ? "Android"
+      : /Mac OS X|Macintosh/i.test(ua)
+        ? "macOS"
+        : /Windows/i.test(ua)
+          ? "Windows"
+          : /Linux/i.test(ua)
+            ? "Linux"
+            : "";
+
+  return os ? `${browser} sur ${os}` : browser;
+}
+
+export function getDevicePushHint(): string | null {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent;
+
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    return "Sur iPhone/iPad, installez d'abord l'application (« Partager → Sur l'écran d'accueil ») puis activez les notifications.";
+  }
+  if (/Android/i.test(ua)) {
+    return "Sur Android, vérifiez que les notifications du navigateur (ou de l'application installée) sont autorisées dans les paramètres de l'appareil.";
+  }
+  if (/Mac OS X|Macintosh/i.test(ua)) {
+    return "Sur macOS, vérifiez que les bannières sont autorisées pour votre navigateur dans Réglages Système → Notifications (et que le mode Concentration est désactivé).";
+  }
+  if (/Windows/i.test(ua)) {
+    return "Sur Windows, vérifiez que les notifications du navigateur sont autorisées dans Paramètres → Système → Notifications (hors mode Ne pas déranger).";
+  }
+  return null;
 }
 

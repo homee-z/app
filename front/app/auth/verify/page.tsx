@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { authApi } from '@/lib/api/auth.api';
 import { ApiError } from '@/lib/errors';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 
 function MagicLinkVerifyContent() {
   const router = useRouter();
@@ -83,7 +84,7 @@ function MagicLinkVerifyContent() {
 
           <p className="text-[15px] text-ink-soft leading-[23px]">
             {status === 'ready' &&
-              'Cliquez sur le bouton ci-dessous pour vous connecter à votre compte Homee-z.'}
+              "Cliquez sur le bouton ci-dessous pour vous connecter à votre compte Homee'z."}
             {status === 'loading' && 'Vous allez être redirigé vers votre foyer dans un instant.'}
             {status === 'success' && 'Vous allez être redirigé vers votre tableau de bord dans un instant.'}
             {status === 'error' && errorMessage}
@@ -115,13 +116,7 @@ function MagicLinkVerifyContent() {
 
 export default function MagicLinkVerifyPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
-          Chargement...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader fullScreen />}>
       <MagicLinkVerifyContent />
     </Suspense>
   );
