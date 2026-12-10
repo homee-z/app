@@ -55,9 +55,3 @@ export const removePushSubscription = (endpoint: string) =>
     method: 'DELETE',
     body: JSON.stringify({ endpoint }),
   });
-
-export const sendTestPushNotification = () =>
-  request<{ configured: boolean; sent: number; removed: number }>(
-    '/users/me/push-subscriptions/test',
-    { method: 'POST' },
-  );
