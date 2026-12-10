@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/avatar/Avatar";
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 
 function formatTime(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(
@@ -119,7 +120,7 @@ export default function ChatPage() {
   }
 
   if (loading) {
-    return <p className="px-5 py-12 text-[14px] text-ink-faint">Chargement…</p>;
+    return <BrandLoader feature="chat" label="Chargement…" />;
   }
 
   if (error && !hasLoaded) {

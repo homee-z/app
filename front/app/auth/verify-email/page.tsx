@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { authApi } from '@/lib/api/auth.api';
 import { ApiError } from '@/lib/errors';
+import { BrandLoader } from '@/components/ui/loading/BrandLoader';
 
 function EmailVerifyContent() {
   const router = useRouter();
@@ -117,13 +118,7 @@ function EmailVerifyContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-surface text-ink-faint">
-          Chargement...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader fullScreen />}>
       <EmailVerifyContent />
     </Suspense>
   );

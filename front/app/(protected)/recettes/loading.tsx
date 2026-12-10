@@ -1,5 +1,5 @@
-"use client"
+import { BrandLoader } from "@/components/ui/loading/BrandLoader";
 
-export default function RecetteLoading() {
-    return <p>Chargement…</p>;
+export default function Loading() {
+  return <BrandLoader label="Chargement…" />;
 }

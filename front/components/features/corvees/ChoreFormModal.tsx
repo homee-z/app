@@ -150,13 +150,13 @@ export function ChoreFormModal({
                 aria-modal="true"
                 aria-labelledby={titleId}
                 onClick={(event) => event.stopPropagation()}
-                className="flex max-h-[92dvh] w-full flex-col overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-3.5
+                className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white px-5 pb-6 pt-3.5
                     shadow-[0_20px_60px_-20px_rgba(0,0,0,0.35)] lg:max-h-[90dvh] lg:w-120 lg:rounded-3xl lg:p-8"
             >
                 <span className="mx-auto mb-4 h-1 w-9 shrink-0 rounded-full bg-line lg:hidden" aria-hidden />
 
-                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 lg:gap-5">
-                    <div className="flex items-center justify-between">
+                <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col gap-4 lg:gap-5">
+                    <div className="flex shrink-0 items-center justify-between">
                         <h2 id={titleId} className="font-display text-[17px] font-extrabold text-ink lg:text-[19px]">
                             {isEdit ? "Modifier la corvée" : "Nouvelle corvée"}
                         </h2>
@@ -164,6 +164,8 @@ export function ChoreFormModal({
                             <X size={18} aria-hidden />
                         </button>
                     </div>
+
+                    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1 lg:gap-5">
 
                     <Field label="Nom">
                         <input
@@ -377,9 +379,11 @@ export function ChoreFormModal({
                         </div>
                     </div>
 
-                    {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+                    </div>
 
-                    <div className="hidden items-center gap-2.5 lg:flex">
+                    {error && <p role="alert" className="shrink-0 text-sm text-danger">{error}</p>}
+
+                    <div className="hidden shrink-0 items-center gap-2.5 border-t border-line-soft pt-4 lg:flex">
                         {isEdit && canDelete && (
                             <button type="button" onClick={() => onDelete(chore)} className="cursor-pointer text-[13.5px] font-bold text-danger hover:text-danger-dark">
                                 Supprimer
@@ -395,7 +399,7 @@ export function ChoreFormModal({
                         </div>
                     </div>
 
-                    <div className="flex flex-col items-center gap-4 lg:hidden">
+                    <div className="flex shrink-0 flex-col items-center gap-4 border-t border-line-soft pt-4 lg:hidden">
                         <Button type="submit" size="form" fullWidth loading={saving}>
                             {isEdit ? "Enregistrer" : "Créer la corvée"}
                         </Button>

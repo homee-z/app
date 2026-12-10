@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { NotFoundBlobs } from "./_components/not-found-blobs";
+import { NotFoundBlobs } from "@/components/features/landing/not-found-blobs";
 
 export const metadata: Metadata = {
   title: "Page introuvable — Homee'z",
