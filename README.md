@@ -4,6 +4,7 @@ Application de gestion de foyer partagé — corvées, courses, calendrier, chat
 
 > Projet annuel — ESGI Paris, Master 2 Ingénierie du Web (2026–2027)
 > Équipe : Karen, Lyly, Elias, Dane
+> 🔗 Démo en ligne : [home-ez.app](https://home-ez.app)
 
 ## Fonctionnalités
 
@@ -196,6 +197,6 @@ Le détail complet (types, scopes, exemples commentés) est dans le document de 
 - Conventions & nommage
 - Documentation back-end (Clean Architecture, endpoints, modules)
 - Documentation front-end (pages, composants, hooks)
-- Documentation infrastructure (Docker, VPS, CI/CD, observabilité, backup)
+- Documentation infrastructure (Docker, VPS, CI/CD, sécurité, observabilité, backup)
 - Maquettage Figma
 - Répartition des tâches & planning
