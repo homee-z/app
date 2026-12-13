@@ -73,7 +73,7 @@ describe("ShoppingListDetailPage", () => {
     await screen.findByText("Cette liste est vide");
 
     await user.type(screen.getByLabelText("Nom de l'item"), "Lait");
-    await user.click(screen.getByRole("button", { name: /ajouter un item/i }));
+    await user.click(screen.getByRole("button", { name: /^ajouter$/i }));
 
     await screen.findByRole("alert");
 
@@ -101,7 +101,7 @@ describe("ShoppingListDetailPage", () => {
     await screen.findByText("Cette liste est vide");
 
     await user.type(screen.getByLabelText("Nom de l'item"), "Lait");
-    await user.click(screen.getByRole("button", { name: /ajouter un item/i }));
+    await user.click(screen.getByRole("button", { name: /^ajouter$/i }));
 
     await waitFor(() => expect(screen.getByLabelText("Nom de l'item")).toHaveValue(""));
   });
