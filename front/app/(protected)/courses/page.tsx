@@ -244,7 +244,7 @@ export default function CoursesPage() {
 
               return (
                 <Card as="div" key={list.id} className="flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     {renamingId === list.id ? (
                       <form
                         className="flex flex-1 gap-2"
