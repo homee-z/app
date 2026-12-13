@@ -3,7 +3,7 @@
 Application de gestion de foyer partagé — corvées, courses, calendrier, chat et budget, pensée pour les colocations et les familles.
 
 > Projet annuel — ESGI Paris, Master 2 Ingénierie du Web (2026–2027)
-> Équipe : Karen, Lyly, Elias, Dane
+> Équipe : Karen, Lytween, Elias, Dane
 > 🔗 Démo en ligne : [home-ez.app](https://home-ez.app)
 
 ## Fonctionnalités
