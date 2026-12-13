@@ -184,7 +184,7 @@ export function AppNav({ avatarUrl = null }: { avatarUrl?: string | null }) {
                 </div>
             </nav>
 
-            <div ref={mobileRef} className="ds-md:hidden">
+            <div ref={mobileRef} className="relative ds-md:hidden">
                 <div className="flex items-center justify-between px-5 py-3.5">
                     <Logo className="text-[17px]" onClick={closeMobile} />
                     <button
@@ -199,8 +199,13 @@ export function AppNav({ avatarUrl = null }: { avatarUrl?: string | null }) {
                     </button>
                 </div>
 
+                {/* Le menu s’affiche par-dessus la page, sous la barre du haut, au lieu de pousser le contenu vers le bas. */}
                 {mobileOpen && (
-                    <nav id="mobile-nav" aria-label="Navigation principale" className={`w-full ${PANEL}`}>
+                    <nav
+                        id="mobile-nav"
+                        aria-label="Navigation principale"
+                        className={`absolute inset-x-0 top-full z-50 ${PANEL} border-x-0 shadow-[0_12px_24px_-12px_rgba(0,0,0,0.25)]`}
+                    >
                         {[...PRIMARY, ...more].map((item) => (
                             <NavLink key={item.href} item={item} pathname={pathname} onClick={closeMobile} />
                         ))}
