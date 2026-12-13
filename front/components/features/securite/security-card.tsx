@@ -7,7 +7,7 @@ import {
   UserSessionView,
   SecurityAuditLogView,
 } from '@/lib/api/auth.api';
-import { frenchError } from '@/lib/errors';
+import { ApiError, frenchError } from '@/lib/errors';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card, CardTitle } from '@/components/ui/Card';
@@ -182,7 +182,7 @@ export function SecurityCard({
       setGoogleSuccess('Compte Google dissocié avec succès.');
       refreshLogs();
     } catch (e) {
-      setGoogleError(frenchError(e));
+      setGoogleError(e instanceof ApiError ? e.message : frenchError(e));
     } finally {
       setLinkingGoogle(false);
     }
@@ -218,7 +218,7 @@ export function SecurityCard({
       setSuccess('Double authentification activée avec succès.');
       refreshLogs();
     } catch (e) {
-      setError(frenchError(e));
+      setError(e instanceof ApiError ? e.message : frenchError(e));
     } finally {
       setLoading2fa(false);
     }
@@ -238,7 +238,7 @@ export function SecurityCard({
       setSuccess('Double authentification désactivée.');
       refreshLogs();
     } catch (e) {
-      setError(frenchError(e));
+      setError(e instanceof ApiError ? e.message : frenchError(e));
     } finally {
       setLoading2fa(false);
     }
