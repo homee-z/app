@@ -349,8 +349,8 @@ export default function ProfilPage() {
         <Card breakpoint="sm" className="space-y-4">
           <CardTitle breakpoint="sm">Notifications</CardTitle>
 
-          <div className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
+          <div className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[13.5px] font-semibold text-ink">
                   Notifications push
@@ -370,7 +370,7 @@ export default function ProfilPage() {
                 Appareil actuel : {deviceLabel}
               </p>
               {devicePushHint && (
-                <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
+                <p className="mt-1 text-[12px] leading-relaxed text-pretty text-ink-soft">
                   {devicePushHint}
                 </p>
               )}
@@ -380,22 +380,26 @@ export default function ProfilPage() {
               <Button
                 type="button"
                 variant="secondary"
-                size="form"
+                size="xs"
                 loading={pushBusy}
                 disabled={!prefs}
+                aria-label="Désactiver les notifications push sur cet appareil"
                 onClick={() => void handleToggleDevicePush(false)}
+                className="shrink-0 self-start whitespace-nowrap sm:self-center"
               >
                 Désactiver
               </Button>
             ) : (
               <Button
                 type="button"
-                size="form"
+                size="xs"
                 loading={pushBusy}
                 disabled={!prefs}
+                aria-label="Activer les notifications push sur cet appareil"
                 onClick={() => void handleToggleDevicePush(true)}
+                className="shrink-0 self-start whitespace-nowrap sm:self-center"
               >
-                Activer sur cet appareil
+                Activer
               </Button>
             )}
           </div>

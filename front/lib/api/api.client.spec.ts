@@ -73,6 +73,19 @@ describe("request", () => {
     message: "Compte verrouillé",
   });
 });
+
+  it("préserve le message métier du back sur une erreur 401 au login", async () => {
+    fetchMock.mockResolvedValueOnce({
+      status: 401,
+      ok: false,
+      json: async () => ({ message: "Identifiants incorrects" }),
+    } as unknown as Response);
+
+    await expect(request("/auth/login")).rejects.toMatchObject({
+      name: "UnauthorizedError",
+      message: "Identifiants incorrects",
+    });
+  });
 });
 
 describe("refreshSession", () => {
