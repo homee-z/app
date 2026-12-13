@@ -346,6 +346,13 @@ body {
   }
 }
 
+/* Barre de défilement fine et discrète, aux couleurs de l’appli. */
+@utility scrollbar-soft {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-ghost) transparent;
+  scrollbar-gutter: stable;
+}
+
 .onboarding-track {
   display: flex;
   overflow-x: auto;

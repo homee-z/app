@@ -101,5 +101,24 @@ describe('AuthSessionService cookie domain', () => {
       expect.objectContaining({ maxAge: 14 * 24 * 60 * 60 * 1000 }),
     );
   });
+
+  it('clears both domain-scoped and host-only cookies in production', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.FRONTEND_URL = 'https://home-ez.app';
+    delete process.env.COOKIE_DOMAIN;
+
+    const service = createService();
+    const clearCookie = jest.fn();
+    service.clearAuthCookies({ clearCookie } as never);
+
+    expect(clearCookie).toHaveBeenCalledWith(
+      'refresh_token',
+      expect.objectContaining({ domain: '.home-ez.app', path: '/' }),
+    );
+    expect(clearCookie).toHaveBeenCalledWith(
+      'refresh_token',
+      expect.not.objectContaining({ domain: expect.anything() }),
+    );
+  });
 });
 

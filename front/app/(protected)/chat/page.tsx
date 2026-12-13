@@ -137,8 +137,8 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
-      <main className="mx-auto flex h-screen w-full max-w-[720px] flex-col gap-3 px-5 pb-5 pt-7 lg:px-6 lg:pt-12">
+    <div className="h-full bg-surface">
+      <main className="mx-auto flex h-full w-full max-w-[720px] flex-col gap-3 px-5 pb-5 pt-7 lg:px-6 lg:pt-12">
         <div>
           <h1 className="font-display text-[21px] font-extrabold text-ink lg:text-[26px]">
             Chat du foyer

@@ -476,7 +476,6 @@ function MessagingVisual() {
       aria-hidden="true"
       className="relative mx-auto w-full max-w-[660px] pb-4 lg:pb-20"
     >
-      {/* Wireframe PC / Navigateur fidèle à /chat */}
       <div className="hover-lift overflow-hidden rounded-2xl border border-line-sand bg-white shadow-[0_18px_40px_rgba(32,36,27,0.08)]">
         <div className="flex items-center justify-between border-b border-line-cream bg-surface-warm px-4 py-2.5">
           <div className="flex items-center gap-1.5">
@@ -552,7 +551,6 @@ function MessagingVisual() {
         </div>
       </div>
 
-      {/* Téléphone superposé avec le même ratio exact 19,5:9 (6/13) */}
       <PhoneMockup className="mx-auto mt-6 lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
         <div>
           <div className="border-b border-line-pale pb-2">

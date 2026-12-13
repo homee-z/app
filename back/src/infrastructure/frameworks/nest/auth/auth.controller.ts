@@ -416,37 +416,52 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    let sessionId: string | undefined;
+    const sessionIds = new Set<string>();
     let userId: string | undefined;
 
-    const rawRefreshToken = request?.cookies?.['refresh_token'];
-    if (rawRefreshToken) {
-      try {
-        const payload = await this.jwtService.verifyAsync(rawRefreshToken, {
-          secret: this.authSessionService.getRefreshSecret(),
-        });
-        sessionId = payload?.sessionId;
-        userId = payload?.sub;
-      } catch {}
+    const refreshTokens = new Set<string>();
+    const parsedRefresh = request?.cookies?.['refresh_token'];
+    if (typeof parsedRefresh === 'string' && parsedRefresh) {
+      refreshTokens.add(parsedRefresh);
     }
-
-    if (!sessionId || !userId) {
-      const authHeader = request?.headers?.authorization;
-      const [type, bearer] = authHeader?.split(' ') ?? [];
-      const rawAccessToken =
-        request?.cookies?.['access_token'] ||
-        (type === 'Bearer' ? bearer : undefined);
-      if (rawAccessToken) {
-        try {
-          const payload = await this.jwtService.verifyAsync(rawAccessToken);
-          sessionId = sessionId ?? payload?.sessionId;
-          userId = userId ?? payload?.sub;
-        } catch {}
+    const rawCookieHeader = request?.headers?.cookie;
+    if (typeof rawCookieHeader === 'string') {
+      for (const part of rawCookieHeader.split(';')) {
+        const trimmed = part.trim();
+        if (trimmed.startsWith('refresh_token=')) {
+          const val = trimmed.slice('refresh_token='.length).trim();
+          if (val) refreshTokens.add(val);
+        }
       }
     }
 
-    if (sessionId && this.authSessionService.sessionRepository) {
-      await this.authSessionService.sessionRepository.revoke(sessionId);
+    for (const token of refreshTokens) {
+      try {
+        const payload = await this.jwtService.verifyAsync(token, {
+          secret: this.authSessionService.getRefreshSecret(),
+        });
+        if (payload?.sessionId) sessionIds.add(payload.sessionId);
+        userId = userId ?? payload?.sub;
+      } catch {}
+    }
+
+    const authHeader = request?.headers?.authorization;
+    const [type, bearer] = authHeader?.split(' ') ?? [];
+    const rawAccessToken =
+      request?.cookies?.['access_token'] ||
+      (type === 'Bearer' ? bearer : undefined);
+    if (rawAccessToken) {
+      try {
+        const payload = await this.jwtService.verifyAsync(rawAccessToken);
+        if (payload?.sessionId) sessionIds.add(payload.sessionId);
+        userId = userId ?? payload?.sub;
+      } catch {}
+    }
+
+    if (this.authSessionService.sessionRepository) {
+      for (const sid of sessionIds) {
+        await this.authSessionService.sessionRepository.revoke(sid);
+      }
     }
 
     if (userId) {

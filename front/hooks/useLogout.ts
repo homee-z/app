@@ -19,7 +19,8 @@ export function useLogout() {
             await authApi.logout();
         } catch {} finally {
             await clearOfflineSession().catch(() => {});
-            router.push("/login");
+            router.replace("/login");
+            router.refresh();
         }
     }, [router]);
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useHousehold } from "@/hooks/useHousehold";
 import { getShoppingList } from "@/lib/api/shopping-lists.api";
@@ -165,7 +166,7 @@ export default function ShoppingListDetailPage() {
                 disabled={busy === "add" || name.trim().length === 0}
                 size="form"
               >
-                {busy === "add" ? "…" : "Ajouter un item"}
+                {busy === "add" ? "…" : "Ajouter"}
               </Button>
             </form>
           </Card>
@@ -221,42 +222,56 @@ export default function ShoppingListDetailPage() {
                   </form>
                 ) : (
                   <>
-                    <input
-                      type="checkbox"
-                      checked={item.isChecked}
-                      disabled={isGuest || busy === item.id}
-                      onChange={() =>
-                        run(item.id, async () => {
-                          const updated = await toggleShoppingItemChecked(
-                            household.id,
-                            listId,
-                            item.id,
-                            !item.isChecked,
-                          );
-                          if (!updated) {
-                            setItems((prev) =>
-                              prev.map((it) =>
-                                it.id === item.id
-                                  ? { ...it, isChecked: !it.isChecked }
-                                  : it,
-                              ),
+                    <label
+                      className={`flex shrink-0 items-center ${
+                        isGuest || busy === item.id ? "cursor-not-allowed" : "cursor-pointer"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={item.isChecked}
+                        disabled={isGuest || busy === item.id}
+                        onChange={() =>
+                          run(item.id, async () => {
+                            const updated = await toggleShoppingItemChecked(
+                              household.id,
+                              listId,
+                              item.id,
+                              !item.isChecked,
                             );
-                          }
-                          return updated;
-                        })
-                      }
-                      aria-label={`Cocher ${item.name}`}
-                      className="size-5 shrink-0 accent-brand disabled:cursor-not-allowed"
-                    />
+                            if (!updated) {
+                              setItems((prev) =>
+                                prev.map((it) =>
+                                  it.id === item.id
+                                    ? { ...it, isChecked: !it.isChecked }
+                                    : it,
+                                ),
+                              );
+                            }
+                            return updated;
+                          })
+                        }
+                        aria-label={`Cocher ${item.name}`}
+                        className="peer sr-only"
+                      />
+                      <span
+                        aria-hidden
+                        className={`flex size-5 items-center justify-center rounded-md ring-[1.5px] ring-inset peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${
+                          item.isChecked ? "bg-brand ring-brand" : "bg-white ring-line"
+                        } ${isGuest || busy === item.id ? "opacity-60" : ""}`}
+                      >
+                        {item.isChecked && <Check className="size-3.5 text-white" strokeWidth={3} />}
+                      </span>
+                    </label>
                     <div className="min-w-0 flex-1">
                       <p
                         className={`truncate text-[14px] font-bold ${item.isChecked ? "text-ink-faint line-through" : "text-ink"}`}
                       >
+                        {item.quantity && (
+                          <span className="font-normal text-ink-faint">{item.quantity} </span>
+                        )}
                         {item.name}
                       </p>
-                      {item.quantity && (
-                        <p className="text-[12px] text-ink-faint">{item.quantity}</p>
-                      )}
                     </div>
                     {!isGuest && (
                       <div className="flex items-center gap-3">

@@ -25,6 +25,12 @@ const STATUS_DOT: Record<ChoreStatus, string> = {
     done: "bg-success-dark",
 };
 
+// Les colonnes prennent la hauteur de l’écran (moins l’en-tête de la page et les filtres, avec un minimum
+// pour les petits écrans) et leur liste défile à l’intérieur. Toute la colonne reste une zone de dépôt.
+const COLUMN_HEIGHT = "h-[max(24rem,calc(100dvh-20rem))]";
+// Les marges négatives laissent la place au contour de focus des cartes.
+const COLUMN_LIST = "-m-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain p-1 scrollbar-soft";
+
 type KanbanBoardProps = {
     columns: Record<ChoreStatus, Chore[]>;
     members: Member[];
@@ -43,7 +49,7 @@ function DroppableColumn({ status, children }: { status: ChoreStatus; children: 
         <section
             ref={setNodeRef}
             aria-label={STATUS_LABEL[status]}
-            className={`flex min-h-[520px] flex-col gap-2.5 rounded-[20px] bg-skeleton p-3.5 transition-shadow
+            className={`flex ${COLUMN_HEIGHT} flex-col gap-2.5 rounded-[20px] bg-skeleton p-3.5 transition-shadow
                 ${isOver ? "ring-2 ring-brand/40" : ""}`}
         >
             {children}
@@ -179,7 +185,8 @@ export function KanbanBoard({ columns, members, currentUserId, canEdit, isAdmin,
                                 )}
                             </header>
 
-                            <ul className="flex flex-col gap-2.5">
+                            {/* La colonne défile seule : le bouton « + » de son en-tête reste visible quand les corvées s’accumulent. */}
+                            <ul className={COLUMN_LIST}>
                                 {columns[status].map((chore) => (
                                     <DraggableCard key={chore.id} chore={chore} disabled={!canMove(chore)}>
                                         {card(chore)}
