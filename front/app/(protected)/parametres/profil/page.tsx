@@ -264,7 +264,7 @@ export default function ProfilPage() {
         )}
 
         <Card breakpoint="sm" className="flex flex-col gap-3">
-          <div className="flex items-center gap-3.5 sm:gap-5">
+          <div className="flex flex-wrap items-center gap-3.5 sm:flex-nowrap sm:gap-5">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white sm:size-[76px] sm:text-2xl">
               {profile?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -286,12 +286,12 @@ export default function ProfilPage() {
               className="hidden"
               onChange={onAvatarSelected}
             />
-            <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+            <div className="flex w-full shrink-0 items-center gap-4 sm:w-auto sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 disabled={avatarBusy}
-                className="rounded-xl border border-line px-3.5 py-2 text-[12.5px] font-bold text-ink-strong disabled:opacity-50 sm:px-[18px] sm:py-[11px] sm:text-[13.5px]"
+                className="flex-1 rounded-xl border border-line px-3.5 py-2.5 text-[13px] font-bold text-ink-strong disabled:opacity-50 sm:flex-none sm:px-[18px] sm:py-[11px] sm:text-[13.5px]"
               >
                 {avatarBusy ? 'Envoi…' : 'Changer la photo'}
               </button>
