@@ -24,7 +24,7 @@ import {
 } from '../../../../application/repositories/user-session.repository.interface';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
-import { getAuthCookieBaseOptions } from '../services/auth-session.service';
+import { clearAllAuthCookies } from '../services/auth-session.service';
 
 @Controller('users/me')
 @UseGuards(AuthGuard)
@@ -84,9 +84,6 @@ export class UsersController {
     @Res({ passthrough: true }) res: Response,
   ) {
     await this.deleteAccount.execute(user.sub, dto.currentPassword);
-    const authCookieOptions = getAuthCookieBaseOptions();
-    res.clearCookie('access_token', authCookieOptions);
-    res.clearCookie('refresh_token', authCookieOptions);
-    res.clearCookie('2fa_pending', authCookieOptions);
+    clearAllAuthCookies(res);
   }
 }

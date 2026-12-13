@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { deleteAccount } from '@/lib/api/users.api';
 import { getAuthErrorMessage, UnauthorizedError } from '@/lib/errors';
+import { clearOfflineSession } from '@/lib/offline/offline-sync';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/modal/Modal';
@@ -34,10 +35,13 @@ export function DeleteAccountCard() {
     setLoading(true);
     try {
       await deleteAccount(deletePassword);
-      router.push('/login');
+      await clearOfflineSession().catch(() => {});
+      router.replace('/login');
+      router.refresh();
     } catch (err) {
       if (err instanceof UnauthorizedError) {
-        router.push('/login');
+        router.replace('/login');
+        router.refresh();
         return;
       }
       setError(getAuthErrorMessage(err));

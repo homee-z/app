@@ -20,6 +20,20 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
+const NO_REFRESH_ON_401_PATHS = [
+  "auth/login",
+  "auth/refresh",
+  "auth/logout",
+  "auth/2fa/authenticate",
+  "auth/magic-link/verify",
+  "auth/verify-email",
+  "auth/reset-password",
+];
+
+function shouldSkipRefreshOn401(path: string): boolean {
+  return NO_REFRESH_ON_401_PATHS.some((segment) => path.includes(segment));
+}
+
 export async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -38,17 +52,24 @@ export async function request<T>(
   });
 
   if (res.status === 401) {
-    if (
-      !path.includes("auth/login") &&
-      !path.includes("auth/refresh") &&
-      !isRetry
-    ) {
+    if (!shouldSkipRefreshOn401(path) && !isRetry) {
       const refreshed = await refreshSession();
       if (refreshed) {
         return request<T>(path, options, true);
       }
     }
-    throw new UnauthorizedError();
+    const errBody = await res.json?.().catch(() => null);
+    const errList = Array.isArray(errBody?.errors)
+      ? (errBody.errors as string[])
+      : undefined;
+    const rawMessage =
+      errList?.join(", ") ||
+      (typeof errBody?.message === "string" ? errBody.message.trim() : "");
+    const message =
+      rawMessage && rawMessage.toLowerCase() !== "unauthorized"
+        ? rawMessage
+        : undefined;
+    throw new UnauthorizedError(message);
   }
 
   if (res.status === 204) {

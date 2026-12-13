@@ -50,6 +50,24 @@ export function getAuthCookieBaseOptions() {
   };
 }
 
+export function clearCookieAcrossScopes(response: Response, name: string): void {
+  const cookieOptions = getAuthCookieBaseOptions();
+  response.clearCookie(name, cookieOptions);
+
+  if ('domain' in cookieOptions && cookieOptions.domain) {
+    const { domain: omittedDomain, ...hostOnlyOptions } = cookieOptions;
+    void omittedDomain;
+    response.clearCookie(name, hostOnlyOptions);
+  }
+}
+
+export function clearAllAuthCookies(response: Response): void {
+  clearCookieAcrossScopes(response, 'access_token');
+  clearCookieAcrossScopes(response, 'refresh_token');
+  clearCookieAcrossScopes(response, '2fa_pending');
+  clearCookieAcrossScopes(response, 'google_link');
+}
+
 const DEFAULT_ACCESS_EXPIRES_IN = '2h';
 const DEFAULT_REFRESH_EXPIRES_IN = '7d';
 const DEFAULT_ACCESS_MAX_AGE_MS = 2 * 60 * 60 * 1000;
@@ -179,16 +197,11 @@ export class AuthSessionService {
   }
 
   public clearAuthCookies(response: Response): void {
-    const cookieOptions = this.getBaseCookieOptions();
-
-    response.clearCookie('access_token', cookieOptions);
-    response.clearCookie('refresh_token', cookieOptions);
-    response.clearCookie('2fa_pending', cookieOptions);
-    response.clearCookie('google_link', cookieOptions);
+    clearAllAuthCookies(response);
   }
 
   public clearTwoFactorPendingCookie(response: Response): void {
-    response.clearCookie('2fa_pending', this.getBaseCookieOptions());
+    clearCookieAcrossScopes(response, '2fa_pending');
   }
 
   public setTwoFactorPendingCookie(response: Response, tempToken: string): void {
@@ -206,7 +219,7 @@ export class AuthSessionService {
   }
 
   public clearGoogleLinkCookie(response: Response): void {
-    response.clearCookie('google_link', this.getBaseCookieOptions());
+    clearCookieAcrossScopes(response, 'google_link');
   }
 
   public async recordAuditLog(
