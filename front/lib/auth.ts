@@ -1,4 +1,3 @@
-// lib/auth.ts
 import { cookies } from "next/headers";
 import { UnauthorizedError, ApiError } from "@/lib/errors";
 import type { User } from "@/types/user.types";

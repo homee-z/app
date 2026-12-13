@@ -234,7 +234,6 @@ export function BrandLoader({
       )}
 
       <div className="animate-soft-rise relative z-10 flex w-full max-w-md flex-col items-center gap-8 rounded-3xl bg-background/80 px-5 py-6 backdrop-blur-[3px]">
-        {/* Image organique + blobs flottants (sans cadre) */}
         <div className="relative mx-auto h-56 w-56 sm:h-68 sm:w-68">
           <div
             aria-hidden="true"
@@ -269,7 +268,6 @@ export function BrandLoader({
           ))}
         </div>
 
-        {/* Animation de chargement en dessous */}
         <div className="flex flex-col items-center gap-2.5">
           <div
             aria-hidden="true"
