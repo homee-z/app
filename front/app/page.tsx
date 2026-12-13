@@ -138,7 +138,6 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero chaleureux d'origine + photo famille */}
         <section className="mx-auto w-full max-w-[1200px] px-6 py-10 md:py-16">
           <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
             <div className="animate-soft-rise flex max-w-[480px] flex-col gap-6">
@@ -192,7 +191,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Galerie photo interactive : hover élargit, clic redirige */}
         <section id="fonctionnalites" className="mx-auto w-full max-w-[1200px] px-6 py-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-2">
@@ -214,10 +212,8 @@ export default function HomePage() {
           <FeaturesGallery />
         </section>
 
-        {/* Grand slider immersif : Famille / Famille recomposée, Colocation et Usage seul */}
         <UsageSlider />
 
-        {/* Section SEO : les 6 essentiels alternés gauche/droite avec visuels variés */}
         <section
           id="essentiels"
           className="border-y border-line-soft/80 bg-surface-warm"
@@ -255,7 +251,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Fin 1 : Créer un compte */}
         <section id="creer-compte" className="mx-auto w-full max-w-[1200px] px-6 pt-16">
           <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl bg-brand-dark px-8 py-10 text-white md:flex-row md:items-center md:px-12 md:py-12">
             <div
@@ -287,7 +282,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Fin 2 : FAQ */}
         <section
           id="faq"
           aria-labelledby="faq-heading"
@@ -332,7 +326,6 @@ export default function HomePage() {
 
         <PwaInstallSection />
 
-        {/* Fin 3 : Formulaire de contact */}
         <section
           id="contact"
           className="border-t border-line-soft/80 bg-surface-warm"

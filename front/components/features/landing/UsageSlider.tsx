@@ -231,7 +231,6 @@ export default function UsageSlider() {
       aria-labelledby="usages-heading"
       className="relative w-full border-t border-line-soft/80 bg-white text-ink"
     >
-      {/* En-tête éditorial épuré */}
       <div className="mx-auto w-full max-w-[1200px] px-6 pb-8 pt-14 lg:pt-16">
         <div className="max-w-[660px]">
           <p className="text-xs font-extrabold uppercase tracking-widest text-brand-dark">
