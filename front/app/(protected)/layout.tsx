@@ -46,10 +46,12 @@ export default async function ProtectedLayout({
   return (
     <AuthProvider user={user}>
       <HouseholdProvider household={defaultHousehold}>
-        <OfflineSyncBanner />
-        <AppNav avatarUrl={avatarUrl} />
-        {/* Même fond (beige des maquettes) sur toutes les pages connectées. */}
-        <div className="flex-1 bg-surface">{children}</div>
+        <div className="flex h-dvh flex-col">
+          <OfflineSyncBanner />
+          <AppNav avatarUrl={avatarUrl} />
+          {/* Même fond (beige des maquettes) sur toutes les pages connectées. */}
+          <div className="min-h-0 flex-1 overflow-y-auto bg-surface">{children}</div>
+        </div>
       </HouseholdProvider>
     </AuthProvider>
   );
